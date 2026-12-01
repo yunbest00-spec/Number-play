@@ -59,18 +59,36 @@ const D=d=>d===1?R(1,9):d===2?R(10,99):R(100,999);
 let best=0;try{best=+localStorage.getItem('m120_best')||0}catch(e){}
 let s,timer;
 
-/* 레벨: 맞힌 개수 3개마다 1단계 상승 (최대 8) */
+/* 레벨 10단계: 맞힌 개수 3개마다 1단계 상승 */
 const LV=[null,
- ()=>{const a=R(1,5),b=R(1,5);return[a,'+',b]},                                  // 1: 한자리 쉬운 덧셈
+ ()=>{const a=R(1,5),b=R(1,5);return[a,'+',b]},                       // 1: 한자리 쉬운 덧셈(합 10 이하)
  ()=>{const a=R(2,9),b=R(1,9);return Math.random()<.5?[a,'+',b]:[Math.max(a,b),'−',Math.min(a,b)]}, // 2: 한자리 ±
- ()=>{const a=R(10,89),b=R(1,9-a%10||1);return Math.random()<.5?[a,'+',b]:[a+b,'−',b]}, // 3: 두자리±한자리 받아올림 없음
- ()=>pm(2,1),                                                                     // 4: 두자리±한자리
- ()=>pm(2,2),                                                                     // 5: 두자리±두자리
- ()=>Math.random()<.3?[R(2,9),'×',R(2,9)]:pm(3,R(1,2)),                           // 6: 세자리±(한/두자리), 구구단
- ()=>Math.random()<.3?[R(11,40),'×',R(2,9)]:pm(R(2,3),R(2,3)),                    // 7: 자릿수 랜덤 섞기, 두자리×한자리
- ()=>Math.random()<.3?[R(41,99),'×',R(3,9)]:pm(3,3)                               // 8: 세자리±세자리
+ ()=>nc(2,1),                                                          // 3: 두자리±한자리, 받아올림·내림 없음
+ ()=>pm(2,1),                                                          // 4: 두자리±한자리, 받아올림 있음
+ ()=>nc(2,2),                                                          // 5: 두자리±두자리, 받아올림 없음
+ ()=>pm(2,2),                                                          // 6: 두자리±두자리
+ ()=>Math.random()<.3?[R(2,9),'×',R(2,9)]:pm(3,1),                     // 7: 세자리±한자리, 구구단
+ ()=>Math.random()<.25?[R(11,30),'×',R(2,5)]:pm(3,2),                  // 8: 세자리±두자리, 두자리×한자리(쉬움)
+ ()=>Math.random()<.25?[R(21,60),'×',R(3,9)]:pm(R(1,3),3),             // 9: 자릿수 랜덤 섞기(한·두·세자리 ± 세자리)
+ ()=>Math.random()<.25?[R(51,99),'×',R(6,9)]:carry3()                  // 10: 세자리±세자리, 자리마다 받아올림·내림
 ];
+const MAXLV=LV.length-1;
 function pm(da,db){let a=D(da),b=D(db);if(Math.random()<.5)return[a,'+',b];if(a<b)[a,b]=[b,a];return[a,'−',b]}
+/* 받아올림·받아내림 없는 문제: 자리별로 숫자를 골라 만듦 */
+function nc(da,db){
+  const add=Math.random()<.5;let a=0,b=0,p=1;
+  for(let i=0;i<da;i++){const top=i===da-1;let x,y;
+    if(i<db){if(add){x=R(top?1:0,8);y=R(i===db-1?1:0,9-x)}else{x=R(top?1:1,9);y=R(i===db-1?1:0,x)}}
+    else{x=R(top?1:0,9);y=0}
+    a+=x*p;b+=y*p;p*=10}
+  if(!add&&a===b)return nc(da,db);
+  return add?[a,'+',b]:[a,'−',b];
+}
+/* 모든 자리에서 받아올림(덧셈) 또는 받아내림(뺄셈)이 생기는 세자리 문제 */
+function carry3(){
+  if(Math.random()<.5){const a=R(1,4)*100+R(5,9)*10+R(5,9),b=R(1,4)*100+R(5,9)*10+R(5,9);return[a,'+',b]}
+  const a=R(5,9)*100+R(0,4)*10+R(0,4),b=R(1,4)*100+R(5,9)*10+R(5,9);return[a,'−',b];
+}
 const calc=([a,o,b])=>o==='+'?a+b:o==='−'?a-b:a*b;
 
 /* 헷갈리는 오답: ±1, ±2, ±10, ±100, 받아올림 실수, 자리 뒤바꿈 */
@@ -85,7 +103,7 @@ function wrongs(ans,q){
   if(s.lv<=2){c.clear();[1,-1,2,-2,3,-3].forEach(d=>add(ans+d))}   // 초반엔 ±1~3 근처 숫자로
   const pool=shuf([...c]);
   const near=pool.filter(v=>Math.abs(v-ans)<=2),far=pool.filter(v=>Math.abs(v-ans)>2);
-  const lv=s.lv;const pickNear=lv<=2?1:lv<=4?1:2;          // 높을수록 ±10·±100 같은 애매한 보기 비중 ↑
+  const lv=s.lv;const pickNear=lv<=4?1:2;          // 높을수록 ±10·±100 같은 애매한 보기 비중 ↑
   let out=[...near.slice(0,pickNear),...far].slice(0,3);
   while(out.length<3)out.push(ans+out.length+3);
   return out;
@@ -94,7 +112,7 @@ function wrongs(ans,q){
 function home(){
   clearInterval(timer);
   app.innerHTML=`<h1>120초 암산 챌린지</h1><p class="sub">120초 동안 몇 문제를 맞힐 수 있을까?</p>
-  <div class="panel"><ul class="rules"><li>보기 4개 중 정답을 누르세요 (키보드 1~4도 가능)</li><li>맞힐수록 문제가 어려워져요 · 한자리 → 세자리</li><li>틀려도 계속! 연속 정답이면 콤보</li></ul>
+  <div class="panel"><ul class="rules"><li>보기 4개 중 정답을 누르세요 (키보드 1~4도 가능)</li><li>3문제 맞힐 때마다 레벨 업 · 10단계까지 (한자리 → 세자리)</li><li>틀려도 계속! 연속 정답이면 콤보</li></ul>
   <button class="btn" id="go">시작!</button><p class="sub" style="margin:14px 0 0">최고 기록 ${best}문제</p></div>`;
   document.getElementById('go').onclick=count;
 }
@@ -122,11 +140,11 @@ function tick(){
 }
 
 function next(){
-  s.lv=Math.min(8,1+Math.floor(s.ok/3));
+  s.lv=Math.min(MAXLV,1+Math.floor(s.ok/3));
   const q=LV[s.lv]();const ans=calc(q);s.ans=ans;
   const ops=shuf([ans,...wrongs(ans,q)]);
   document.getElementById('eq').textContent=`${q[0]} ${q[1]} ${q[2]} = ?`;
-  document.getElementById('lv').textContent=`레벨 ${s.lv}`;
+  document.getElementById('lv').textContent=`레벨 ${s.lv} / ${MAXLV}`;
   document.getElementById('cb').textContent=s.combo>=3?`${s.combo} 콤보!`:'';
   const gr=document.getElementById('gr');
   gr.innerHTML=ops.map((v,i)=>`<button class="o" data-v="${v}" aria-label="${i+1}번 ${v}">${v}</button>`).join('');

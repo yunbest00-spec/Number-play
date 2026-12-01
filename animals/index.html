@@ -32,6 +32,8 @@ h1{color:#fff;font-size:clamp(32px,7vw,48px);margin:8px 0 4px;text-align:center;
 .bar{height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
 .photo{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#0d1f15}
 .photo img{width:100%;height:100%;object-fit:contain;display:block}
+.clock{position:absolute;left:0;right:0;bottom:0;height:12px;background:rgba(0,0,0,.35)}.clock i{display:block;height:100%;width:100%;background:var(--ok);transform-origin:left}
+.sec{position:absolute;right:10px;top:10px;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:30px/52px 'Jua';text-align:center}.sec.hurry{background:var(--no)}
 .photo .tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font:16px 'Jua';padding:4px 10px;border-radius:10px}
 .q{font:24px 'Jua';text-align:center;margin:14px 0 10px}
 .opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
@@ -85,6 +87,7 @@ const G=[
  {c:'liz',items:[['코모도왕도마뱀','Komodo_dragon','코모도 드래곤','코모도'],['사바나 모니터','Savannah_monitor'],['힐라 몬스터','Gila_monster','힐라몬스터'],['푸른혀도마뱀','Blue-tongued_skink','블루텅 스킨크','블루텅']],decoys:['나일 모니터','멕시칸 비드 리자드']},
  {c:'liz',items:[['중국 물도마뱀','Chinese_water_dragon','워터 드래곤','물도마뱀'],['그린 아놀','Carolina_anole','아놀','캐롤라이나 아놀']],decoys:['나이트 아놀','브라운 아놀']}
 ];
+const LIMIT=5;
 const CATS={all:'전체',dog:'강아지',cat:'고양이',liz:'도마뱀·카멜레온'};
 const ALL=[];G.forEach((g,gi)=>g.items.forEach(it=>ALL.push({c:g.c,g:gi,ko:it[0],t:it[1],al:[it[0],...it.slice(2)]})));
 const IMG={};let ready=false,loadErr=false;
@@ -116,7 +119,7 @@ function home(){
   const cnt=k=>ALL.filter(a=>(k==='all'||a.c===k)&&IMG[a.t]).length;
   if(!Object.keys(IMG).length){app.innerHTML=`<h1>동물 이름 맞히기</h1><div class="card"><p class="msg">사진을 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 새로고침 해주세요.</p><button class="btn" id="re">다시 시도</button></div>`;document.getElementById('re').onclick=()=>location.reload();return}
   let best={};try{best=JSON.parse(localStorage.getItem('aq_best')||'{}')}catch(e){}
-  app.innerHTML=`<h1>동물 이름 맞히기</h1><p class="lead">사진 속 친구의 종 이름을 맞혀 보세요</p>
+  app.innerHTML=`<h1>동물 이름 맞히기</h1><p class="lead">사진 속 친구의 종 이름을 ${LIMIT}초 안에 맞혀 보세요</p>
   <div class="card">
    <div class="lbl">어떤 동물?</div><div class="row" id="cats">${Object.keys(CATS).map(k=>`<button class="pick" data-k="${k}" aria-pressed="${st.cat===k}">${CATS[k]} <small>${cnt(k)}</small></button>`).join('')}</div>
    <div class="lbl">문제 방식</div><div class="row" id="modes"><button class="pick" data-m="mc" aria-pressed="${st.mode==='mc'}">객관식 4지선다</button><button class="pick" data-m="sa" aria-pressed="${st.mode==='sa'}">주관식</button></div>
@@ -148,7 +151,7 @@ function options(a){
 function ask(){
   const a=st.qs[st.i];st.busy=false;
   const head=`<div class="top"><span>${st.i+1} / ${st.qs.length}</span><span>${CATS[a.c]}</span><span>점수 ${st.score}</span></div><div class="bar"><i style="width:${st.i/st.qs.length*100}%"></i></div>`;
-  const pic=`<div class="photo"><img src="${esc(IMG[a.t])}" alt="문제 사진"></div>`;
+  const pic=`<div class="photo"><img src="${esc(IMG[a.t])}" alt="문제 사진" id="pic"><div class="clock"><i id="clk"></i></div><span class="sec" id="sec">${LIMIT}</span></div>`;
   if(st.mode==='mc'){
     const ops=options(a);
     app.innerHTML=head+`<div class="card">${pic}<div class="q">이 친구의 이름은?</div><div class="opts">${ops.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
@@ -158,6 +161,7 @@ function ask(){
       if(!ok)b.classList.add('no');
       judge(ok,b.textContent);
     });
+    startClock(a);
   }else{
     app.innerHTML=head+`<div class="card">${pic}<div class="q">이 친구의 이름을 써 보세요</div>
      <form id="f"><input class="ans" id="in" autocomplete="off" placeholder="예: 진돗개"><button class="btn" type="submit">확인</button></form>
@@ -167,14 +171,34 @@ function ask(){
     document.getElementById('h').onclick=()=>{hinted=true;document.getElementById('hint').textContent=`초성: ${cho(a.ko)} · ${a.ko.replace(/\s/g,'').length}글자`};
     document.getElementById('f').onsubmit=e=>{e.preventDefault();if(st.busy)return;const v=norm(inp.value);if(!v)return;st.busy=true;inp.disabled=true;
       const ok=a.al.some(x=>norm(x)===v);judge(ok,inp.value,hinted)};
+    startClock(a);
   }
 }
 
-function judge(ok,said,hinted){
-  const a=st.qs[st.i];if(ok)st.score+=hinted?0.5:1;
+/* 문제당 제한시간: 사진이 뜬 순간부터 LIMIT초 */
+function startClock(a){
+  stopClock();
+  const img=document.getElementById('pic');
+  const go=()=>{if(st.busy)return;const t0=performance.now();
+    st.clock=setInterval(()=>{
+      const left=Math.max(0,LIMIT-(performance.now()-t0)/1000);
+      const clk=document.getElementById('clk'),sec=document.getElementById('sec');if(!clk){stopClock();return}
+      clk.style.transform=`scaleX(${left/LIMIT})`;clk.style.background=left<2?'var(--no)':left<3.5?'#ffc93c':'var(--ok)';
+      sec.textContent=Math.ceil(left);sec.classList.toggle('hurry',left<2);
+      if(left<=0){stopClock();if(st.busy)return;st.busy=true;
+        app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===a.ko)x.classList.add('ok')});
+        const inp=document.getElementById('in');if(inp)inp.disabled=true;
+        judge(false,'시간 초과',false,true)}
+    },50)};
+  if(img.complete&&img.naturalWidth)go();else{img.onload=go;img.onerror=go}
+}
+function stopClock(){clearInterval(st.clock);st.clock=null}
+
+function judge(ok,said,hinted,late){
+  stopClock();const a=st.qs[st.i];if(ok)st.score+=hinted?0.5:1;
   st.log.push({ko:a.ko,ok,said});
   const fb=document.getElementById('fb');fb.className='fb '+(ok?'ok':'no');
-  fb.textContent=ok?(hinted?'정답! (힌트 사용 0.5점)':'정답이에요!'):`아쉬워요! 정답은 「${a.ko}」`;
+  fb.textContent=ok?(hinted?'정답! (힌트 사용 0.5점)':'정답이에요!'):`${late?'시간 초과!':'아쉬워요!'} 정답은 「${a.ko}」`;
   setTimeout(()=>{st.i++;st.i<st.qs.length?ask():end()},ok?1100:2200);
 }
 
