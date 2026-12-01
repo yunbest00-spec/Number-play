@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동물 이름 맞히기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동물원 도감 퀴즈, 밝고 또렷하게
+   IDEA: 사파리 탐험 수첩 — 사진 한 장이 주인공
+   PICTURE: 큰 사진 카드 + 4지선다 / 주관식 입력
+   COLOUR and TYPE: 초원 초록 바탕, 크림 카드, 주황 포인트 / Jua + Gowun Dodum
+   LAYOUT: 상단 진행바, 사진, 보기 2x2 */
+:root{color-scheme:light dark;--bg:light-dark(#2f7d4f,#163a26);--card:light-dark(#fffaf0,#22312a);--ink:light-dark(#22301f,#eef3ea);--sub:light-dark(#5d6b58,#a9b8a5);--acc:#ff8a1f;--ok:#2bb673;--no:#e5484d;--line:light-dark(#e6dcc6,#3a4b42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Gowun Dodum',sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.btn,.opt,.big{font-family:'Jua',sans-serif;font-weight:400}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+h1{color:#fff;font-size:clamp(32px,7vw,48px);margin:8px 0 4px;text-align:center;line-height:1.05}
+.lead{color:#e3f4e8;text-align:center;margin:0 0 18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pick{border:3px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;padding:12px 16px;font:20px 'Jua';min-height:52px;cursor:pointer}
+.pick[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff}
+.lbl{font:18px 'Jua';margin:16px 0 8px;text-align:center;color:var(--sub)}
+.btn{display:block;width:100%;border:0;border-radius:18px;background:var(--acc);color:#fff;font-size:26px;padding:14px;margin-top:20px;cursor:pointer;box-shadow:0 6px 0 #c0600a}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c0600a}
+.btn.ghost{background:transparent;color:var(--ink);border:3px solid var(--line);box-shadow:none;font-size:20px;padding:10px}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;font:20px 'Jua';margin-bottom:10px;gap:8px}
+.bar{height:10px;background:rgba(255,255,255,.25);border-radius:9px;overflow:hidden;margin-bottom:12px}.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.photo{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#0d1f15}
+.photo img{width:100%;height:100%;object-fit:contain;display:block}
+.photo .tag{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;font:16px 'Jua';padding:4px 10px;border-radius:10px}
+.q{font:24px 'Jua';text-align:center;margin:14px 0 10px}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opt{border:3px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;font-size:21px;padding:14px 8px;min-height:64px;cursor:pointer}
+.opt.ok{background:var(--ok);border-color:var(--ok);color:#fff}.opt.no{background:var(--no);border-color:var(--no);color:#fff}
+.opt:disabled{cursor:default}
+input.ans{width:100%;font:22px 'Jua';padding:14px;border-radius:16px;border:3px solid var(--line);background:transparent;color:var(--ink);text-align:center}
+input.ans:focus{outline:none;border-color:var(--acc)}
+.hint{color:var(--sub);text-align:center;margin-top:8px;min-height:26px}
+.fb{font:24px 'Jua';text-align:center;margin-top:12px;min-height:36px}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.big{font-size:64px;text-align:center;color:var(--acc);line-height:1.1}
+.list{margin:14px 0 0;padding:0;list-style:none}.list li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.msg{text-align:center;color:var(--sub);padding:30px 0}
+.small{font-size:14px;color:var(--sub);text-align:center;margin-top:14px}
+:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>동물 이름 맞히기</h1><p class="lead">사진을 불러오는 중…</p></div>
+<script>
+{
+/* 그룹 = 헷갈리는 친구들. items: [한글이름, 영문위키제목, 다른이름...], decoys: 사진 없이 보기로만 쓰는 이름 */
+const G=[
+ {c:'dog',items:[['시베리안 허스키','Siberian_Husky','허스키'],['알래스칸 맬러뮤트','Alaskan_Malamute','말라뮤트','맬러뮤트'],['사모예드','Samoyed_dog'],['아키타견','Akita_Inu','아키타']],decoys:['그린란드견','캐나디안 에스키모 독']},
+ {c:'dog',items:[['시바견','Shiba_Inu','시바','시바이누'],['진돗개','Korean_Jindo','진도견']],decoys:['시코쿠견','홋카이도견','카이켄']},
+ {c:'dog',items:[['골든 리트리버','Golden_Retriever','골든리트리버'],['래브라도 리트리버','Labrador_Retriever','래브라도','라브라도']],decoys:['플랫코티드 리트리버','노바스코샤 덕 톨링 리트리버']},
+ {c:'dog',items:[['웰시코기 펨브로크','Pembroke_Welsh_Corgi','웰시코기','코기','펨브로크'],['웰시코기 카디건','Cardigan_Welsh_Corgi','카디건','카디건 웰시코기']],decoys:['스웨디시 발훈트','랭커셔 힐러']},
+ {c:'dog',items:[['포메라니안','Pomeranian_dog','포메'],['재패니즈 스피츠','Japanese_Spitz','스피츠']],decoys:['저먼 스피츠','키스혼드']},
+ {c:'dog',items:[['말티즈','Maltese_dog','몰티즈'],['비숑 프리제','Bichon_Frisé','비숑'],['푸들','Poodle']],decoys:['코통 드 튈레아','볼로네즈','하바니즈']},
+ {c:'dog',items:[['요크셔 테리어','Yorkshire_Terrier','요키','요크셔테리어'],['실키 테리어','Australian_Silky_Terrier','오스트레일리안 실키 테리어']],decoys:['오스트레일리안 테리어','비버 테리어']},
+ {c:'dog',items:[['치와와','Chihuahua_(dog_breed)'],['미니어처 핀셔','Miniature_Pinscher','미니핀'],['파피용','Papillon_dog','빠삐용']],decoys:['러시안 토이','프라하 쥐잡이개']},
+ {c:'dog',items:[['비글','Beagle'],['바셋 하운드','Basset_Hound','바셋하운드']],decoys:['해리어','잉글리시 폭스하운드']},
+ {c:'dog',items:[['보더 콜리','Border_Collie','보더콜리'],['오스트레일리안 셰퍼드','Australian_Shepherd','오지'],['셰틀랜드 쉽독','Shetland_Sheepdog','셸티','쉘티'],['러프 콜리','Rough_Collie','콜리']],decoys:['스무스 콜리']},
+ {c:'dog',items:[['도베르만','Dobermann','도베르만 핀셔'],['로트와일러','Rottweiler','로트바일러'],['저먼 셰퍼드','German_Shepherd','셰퍼드','독일 셰퍼드'],['벨지안 말리노이즈','Belgian_Malinois','말리노이즈']],decoys:[]},
+ {c:'dog',items:[['프렌치 불도그','French_Bulldog','프렌치불독','프렌치 불독'],['보스턴 테리어','Boston_Terrier'],['퍼그','Pug'],['잉글리시 불도그','Bulldog','불독','불도그']],decoys:[]},
+ {c:'dog',items:[['시추','Shih_Tzu','시츄'],['라사 압소','Lhasa_Apso','라사압소'],['페키니즈','Pekingese','페키니스']],decoys:['티베탄 스패니얼']},
+ {c:'cat',items:[['샴','Siamese_cat','샴고양이'],['발리네즈','Balinese_cat'],['버먼','Birman','버만'],['랙돌','Ragdoll','래그돌'],['히말라얀','Himalayan_cat']],decoys:['스노우슈']},
+ {c:'cat',items:[['페르시안','Persian_cat','페르시아'],['엑조틱 쇼트헤어','Exotic_Shorthair','엑죠틱','엑조틱']],decoys:['브리티시 롱헤어']},
+ {c:'cat',items:[['브리티시 쇼트헤어','British_Shorthair','브숏','브리티쉬 숏헤어'],['러시안 블루','Russian_Blue','러블'],['샤르트뢰','Chartreux','샤트룩스'],['코랏','Korat']],decoys:['네벨룽']},
+ {c:'cat',items:[['벵갈','Bengal_cat','뱅갈'],['이집션 마우','Egyptian_Mau','이집트 마우'],['오시캣','Ocicat'],['사바나','Savannah_cat','사바나캣']],decoys:['토이거']},
+ {c:'cat',items:[['메인쿤','Maine_Coon','메인 쿤'],['노르웨이 숲','Norwegian_Forest_cat','노르웨이숲','노르웨이 숲 고양이'],['시베리안','Siberian_cat','시베리안 고양이']],decoys:['라가머핀']},
+ {c:'cat',items:[['스코티시 폴드','Scottish_Fold','스코티쉬 폴드'],['아메리칸 쇼트헤어','American_Shorthair','아메숏','아메리칸 숏헤어'],['먼치킨','Munchkin_cat']],decoys:['하일랜드 폴드','셀커크 렉스']},
+ {c:'cat',items:[['스핑크스','Sphynx_cat'],['데본 렉스','Devon_Rex','데본렉스'],['코니시 렉스','Cornish_Rex','코니쉬 렉스']],decoys:['돈스코이','피터볼드']},
+ {c:'cat',items:[['아비시니안','Abyssinian_cat'],['소말리','Somali_cat'],['터키시 앙고라','Turkish_Angora','앙고라']],decoys:['싱가퓨라','터키시 반']},
+ {c:'liz',items:[['팬서 카멜레온','Panther_chameleon','팬더 카멜레온'],['베일드 카멜레온','Veiled_chameleon','예멘 카멜레온'],['잭슨 카멜레온','Jackson\'s_chameleon','잭슨카멜레온'],['파슨 카멜레온','Parson\'s_chameleon','파슨스 카멜레온']],decoys:['카펫 카멜레온','플랩넥 카멜레온']},
+ {c:'liz',items:[['레오파드 게코','Leopard_gecko','레게','표범도마뱀붙이'],['크레스티드 게코','Crested_gecko','크레','볏도마뱀붙이'],['토케이 게코','Tokay_gecko','토케이'],['팻테일 게코','African_fat-tailed_gecko','아프리칸 팻테일 게코']],decoys:['가고일 게코','리키에너 게코']},
+ {c:'liz',items:[['비어디 드래곤','Pogona_vitticeps','턱수염도마뱀','비어디'],['목도리도마뱀','Frilled-neck_lizard','프릴드 리자드'],['가시도마뱀','Thorny_devil','쏜데빌'],['유로매스틱스','Uromastyx','유로']],decoys:['랭킨스 드래곤','데저트 이구아나']},
+ {c:'liz',items:[['그린 이구아나','Green_iguana','이구아나'],['코뿔소 이구아나','Rhinoceros_iguana'],['바다 이구아나','Marine_iguana','바다이구아나'],['바실리스크','Common_basilisk','바실리스크 도마뱀']],decoys:['스파이니테일 이구아나']},
+ {c:'liz',items:[['코모도왕도마뱀','Komodo_dragon','코모도 드래곤','코모도'],['사바나 모니터','Savannah_monitor'],['힐라 몬스터','Gila_monster','힐라몬스터'],['푸른혀도마뱀','Blue-tongued_skink','블루텅 스킨크','블루텅']],decoys:['나일 모니터','멕시칸 비드 리자드']},
+ {c:'liz',items:[['중국 물도마뱀','Chinese_water_dragon','워터 드래곤','물도마뱀'],['그린 아놀','Carolina_anole','아놀','캐롤라이나 아놀']],decoys:['나이트 아놀','브라운 아놀']}
+];
+const CATS={all:'전체',dog:'강아지',cat:'고양이',liz:'도마뱀·카멜레온'};
+const ALL=[];G.forEach((g,gi)=>g.items.forEach(it=>ALL.push({c:g.c,g:gi,ko:it[0],t:it[1],al:[it[0],...it.slice(2)]})));
+const IMG={};let ready=false,loadErr=false;
+const st={cat:'all',mode:'mc',n:10,qs:[],i:0,score:0,log:[],busy:false};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.replace(/[\s·\-_.]/g,'').toLowerCase();
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(ch=>{const k=ch.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[k/588|0]:ch}).join('');
+
+async function loadImages(){
+  const titles=ALL.map(a=>a.t);
+  try{
+    for(let i=0;i<titles.length;i+=45){
+      const part=titles.slice(i,i+45);
+      const url='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=900&titles='+encodeURIComponent(part.join('|'));
+      const r=await fetch(url);const j=await r.json();const q=j.query||{};
+      const map={};part.forEach(t=>map[t.replace(/_/g,' ')]=t);
+      const fwd=t=>{(q.normalized||[]).forEach(n=>{if(n.from===t)t=n.to});(q.redirects||[]).forEach(n=>{if(n.from===t)t=n.to});return t};
+      const back={};Object.keys(map).forEach(k=>back[fwd(k)]=map[k]);
+      Object.values(q.pages||{}).forEach(p=>{const o=back[p.title];if(o&&p.thumbnail)IMG[o]=p.thumbnail.source});
+    }
+  }catch(e){loadErr=true}
+  ready=true;home();
+}
+
+function home(){
+  const cnt=k=>ALL.filter(a=>(k==='all'||a.c===k)&&IMG[a.t]).length;
+  if(!Object.keys(IMG).length){app.innerHTML=`<h1>동물 이름 맞히기</h1><div class="card"><p class="msg">사진을 불러오지 못했어요.<br>인터넷 연결을 확인한 뒤 새로고침 해주세요.</p><button class="btn" id="re">다시 시도</button></div>`;document.getElementById('re').onclick=()=>location.reload();return}
+  let best={};try{best=JSON.parse(localStorage.getItem('aq_best')||'{}')}catch(e){}
+  app.innerHTML=`<h1>동물 이름 맞히기</h1><p class="lead">사진 속 친구의 종 이름을 맞혀 보세요</p>
+  <div class="card">
+   <div class="lbl">어떤 동물?</div><div class="row" id="cats">${Object.keys(CATS).map(k=>`<button class="pick" data-k="${k}" aria-pressed="${st.cat===k}">${CATS[k]} <small>${cnt(k)}</small></button>`).join('')}</div>
+   <div class="lbl">문제 방식</div><div class="row" id="modes"><button class="pick" data-m="mc" aria-pressed="${st.mode==='mc'}">객관식 4지선다</button><button class="pick" data-m="sa" aria-pressed="${st.mode==='sa'}">주관식</button></div>
+   <div class="lbl">문제 수</div><div class="row" id="ns">${[10,20].map(n=>`<button class="pick" data-n="${n}" aria-pressed="${st.n===n}">${n}문제</button>`).join('')}</div>
+   <button class="btn" id="go">시작!</button>
+   <p class="small">최고 기록 · 객관식 ${best.mc??'-'}점 · 주관식 ${best.sa??'-'}점</p>
+  </div>`;
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{st.cat=b.dataset.k;home()});
+  app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;home()});
+  app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{st.n=+b.dataset.n;home()});
+  document.getElementById('go').onclick=start;
+}
+
+function start(){
+  const pool=shuf(ALL.filter(a=>(st.cat==='all'||a.c===st.cat)&&IMG[a.t]));
+  st.qs=pool.slice(0,Math.min(st.n,pool.length));st.i=0;st.score=0;st.log=[];
+  st.qs.forEach(q=>{const im=new Image();im.src=IMG[q.t]});
+  ask();
+}
+
+function options(a){
+  const g=G[a.g];
+  let near=shuf([...g.items.map(x=>x[0]).filter(n=>n!==a.ko),...g.decoys]);
+  let pick=near.slice(0,3);
+  if(pick.length<3){const rest=shuf(ALL.filter(x=>x.c===a.c&&x.ko!==a.ko&&!pick.includes(x.ko)).map(x=>x.ko));pick=pick.concat(rest.slice(0,3-pick.length))}
+  return shuf([a.ko,...pick]);
+}
+
+function ask(){
+  const a=st.qs[st.i];st.busy=false;
+  const head=`<div class="top"><span>${st.i+1} / ${st.qs.length}</span><span>${CATS[a.c]}</span><span>점수 ${st.score}</span></div><div class="bar"><i style="width:${st.i/st.qs.length*100}%"></i></div>`;
+  const pic=`<div class="photo"><img src="${esc(IMG[a.t])}" alt="문제 사진"></div>`;
+  if(st.mode==='mc'){
+    const ops=options(a);
+    app.innerHTML=head+`<div class="card">${pic}<div class="q">이 친구의 이름은?</div><div class="opts">${ops.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div></div>`;
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(st.busy)return;st.busy=true;const ok=b.textContent===a.ko;
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===a.ko)x.classList.add('ok')});
+      if(!ok)b.classList.add('no');
+      judge(ok,b.textContent);
+    });
+  }else{
+    app.innerHTML=head+`<div class="card">${pic}<div class="q">이 친구의 이름을 써 보세요</div>
+     <form id="f"><input class="ans" id="in" autocomplete="off" placeholder="예: 진돗개"><button class="btn" type="submit">확인</button></form>
+     <button class="btn ghost" id="h">힌트 보기 (초성)</button><div class="hint" id="hint"></div><div class="fb" id="fb"></div></div>`;
+    const inp=document.getElementById('in');inp.focus();
+    let hinted=false;
+    document.getElementById('h').onclick=()=>{hinted=true;document.getElementById('hint').textContent=`초성: ${cho(a.ko)} · ${a.ko.replace(/\s/g,'').length}글자`};
+    document.getElementById('f').onsubmit=e=>{e.preventDefault();if(st.busy)return;const v=norm(inp.value);if(!v)return;st.busy=true;inp.disabled=true;
+      const ok=a.al.some(x=>norm(x)===v);judge(ok,inp.value,hinted)};
+  }
+}
+
+function judge(ok,said,hinted){
+  const a=st.qs[st.i];if(ok)st.score+=hinted?0.5:1;
+  st.log.push({ko:a.ko,ok,said});
+  const fb=document.getElementById('fb');fb.className='fb '+(ok?'ok':'no');
+  fb.textContent=ok?(hinted?'정답! (힌트 사용 0.5점)':'정답이에요!'):`아쉬워요! 정답은 「${a.ko}」`;
+  setTimeout(()=>{st.i++;st.i<st.qs.length?ask():end()},ok?1100:2200);
+}
+
+function end(){
+  const total=st.qs.length,s=st.score;
+  try{const b=JSON.parse(localStorage.getItem('aq_best')||'{}');if(!(b[st.mode]>=s)){b[st.mode]=s;localStorage.setItem('aq_best',JSON.stringify(b))}}catch(e){}
+  const msg=s>=total*.9?'동물 박사님!':s>=total*.6?'정말 잘했어요!':'다음엔 더 잘할 수 있어요!';
+  app.innerHTML=`<h1>결과</h1><div class="card"><div class="big">${s} / ${total}</div><div class="q">${msg}</div>
+   <ul class="list">${st.log.map(l=>`<li><span>${l.ok?'⭕':'❌'} ${esc(l.ko)}</span><span style="color:var(--sub)">${l.ok?'':esc(l.said)}</span></li>`).join('')}</ul>
+   <button class="btn" id="again">한 번 더</button><button class="btn ghost" id="menu">처음으로</button></div>`;
+  document.getElementById('again').onclick=start;document.getElementById('menu').onclick=home;
+}
+loadImages();
+}
+</script>
+</body>
+</html>

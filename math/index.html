@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>120초 암산 챌린지</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 오락실 기계처럼 신나고 빠르게
+   IDEA: 레트로 아케이드 점수판 — 큰 문제판과 버튼 4개
+   PICTURE: 화면 가운데 큰 수식, 아래 2x2 정답 버튼
+   COLOUR and TYPE: 짙은 남보라 바탕, 노랑 문제판, 버튼 4색 / Jua
+   LAYOUT: 상단 시간바·점수, 가운데 문제, 하단 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#ffe9b8,#1b1640);--panel:light-dark(#fff,#2a2360);--ink:light-dark(#2b2140,#f4f1ff);--sub:light-dark(#7a6a8c,#b7aee0);--y:#ffc93c;--ok:#2bb673;--no:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 'Jua',sans-serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;min-height:100vh}
+h1{font-size:clamp(34px,8vw,52px);text-align:center;margin:20px 0 6px;line-height:1.05;font-weight:400}
+.sub{text-align:center;color:var(--sub);margin:0 0 18px}
+.panel{background:var(--panel);border-radius:26px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.rules{margin:0;padding-left:1.2em;line-height:1.8}
+.btn{display:block;width:100%;border:0;border-radius:20px;background:#ff6b3d;color:#fff;font:30px 'Jua';padding:16px;margin-top:18px;cursor:pointer;box-shadow:0 6px 0 #c2441c}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c2441c}
+.btn.ghost{background:transparent;color:var(--ink);border:3px solid var(--sub);box-shadow:none;font-size:22px;padding:10px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:22px;gap:8px}
+.hud b{font-weight:400;font-size:30px}
+.time{height:16px;border-radius:10px;background:rgba(127,127,127,.25);overflow:hidden;margin:10px 0 14px}
+.time i{display:block;height:100%;background:var(--ok);transform-origin:left}
+.board{background:var(--y);color:#2b2140;border-radius:26px;text-align:center;padding:clamp(22px,6vw,40px) 10px;position:relative;box-shadow:0 8px 0 #c99a14}
+.lv{position:absolute;left:14px;top:10px;font-size:16px;opacity:.75}
+.combo{position:absolute;right:14px;top:10px;font-size:16px;color:#c2441c}
+.eq{font-size:clamp(44px,13vw,82px);line-height:1.1;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:18px}
+.o{border:0;border-radius:22px;color:#fff;font:clamp(34px,9vw,50px) 'Jua';padding:16px 6px;min-height:92px;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.o:nth-child(1){background:#4a7dff}.o:nth-child(2){background:#ff5c8a}.o:nth-child(3){background:#1fb5a3}.o:nth-child(4){background:#9b5cff}
+.o:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.o.ok{background:var(--ok)!important;outline:5px solid #fff}.o.no{background:var(--no)!important;opacity:.85}.o.dim{opacity:.35}
+.flash{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:pp .25s}@keyframes pp{50%{transform:scale(1.06)}}
+.big{font-size:clamp(70px,20vw,110px);text-align:center;color:#ff6b3d;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-top:14px}
+.stats div{background:rgba(127,127,127,.12);border-radius:14px;padding:10px 4px}.stats b{display:block;font-size:28px;font-weight:400}
+.new{text-align:center;color:var(--ok);font-size:24px;margin-top:8px}
+.ct{font-size:120px;text-align:center;margin:auto}
+:focus-visible{outline:4px solid #ffd34d;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.flash,.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><h1>120초 암산 챌린지</h1></div>
+<script>
+{
+const TIME=120;
+const app=document.getElementById('app');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const D=d=>d===1?R(1,9):d===2?R(10,99):R(100,999);
+let best=0;try{best=+localStorage.getItem('m120_best')||0}catch(e){}
+let s,timer;
+
+/* 레벨: 맞힌 개수 3개마다 1단계 상승 (최대 8) */
+const LV=[null,
+ ()=>{const a=R(1,5),b=R(1,5);return[a,'+',b]},                                  // 1: 한자리 쉬운 덧셈
+ ()=>{const a=R(2,9),b=R(1,9);return Math.random()<.5?[a,'+',b]:[Math.max(a,b),'−',Math.min(a,b)]}, // 2: 한자리 ±
+ ()=>{const a=R(10,89),b=R(1,9-a%10||1);return Math.random()<.5?[a,'+',b]:[a+b,'−',b]}, // 3: 두자리±한자리 받아올림 없음
+ ()=>pm(2,1),                                                                     // 4: 두자리±한자리
+ ()=>pm(2,2),                                                                     // 5: 두자리±두자리
+ ()=>Math.random()<.3?[R(2,9),'×',R(2,9)]:pm(3,R(1,2)),                           // 6: 세자리±(한/두자리), 구구단
+ ()=>Math.random()<.3?[R(11,40),'×',R(2,9)]:pm(R(2,3),R(2,3)),                    // 7: 자릿수 랜덤 섞기, 두자리×한자리
+ ()=>Math.random()<.3?[R(41,99),'×',R(3,9)]:pm(3,3)                               // 8: 세자리±세자리
+];
+function pm(da,db){let a=D(da),b=D(db);if(Math.random()<.5)return[a,'+',b];if(a<b)[a,b]=[b,a];return[a,'−',b]}
+const calc=([a,o,b])=>o==='+'?a+b:o==='−'?a-b:a*b;
+
+/* 헷갈리는 오답: ±1, ±2, ±10, ±100, 받아올림 실수, 자리 뒤바꿈 */
+function wrongs(ans,q){
+  const c=new Set(),add=v=>{if(v>=0&&v!==ans)c.add(v)};
+  const sw=n=>{const t=String(n);return t.length>1?+(t.slice(0,-2)+t.slice(-1)+t.slice(-2,-1)):n};
+  add(ans+1);add(ans-1);add(ans+10);add(ans-10);
+  if(ans>=100){add(ans+100);add(ans-100);add(ans+9);add(ans-9)}
+  if(ans>=10){add(sw(ans));add(ans+11);add(ans-11)}
+  add(ans+2);add(ans-2);
+  if(q[1]==='×'){add(ans+q[0]);add(ans-q[0])}
+  if(s.lv<=2){c.clear();[1,-1,2,-2,3,-3].forEach(d=>add(ans+d))}   // 초반엔 ±1~3 근처 숫자로
+  const pool=shuf([...c]);
+  const near=pool.filter(v=>Math.abs(v-ans)<=2),far=pool.filter(v=>Math.abs(v-ans)>2);
+  const lv=s.lv;const pickNear=lv<=2?1:lv<=4?1:2;          // 높을수록 ±10·±100 같은 애매한 보기 비중 ↑
+  let out=[...near.slice(0,pickNear),...far].slice(0,3);
+  while(out.length<3)out.push(ans+out.length+3);
+  return out;
+}
+
+function home(){
+  clearInterval(timer);
+  app.innerHTML=`<h1>120초 암산 챌린지</h1><p class="sub">120초 동안 몇 문제를 맞힐 수 있을까?</p>
+  <div class="panel"><ul class="rules"><li>보기 4개 중 정답을 누르세요 (키보드 1~4도 가능)</li><li>맞힐수록 문제가 어려워져요 · 한자리 → 세자리</li><li>틀려도 계속! 연속 정답이면 콤보</li></ul>
+  <button class="btn" id="go">시작!</button><p class="sub" style="margin:14px 0 0">최고 기록 ${best}문제</p></div>`;
+  document.getElementById('go').onclick=count;
+}
+
+function count(){
+  let n=3;app.innerHTML=`<div class="ct" id="ct">3</div>`;
+  const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);play()}else document.getElementById('ct').textContent=n},700);
+}
+
+function play(){
+  s={ok:0,no:0,combo:0,maxc:0,lv:1,end:Date.now()+TIME*1000,lock:false};
+  app.innerHTML=`<div class="hud"><span>⏱ <b id="t">${TIME}</b>초</span><span>정답 <b id="sc">0</b></span></div>
+   <div class="time"><i id="bar"></i></div>
+   <div class="board" id="bd"><span class="lv" id="lv"></span><span class="combo" id="cb"></span><div class="eq" id="eq"></div></div>
+   <div class="grid" id="gr"></div>`;
+  timer=setInterval(tick,100);next();
+}
+
+function tick(){
+  const left=Math.max(0,(s.end-Date.now())/1000);
+  document.getElementById('t').textContent=Math.ceil(left);
+  const bar=document.getElementById('bar');bar.style.transform=`scaleX(${left/TIME})`;
+  bar.style.background=left<20?'var(--no)':left<50?'var(--y)':'var(--ok)';
+  if(left<=0)finish();
+}
+
+function next(){
+  s.lv=Math.min(8,1+Math.floor(s.ok/3));
+  const q=LV[s.lv]();const ans=calc(q);s.ans=ans;
+  const ops=shuf([ans,...wrongs(ans,q)]);
+  document.getElementById('eq').textContent=`${q[0]} ${q[1]} ${q[2]} = ?`;
+  document.getElementById('lv').textContent=`레벨 ${s.lv}`;
+  document.getElementById('cb').textContent=s.combo>=3?`${s.combo} 콤보!`:'';
+  const gr=document.getElementById('gr');
+  gr.innerHTML=ops.map((v,i)=>`<button class="o" data-v="${v}" aria-label="${i+1}번 ${v}">${v}</button>`).join('');
+  gr.querySelectorAll('.o').forEach(b=>b.onclick=()=>pick(b));
+  s.lock=false;
+}
+
+function pick(b){
+  if(s.lock)return;s.lock=true;
+  const ok=+b.dataset.v===s.ans;const bd=document.getElementById('bd');
+  document.querySelectorAll('.o').forEach(x=>{if(+x.dataset.v===s.ans)x.classList.add('ok');else if(x!==b)x.classList.add('dim')});
+  if(ok){s.ok++;s.combo++;s.maxc=Math.max(s.maxc,s.combo);bd.classList.remove('pop');void bd.offsetWidth;bd.classList.add('pop')}
+  else{s.no++;s.combo=0;b.classList.add('no');bd.classList.remove('flash');void bd.offsetWidth;bd.classList.add('flash')}
+  document.getElementById('sc').textContent=s.ok;
+  setTimeout(()=>{if(s&&Date.now()<s.end)next()},ok?250:800);
+}
+
+document.addEventListener('keydown',e=>{if(!s||s.lock)return;const k=+e.key;if(k>=1&&k<=4){const b=document.querySelectorAll('.o')[k-1];if(b)pick(b)}});
+
+function finish(){
+  clearInterval(timer);s.lock=true;
+  const isNew=s.ok>best;if(isNew){best=s.ok;try{localStorage.setItem('m120_best',best)}catch(e){}}
+  const tot=s.ok+s.no,acc=tot?Math.round(s.ok/tot*100):0;
+  app.innerHTML=`<h1>시간 끝!</h1><div class="panel"><div class="big">${s.ok}</div><p class="sub" style="margin:6px 0 0">문제 정답</p>
+   ${isNew?'<div class="new">🎉 최고 기록 달성!</div>':''}
+   <div class="stats"><div><b>${acc}%</b>정확도</div><div><b>${s.maxc}</b>최대 콤보</div><div><b>${s.lv}</b>도달 레벨</div></div>
+   <button class="btn" id="again">다시 도전</button><button class="btn ghost" id="menu">처음으로</button></div>`;
+  document.getElementById('again').onclick=count;document.getElementById('menu').onclick=home;s=null;
+}
+home();
+}
+</script>
+</body>
+</html>
