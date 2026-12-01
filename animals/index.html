@@ -338,7 +338,7 @@ const FAMOUS=new Set(['진돗개','골든 리트리버','래브라도 리트리�
  '페르시안','러시안 블루','샴','먼치킨','스코티시 폴드','스핑크스','메인쿤','브리티시 쇼트헤어','벵갈','랙돌','아메리칸 쇼트헤어',
  '그린 이구아나','코모도왕도마뱀','팬서 카멜레온','레오파드 게코','크레스티드 게코','비어디 드래곤','목도리도마뱀']);
 
-const LIMIT=5,LIZ='gecko.jpg';
+const LIM={mc:7,sa:10},LIZ='gecko.jpg';  // 문제당 제한시간(초): 객관식 7초, 주관식 10초
 const CATS={all:'모두',dog:'강아지',cat:'고양이',liz:'도마뱀'};
 const STAGE=['쉬움','보통','어려움'],MODES={rand:'랜덤',mc:'객관식',sa:'주관식'};
 const ALL=[];G.forEach((g,gi)=>g.items.forEach(it=>ALL.push({c:g.c,g:gi,ko:it[0],t:it[1],al:[it[0],...it.slice(2)]})));
@@ -402,7 +402,7 @@ function home(){
     {k:'liz',c:'#22b8a0',d:'#13806e',r:'-1.6deg',ph:`<img src="${LIZ}" alt="" style="object-position:50% 40%">`}];
   const b=getBest();
   show(`<div class="hero"><h1 class="logo">동물 이름<br>맞히기</h1><img class="mascot" src="owl.png" alt="" onerror="this.remove()"></div>
-   <p class="tag">사진 속 친구는 누구일까? ${LIMIT}초 안에 맞혀요!</p>
+   <p class="tag">사진 속 친구는 누구일까? 빨리 맞혀요!</p>
    <div class="tiles">${T.map(t=>`<button class="tile" data-k="${t.k}" style="--c:${t.c};--d:${t.d};--r:${t.r}" aria-label="${CATS[t.k]} 시작"><div class="ph">${t.ph}</div><div class="lb">${CATS[t.k]}<small>${cnt(t.k)}</small></div></button>`).join('')}</div>
    <div class="foot"><button class="chip" id="sum">${ICON.gear.replace('width="28" height="28"','width="18" height="18"')}${MODES[set.mode]} · ${set.n}문제</button><span class="chip">${ICON.star(true,18)} ${b===null?'아직 기록 없음':`최고 기록 ${b}점`}</span></div>`);
   app.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{st.cat=t.dataset.k;SND.fx('go');start()});
@@ -451,7 +451,7 @@ function ask(){
   const src=esc(IMG[a.t]);
   const top=`<div class="chips"><span class="chip s${a.stage}">${STAGE[a.stage]}</span><span class="chip">${a.m==='mc'?'객관식':'주관식'}</span><span class="chip">${ICON.star(true,18)} ${st.score}점</span></div>
    <div class="photo"><div class="pic${a.m==='sa'?' short':''}"><img class="blur" src="${src}" alt=""><img class="main" src="${src}" alt="문제 사진" id="pic"></div>
-    <div class="timer" id="tm"><svg viewBox="0 0 60 60"><circle class="tk" cx="30" cy="30" r="27"/><circle class="tv" id="tv" cx="30" cy="30" r="27"/></svg><b id="sec">${LIMIT}</b></div></div>`;
+    <div class="timer" id="tm"><svg viewBox="0 0 60 60"><circle class="tk" cx="30" cy="30" r="27"/><circle class="tv" id="tv" cx="30" cy="30" r="27"/></svg><b id="sec">${LIM[a.m]}</b></div></div>`;
   if(a.m==='mc'){
     document.body.classList.remove('sa');
     const ops=options(a);
@@ -466,7 +466,7 @@ function ask(){
     document.body.classList.add('sa');fitVV();
     show(`<div class="photo"><div class="pic"><img class="blur" src="${src}" alt=""><img class="main" src="${src}" alt="문제 사진" id="pic"></div>
       <div class="ochips"><span class="chip s${a.stage}">${STAGE[a.stage]}</span><span class="chip">${ICON.star(true,15)} ${st.score}점</span></div>
-      <div class="timer" id="tm"><svg viewBox="0 0 60 60"><circle class="tk" cx="30" cy="30" r="27"/><circle class="tv" id="tv" cx="30" cy="30" r="27"/></svg><b id="sec">${LIMIT}</b></div></div>
+      <div class="timer" id="tm"><svg viewBox="0 0 60 60"><circle class="tk" cx="30" cy="30" r="27"/><circle class="tv" id="tv" cx="30" cy="30" r="27"/></svg><b id="sec">${LIM[a.m]}</b></div></div>
      <div class="saq" id="saq"><p class="q">이름을 써 보세요</p><button class="hintb" id="h" type="button">초성 힌트</button></div>
      <form id="f" class="ansrow"><input class="ans" id="in" autocomplete="off" autocorrect="off" enterkeyhint="done" placeholder="이름 쓰기"><button class="candy" type="submit">확인</button></form>`);
     const inp=$('in');inp.focus({preventScroll:true});
@@ -478,10 +478,10 @@ function ask(){
   startClock(a);
 }
 
-/* 문제당 제한시간: 사진이 뜬 순간부터 LIMIT초 */
+/* 문제당 제한시간: 사진이 뜬 순간부터 객관식 7초 · 주관식 10초 */
 function startClock(a){
   stopClock();
-  const img=$('pic');let last=LIMIT;
+  const LIMIT=LIM[a.m],img=$('pic');let last=LIMIT;
   const go=()=>{if(st.busy||st.clock)return;const t0=performance.now();
     st.clock=setInterval(()=>{
       const left=Math.max(0,LIMIT-(performance.now()-t0)/1000);
