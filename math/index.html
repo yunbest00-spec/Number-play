@@ -22,7 +22,9 @@ body{margin:0;color:var(--deep);font:18px/1.4 'Jua',sans-serif;min-height:100vh;
 @keyframes flt{to{transform:translateY(-22px) rotate(calc(var(--r) + 10deg))}}
 .art{position:absolute;inset:0;background:url(bg.jpg) center/cover no-repeat;display:none;z-index:1}
 .hasart .art{display:block}.hasart .blk,.hasart .cloud{display:none}
-.hero{position:relative}
+.hero{display:flex;align-items:center;justify-content:center;gap:2px}
+.hero .logo{text-align:left;font-size:clamp(34px,9.6vw,60px)}
+.hero .mascot{position:static;flex:none;width:clamp(72px,21vw,104px);margin-left:-8px}
 .mascot{position:absolute;right:-4px;top:20px;width:clamp(76px,22vw,108px);filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));animation:bob 2.6s ease-in-out infinite;pointer-events:none}
 @keyframes bob{50%{translate:0 -8px}}
 .res .mascot{right:-10px;top:-40px;width:96px}
@@ -339,7 +341,7 @@ const setLeft=on=>{lbtn.classList.toggle('off',!on);if(on){lbtn.innerHTML=ICON.h
 function home(){
   clearInterval(timer);s=null;SND.rate(1);SND.bgm('math_home');setLeft(false);mid.innerHTML='';
   const items=Array.from({length:MAXLV},(_,i)=>`<div class="it" data-l="${i+1}" role="option">${i+1}</div>`).join('');
-  show(`<div class="hero"><h1 class="logo">120초<br>암산 챌린지</h1><img class="mascot" src="robot.png" alt="" onerror="this.remove()"></div>
+  show(`<div class="hero"><h1 class="logo">120초<br>암산 챌린지</h1><img class="mascot" src="robot.webp" alt="" onerror="this.remove()"></div>
   <p class="tag">다이얼을 굴려서 시작 레벨을 골라요</p>
   <div class="cab">
    <button class="arr" id="dn" aria-label="레벨 내리기">−</button>
@@ -428,7 +430,7 @@ function finish(){
   const tot=s.ok+s.no,acc=tot?Math.round(s.ok/tot*100):0;
   const n=s.ok>=30?3:s.ok>=20?2:s.ok>=10?1:0;
   SND.rate(1);SND.bgm('math_home');SND.fx('win');mid.innerHTML='';setLeft(false);
-  show(`<div class="card res" style="position:relative"><img class="mascot" src="robot.png" alt="" onerror="this.remove()"><div class="trophy">${ICON.trophy}</div>
+  show(`<div class="card res" style="position:relative"><img class="mascot" src="robot.webp" alt="" onerror="this.remove()"><div class="trophy">${ICON.trophy}</div>
    <div class="stars">${[1,2,3].map(i=>ICON.star(i<=n,44)).join('')}</div>
    <div class="big" id="res">${s.ok}</div><p class="sub2">문제 정답 · 레벨 ${s.start}에서 시작</p>
    ${isNew?'<span class="new">최고 기록!</span>':''}

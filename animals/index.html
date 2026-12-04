@@ -22,7 +22,9 @@ body{margin:0;color:var(--deep);font:17px/1.5 'Jua',sans-serif;min-height:100vh;
 .hills{position:absolute;left:0;bottom:0;width:100%;height:34vh}
 .art{position:absolute;inset:0;background:url(bg.jpg) center bottom/cover no-repeat;display:none}
 .hasart .art{display:block}.hasart .sun,.hasart .cloud,.hasart .hills{display:none}
-.hero{position:relative}
+.hero{display:flex;align-items:center;justify-content:center;gap:2px}
+.hero .logo{text-align:left;font-size:clamp(34px,9.6vw,60px)}
+.hero .mascot{position:static;flex:none;width:clamp(72px,21vw,104px);margin-left:-8px}
 .mascot{position:absolute;right:-6px;top:24px;width:clamp(76px,22vw,110px);filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));animation:bob 2.6s ease-in-out infinite;pointer-events:none}
 .mascot.l{right:auto;left:-6px;transform:scaleX(-1)}
 @keyframes bob{50%{translate:0 -8px}}
@@ -96,7 +98,10 @@ input.ans:focus{border-color:var(--btn)}
 .msg{font:24px 'Jua';margin:6px 0 14px}
 .alist{list-style:none;margin:0 0 6px;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:left}
 .alist li{display:flex;align-items:center;gap:8px;background:#f2f7f4;border-radius:16px;padding:6px 8px;font-size:16px;line-height:1.15}
-.alist img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:3px solid #fff}
+.alist img{width:40px;height:40px;border-radius:50%;object-fit:cover;display:block;border:3px solid #fff}
+.thumb{position:relative;flex:none;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
+.thumb.banned img{opacity:.3}.thumb.banned::after{content:'';position:absolute;left:4px;right:4px;top:50%;height:4px;margin-top:-2px;background:var(--no);transform:rotate(-45deg);border-radius:2px}
+.banhint{font-size:14px;color:#8a94a0;margin:6px 0 0}
 .alist span{word-break:keep-all}
 .alist li.x{background:#fff1f1}.alist b{margin-left:auto;font-weight:400;font-size:18px}.alist .o b{color:var(--ok)}.alist .x b{color:var(--no)}
 .msgbox{text-align:center;padding:24px 8px}
@@ -337,6 +342,96 @@ const G=[
 const FAMOUS=new Set(['진돗개','골든 리트리버','래브라도 리트리버','말티즈','푸들','시베리안 허스키','치와와','웰시코기 펨브로크','비글','포메라니안','시추','퍼그','시바견','요크셔 테리어','프렌치 불도그','비숑 프리제','저먼 셰퍼드','보더 콜리',
  '페르시안','러시안 블루','샴','먼치킨','스코티시 폴드','스핑크스','메인쿤','브리티시 쇼트헤어','벵갈','랙돌','아메리칸 쇼트헤어',
  '그린 이구아나','코모도왕도마뱀','팬서 카멜레온','레오파드 게코','크레스티드 게코','비어디 드래곤','목도리도마뱀']);
+/* 종별 사진 고르기 규칙: 첫 단어 = 검색어(그 종의 대표 이름), | 는 '또는', + 는 '둘 다 포함', ! 는 '들어가면 제외'.
+   파일 이름에 이 단어가 있어야만 그 종 사진으로 씀 (같은 이름의 지명·사람·다른 품종 사진을 거르기 위함) */
+const KW={
+ 'Siberian_Husky':'siberian husky|husky+siberian|!alaskan',
+ 'Alaskan_Malamute':'alaskan malamute|malamute',
+ 'Samoyed_dog':'samoyed dog|samoyed+dog|samoyed+puppy|samoyede|!people|!nenets|!woman|!man |!family',
+ 'Akita_Inu':'akita inu|akita+dog|akita+puppy|akita-inu|!american|!prefecture|!station|!city',
+ 'Shiba_Inu':'shiba inu|shiba+dog|shiba+puppy|shibainu|shiba-inu',
+ 'Korean_Jindo':'jindo dog|korean jindo|jindo+dog|jindo+puppy|jindotgae',
+ 'Golden_Retriever':'golden retriever|golden+retriever',
+ 'Labrador_Retriever':'labrador retriever|labrador+dog|labrador+puppy|labrador+retriever',
+ 'Pembroke_Welsh_Corgi':'pembroke welsh corgi|pembroke+corgi|corgi|!cardigan',
+ 'Cardigan_Welsh_Corgi':'cardigan welsh corgi|cardigan+corgi',
+ 'Pomeranian_dog':'pomeranian dog|pomeranian+dog|pomeranian+puppy|zwergspitz|pomeranian (dog',
+ 'Japanese_Spitz':'japanese spitz|japanese+spitz',
+ 'Maltese_dog':'maltese dog|maltese+dog|maltese+puppy|bichon maltais|maltese (dog',
+ 'Bichon_Frisé':'bichon frisé|bichon frise|bichon+frise|bichon+frisé|!maltais|!havanais|!bolognese',
+ 'Poodle':'poodle|pudel|caniche|!doodle',
+ 'Yorkshire_Terrier':'yorkshire terrier|yorkie|yorkshire+terrier',
+ 'Australian_Silky_Terrier':'silky terrier|silky+terrier',
+ 'Chihuahua_(dog_breed)':'chihuahua dog|chihuahua+dog|chihuahua+puppy|chihuahua (dog|chihuahua-hund',
+ 'Miniature_Pinscher':'miniature pinscher|zwergpinscher|min pin|miniature+pinscher',
+ 'Papillon_dog':'papillon dog|papillon+dog|papillon+chien|papillon+puppy|papillon (dog|continental toy spaniel',
+ 'Beagle':'beagle|!hms|!ship|!voyage|!lander|!crater|!rover',
+ 'Basset_Hound':'basset hound|basset+hound',
+ 'Border_Collie':'border collie|border+collie|bordercollie',
+ 'Australian_Shepherd':'australian shepherd|australian+shepherd|aussie+dog',
+ 'Shetland_Sheepdog':'shetland sheepdog|sheltie|shetland+sheepdog|!pony',
+ 'Rough_Collie':'rough collie|rough+collie|collie|!border|!smooth|!bearded',
+ 'Dobermann':'dobermann|doberman',
+ 'Rottweiler':'rottweiler',
+ 'German_Shepherd':'german shepherd|deutscher schäferhund|schaeferhund|german+shepherd|!malinois',
+ 'Belgian_Malinois':'belgian malinois|malinois',
+ 'French_Bulldog':'french bulldog|bouledogue|french+bulldog|frenchie',
+ 'Boston_Terrier':'boston terrier|boston+terrier',
+ 'Pug':'pug dog|pug|mops|!puget|!pugh|!pugin|!pugil|!pugachev',
+ 'Bulldog':'english bulldog|bulldog|!french|!american|!olde|!old english|!bouledogue|!boston|!bulldog bat|!bulldog ant|!bull ant',
+ 'Shih_Tzu':'shih tzu|shih-tzu|shihtzu',
+ 'Lhasa_Apso':'lhasa apso|lhasa+apso',
+ 'Pekingese':'pekingese|pekinese',
+ 'Siamese_cat':'siamese cat|siamese+cat|siamese+kitten|siamkatze|!fighting|!twins|!crocodile',
+ 'Balinese_cat':'balinese cat|balinese+cat|balinese+kitten',
+ 'Birman':'birman cat|birman|sacré de birmanie|heilige birma',
+ 'Ragdoll':'ragdoll cat|ragdoll+cat|ragdoll+kitten',
+ 'Himalayan_cat':'himalayan cat|himalayan+cat|himalayan+kitten|!mountain',
+ 'Persian_cat':'persian cat|persian+cat|persian+kitten|perserkatze|!exotic|!himalayan',
+ 'Exotic_Shorthair':'exotic shorthair|exotic+shorthair|exotic+cat',
+ 'British_Shorthair':'british shorthair|british+shorthair|britisch kurzhaar',
+ 'Russian_Blue':'russian blue|russian+blue',
+ 'Chartreux':'chartreux|!monastery|!chartreuse',
+ 'Korat':'korat cat|korat+cat|korat+kitten',
+ 'Bengal_cat':'bengal cat|bengal+cat|bengal+kitten|bengalkatze|!tiger',
+ 'Egyptian_Mau':'egyptian mau|egyptian+mau',
+ 'Ocicat':'ocicat',
+ 'Savannah_cat':'savannah cat|savannah+cat|savannah+kitten',
+ 'Maine_Coon':'maine coon|mainecoon|maine+coon',
+ 'Norwegian_Forest_cat':'norwegian forest cat|norwegian forest|skogkatt|norwegische waldkatze',
+ 'Siberian_cat':'siberian cat|siberian+cat|siberian+kitten|sibirische katze|!tiger',
+ 'Scottish_Fold':'scottish fold|scottish+fold',
+ 'American_Shorthair':'american shorthair|american+shorthair',
+ 'Munchkin_cat':'munchkin cat|munchkin+cat|munchkin+kitten',
+ 'Sphynx_cat':'sphynx cat|sphynx',
+ 'Devon_Rex':'devon rex|devon+rex',
+ 'Cornish_Rex':'cornish rex|cornish+rex',
+ 'Abyssinian_cat':'abyssinian cat|abyssinian+cat|abyssinian+kitten|abessinier',
+ 'Somali_cat':'somali cat|somali+cat|somali+kitten',
+ 'Turkish_Angora':'turkish angora|angora+cat|ankara kedisi',
+ 'Panther_chameleon':'furcifer pardalis|panther chameleon',
+ 'Veiled_chameleon':'chamaeleo calyptratus|veiled chameleon',
+ "Jackson's_chameleon":"trioceros jacksonii|jackson's chameleon|jacksons chameleon|chamaeleo jacksonii",
+ "Parson's_chameleon":"calumma parsonii|parson's chameleon|parsons chameleon",
+ 'Leopard_gecko':'eublepharis macularius|leopard gecko',
+ 'Crested_gecko':'correlophus ciliatus|rhacodactylus ciliatus|crested gecko',
+ 'Tokay_gecko':'gekko gecko|tokay',
+ 'African_fat-tailed_gecko':'hemitheconyx caudicinctus|fat-tailed gecko|fat tailed gecko',
+ 'Pogona_vitticeps':'pogona vitticeps|bearded dragon',
+ 'Frilled-neck_lizard':'chlamydosaurus kingii|chlamydosaurus|frilled lizard|frill-necked|frilled-neck',
+ 'Thorny_devil':'moloch horridus|thorny devil',
+ 'Uromastyx':'uromastyx',
+ 'Green_iguana':'iguana iguana|green iguana',
+ 'Rhinoceros_iguana':'cyclura cornuta|rhinoceros iguana',
+ 'Marine_iguana':'amblyrhynchus cristatus|amblyrhynchus|marine iguana',
+ 'Common_basilisk':'basiliscus basiliscus|basiliscus|basilisk lizard',
+ 'Komodo_dragon':'varanus komodoensis|komodo dragon',
+ 'Savannah_monitor':'varanus exanthematicus|savannah monitor|savanna monitor',
+ 'Gila_monster':'heloderma suspectum|gila monster',
+ 'Blue-tongued_skink':'tiliqua|blue-tongued skink|blue tongued skink|bluetongue',
+ 'Chinese_water_dragon':'physignathus cocincinus|chinese water dragon',
+ 'Carolina_anole':'anolis carolinensis|carolina anole|green anole'
+};
 
 const LIM={mc:7,sa:10},LIZ='gecko.jpg';  // 문제당 제한시간(초): 객관식 7초, 주관식 10초
 const CATS={all:'모두',dog:'강아지',cat:'고양이',liz:'도마뱀'};
@@ -372,6 +467,46 @@ const firstImg=(prefer,c)=>{for(const t of prefer)if(IMG[t])return IMG[t];const 
 const bestKey=()=>'aq_best_'+set.mode;
 const getBest=()=>{try{return localStorage.getItem(bestKey())}catch(e){return null}};
 
+/* ===== 같은 종이라도 매번 다른 사진: 위키백과 문서 사진 + 위키미디어 공용 검색 사진 =====
+   파일 이름에 그 종 이름(KW)이 있어야만 사용. 이미 본 사진은 다 볼 때까지 다시 안 나옴. 결과 화면에서 눌러 뺀 사진은 영영 제외 */
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const POOL={},PC=LS.get('aq_pool_v1',{}),SEEN=LS.get('aq_seen',{});let BAN=LS.get('aq_ban',[]);
+const BAD=/ (map|range|distribution|skull|skeleton|x-?ray|stamp|logo|icon|drawing|illustration|painting|engraving|lithograph|statue|sculpture|figurine|coin|postcard|diagram|symbol|flag|chart|museum|specimen|taxiderm|collage|comparison|cartoon)/;
+const kwHas=(f,k)=>k.split('+').every(w=>f.includes(w));
+function fileOk(file,t){
+  const f=' '+file.toLowerCase().replace(/^file:/,'').replace(/\.[a-z0-9]+$/,'').replace(/[_]+/g,' ')+' ';
+  if(BAD.test(f))return false;
+  const spec=(KW[t]||'').split('|'),inc=spec.filter(s=>s&&s[0]!=='!'),exc=spec.filter(s=>s[0]==='!').map(s=>s.slice(1));
+  if(exc.some(e=>f.includes(e))||!inc.some(k=>kwHas(f,k)))return false;
+  for(const o of ALL){if(o.t===t)continue;const k0=(KW[o.t]||'').split('|')[0];if(k0&&kwHas(f,k0))return false}   // 다른 종 이름이 함께 있으면(비교·여러 마리 사진) 제외
+  return true;
+}
+async function getJSON(u){const c=new AbortController(),tm=setTimeout(()=>c.abort(),4500);try{return await (await fetch(u,{signal:c.signal})).json()}catch(e){return null}finally{clearTimeout(tm)}}
+function addInfo(list,t,j){
+  const ps=j&&j.query&&j.query.pages;if(!ps)return;
+  Object.values(ps).forEach(p=>{const ii=p.imageinfo&&p.imageinfo[0];if(!ii||!/jpe?g/.test(ii.mime||''))return;
+    const w=ii.width||0,h=ii.height||0;if(w<400||h<300||w/h<.55||w/h>2.2)return;
+    if(!fileOk(p.title||'',t))return;const u=ii.thumburl||ii.url;if(u&&!list.includes(u))list.push(u)});
+}
+async function pool(t){
+  if(POOL[t])return POOL[t];
+  if(PC[t]&&Date.now()-PC[t].d<7*864e5)return POOL[t]=PC[t].u;
+  const q='&format=json&origin=*&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=900';
+  const phrase=(KW[t]||t.replace(/_/g,' ')).split('|')[0].replace(/\+/g,' ');
+  const [a,b]=await Promise.all([
+    getJSON('https://en.wikipedia.org/w/api.php?action=query&redirects=1&generator=images&gimlimit=200&titles='+encodeURIComponent(t)+q),
+    getJSON('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=50&gsrsearch='+encodeURIComponent(`filetype:bitmap "${phrase}"`)+q)]);
+  const list=IMG[t]?[IMG[t]]:[];addInfo(list,t,a);addInfo(list,t,b);
+  if(a||b){PC[t]={d:Date.now(),u:list.slice(0,30)};LS.set('aq_pool_v1',PC)}
+  return POOL[t]=list;
+}
+function pickImg(t){
+  let list=(POOL[t]||[]).filter(u=>!BAN.includes(u));if(!list.length)list=[IMG[t]];
+  let seen=SEEN[t]||[],c=list.filter(u=>!seen.includes(u));if(!c.length){c=list;seen=[]}
+  const u=c[Math.random()*c.length|0];SEEN[t]=[...seen,u].slice(-40);LS.set('aq_seen',SEEN);return u;
+}
+function banImg(u){if(!u||BAN.includes(u))return;BAN.push(u);LS.set('aq_ban',BAN.slice(-300))}
+
 /* ===== 설정 (왼쪽 위 톱니) ===== */
 function syncSheet(){
   const val={mode:set.mode,n:String(set.n),music:SND.musicOn?'1':'0',fx:SND.fxOn?'1':'0'};
@@ -401,7 +536,7 @@ function home(){
     {k:'cat',c:'#ff6fa5',d:'#c93d74',r:'1.2deg',ph:`<img src="${cat}" alt="">`},
     {k:'liz',c:'#22b8a0',d:'#13806e',r:'-1.6deg',ph:`<img src="${LIZ}" alt="" style="object-position:50% 40%">`}];
   const b=getBest();
-  show(`<div class="hero"><h1 class="logo">동물 이름<br>맞히기</h1><img class="mascot" src="owl.png" alt="" onerror="this.remove()"></div>
+  show(`<div class="hero"><h1 class="logo">동물 이름<br>맞히기</h1><img class="mascot" src="owl.webp" alt="" onerror="this.remove()"></div>
    <p class="tag">사진 속 친구는 누구일까? 빨리 맞혀요!</p>
    <div class="tiles">${T.map(t=>`<button class="tile" data-k="${t.k}" style="--c:${t.c};--d:${t.d};--r:${t.r}" aria-label="${CATS[t.k]} 시작"><div class="ph">${t.ph}</div><div class="lb">${CATS[t.k]}<small>${cnt(t.k)}</small></div></button>`).join('')}</div>
    <div class="foot"><button class="chip" id="sum">${ICON.gear.replace('width="28" height="28"','width="18" height="18"')}${MODES[set.mode]} · ${set.n}문제</button><span class="chip">${ICON.star(true,18)} ${b===null?'아직 기록 없음':`최고 기록 ${b}점`}</span></div>`);
@@ -424,11 +559,15 @@ function build(){
   qs.forEach((q,i)=>q.m=ms[i]);
   return qs;
 }
-function start(){
-  st.qs=build();st.i=0;st.score=0;st.log=[];st.screen='game';
+async function start(){
+  const qs=build();st.qs=qs;st.i=0;st.score=0;st.log=[];st.screen='load';
   lbtn.innerHTML=ICON.home;lbtn.setAttribute('aria-label','처음으로');lbtn.onclick=()=>{SND.fx('tap');home()};
-  st.qs.forEach(q=>{const im=new Image();im.src=IMG[q.t]});
-  SND.bgm('animal_game');ask();
+  SND.bgm('animal_game');mid.innerHTML='';
+  show(`<div class="card msgbox"><img class="qowl" src="owl.webp" alt="" onerror="this.remove()">사진을 고르는 중…</div>`);
+  await Promise.race([Promise.all(qs.map(q=>pool(q.t))),new Promise(r=>setTimeout(r,6000))]);
+  if(st.qs!==qs||st.screen!=='load')return;           // 그 사이 처음으로 나갔으면 중단
+  qs.forEach(q=>{q.img=pickImg(q.t);const im=new Image();im.src=q.img});
+  st.screen='game';ask();
 }
 
 /* 보기: 쉬움 = 다른 그룹(확실히 다르게 생김), 보통 = 닮은꼴 1개, 어려움 = 닮은꼴 3개 */
@@ -448,14 +587,14 @@ function ask(){
   const prev=st.i?st.qs[st.i-1].stage:0;
   if(a.stage>prev&&!a.told){a.told=true;SND.fx('up');banner(`${STAGE[a.stage]} 단계!`);setTimeout(ask,1100);return}
   drawDots();
-  const src=esc(IMG[a.t]);
+  const src=esc(a.img||IMG[a.t]);
   const top=`<div class="chips"><span class="chip s${a.stage}">${STAGE[a.stage]}</span><span class="chip">${a.m==='mc'?'객관식':'주관식'}</span><span class="chip">${ICON.star(true,18)} ${st.score}점</span></div>
    <div class="photo"><div class="pic${a.m==='sa'?' short':''}"><img class="blur" src="${src}" alt=""><img class="main" src="${src}" alt="문제 사진" id="pic"></div>
     <div class="timer" id="tm"><svg viewBox="0 0 60 60"><circle class="tk" cx="30" cy="30" r="27"/><circle class="tv" id="tv" cx="30" cy="30" r="27"/></svg><b id="sec">${LIM[a.m]}</b></div></div>`;
   if(a.m==='mc'){
     document.body.classList.remove('sa');
     const ops=options(a);
-    show(top+`<p class="q"><img class="qowl" src="owl.png" alt="" onerror="this.remove()">이 친구의 이름은?</p><div class="opts">${ops.map((o,i)=>`<button class="opt" data-n="${i+1}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`);
+    show(top+`<p class="q"><img class="qowl" src="owl.webp" alt="" onerror="this.remove()">이 친구의 이름은?</p><div class="opts">${ops.map((o,i)=>`<button class="opt" data-n="${i+1}">${esc(o)}</button>`).join('')}</div><div class="fb" id="fb"></div>`);
     app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
       if(st.busy)return;st.busy=true;const ok=b.textContent===a.ko;
       app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===a.ko)x.classList.add('ok');else if(x!==b)x.classList.add('dim')});
@@ -515,12 +654,14 @@ function end(){
   const n=r>=.9?3:r>=.7?2:r>=.4?1:0;
   const msg=n===3?'동물 박사님!':n===2?'정말 잘했어요!':n===1?'조금만 더 하면 박사님!':'다음엔 더 잘할 수 있어요!';
   SND.bgm('animal_home');SND.fx('win');mid.innerHTML='';
-  show(`<div style="height:56px"></div><div class="card res" style="position:relative"><img class="mascot" src="owl.png" alt="" onerror="this.remove()"><div class="trophy">${ICON.trophy}</div>
+  show(`<div style="height:56px"></div><div class="card res" style="position:relative"><img class="mascot" src="owl.webp" alt="" onerror="this.remove()"><div class="trophy">${ICON.trophy}</div>
    <div class="stars">${[1,2,3].map(i=>ICON.star(i<=n,44)).join('')}</div>
    <div class="score" id="sc">${s}<small> / ${total}</small></div><p class="msg">${msg}</p>
-   <ul class="alist">${st.log.map(l=>`<li class="${l.ok?'o':'x'}"><img src="${esc(IMG[l.a.t])}" alt=""><span>${esc(l.a.ko)}</span><b>${l.ok?'✓':'✕'}</b></li>`).join('')}</ul>
+   <ul class="alist">${st.log.map((l,i)=>`<li class="${l.ok?'o':'x'}"><button class="thumb" data-i="${i}" aria-label="${esc(l.a.ko)} 사진 빼기"><img src="${esc(l.a.img||IMG[l.a.t])}" alt=""></button><span>${esc(l.a.ko)}</span><b>${l.ok?'✓':'✕'}</b></li>`).join('')}</ul>
+   <p class="banhint">이상한 사진은 동그라미를 눌러 빼 주세요</p>
    <button class="candy" id="again" style="margin-top:16px">한 번 더</button><button class="candy ghost" id="menu">처음으로</button></div>`);
   if(n>=2){const el=$('sc');setTimeout(()=>burst(...center(el),40),300);setTimeout(()=>burst(...center(el),30),700)}
+  app.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{const l=st.log[+b.dataset.i];banImg(l.a.img);b.classList.add('banned');b.disabled=true;SND.fx('tap')});
   $('again').onclick=()=>{SND.fx('go');start()};$('menu').onclick=()=>{SND.fx('tap');home()};
 }
 function fitVV(){const vv=window.visualViewport;const h=vv?vv.height:innerHeight;document.documentElement.style.setProperty('--vvh',h+'px');if(document.body.classList.contains('sa'))window.scrollTo(0,0)}
