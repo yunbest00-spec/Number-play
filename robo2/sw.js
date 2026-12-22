@@ -1,6 +1,6 @@
 // 중장비 특공대 2 오프라인 저장 (새 버전이면 먼저 인터넷에서 받아요)
-const VERSION='robo2-1';
-const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./favicon.png'];
+const VERSION='robo2-2';
+const CORE=["./", "./index.html", "./game.js?v=767290f2", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./a/beetle.webp", "./a/beetle2.webp", "./a/beetle3.webp", "./a/bhs.woff2", "./a/boss.webp", "./a/c_boss.webp", "./a/c_dual.webp", "./a/c_fork.webp", "./a/c_police.webp", "./a/dohyeon.woff2", "./a/drone.webp", "./a/drone2.webp", "./a/drone3.webp", "./a/dual.webp", "./a/fork.webp", "./a/gorilla.webp", "./a/gorilla2.webp", "./a/gorilla3.webp", "./a/m_battle.mp3", "./a/m_boss.mp3", "./a/m_menu.mp3", "./a/mantis.webp", "./a/mantis2.webp", "./a/mantis3.webp", "./a/p_kick.webp", "./a/p_leap.webp", "./a/p_punch.webp", "./a/pidle.webp", "./a/prun.webp", "./a/rhino.webp", "./a/rhino2.webp", "./a/rhino3.webp", "./a/scorp.webp", "./a/scorp2.webp", "./a/scorp3.webp", "./a/v_copter.webp", "./a/v_dozer.webp", "./a/v_dump.webp", "./a/v_fire.webp", "./a/v_fork.webp", "./a/v_jet.webp", "./a/v_medi.webp", "./a/v_mixer.webp", "./a/v_police.webp", "./a/v_racer.webp"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('robo2')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
