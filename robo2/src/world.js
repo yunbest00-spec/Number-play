@@ -16,7 +16,7 @@ let noise;function noiseTile(){if(noise)return noise;const c=noise=cv(256,256),g
   for(let i=0;i<14;i++){const x=r()*256,y=r()*256,R=20+r()*50,q=g.createRadialGradient(x,y,0,x,y,R);const w=r()<.5;q.addColorStop(0,w?'rgba(255,255,255,.035)':'rgba(0,0,0,.09)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,256,256)}return c}
 const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);const g=x=>Math.max(0,Math.min(255,Math.round(f<0?x*(1+f):x+(255-x)*f)));return`rgb(${g(n>>16)},${g(n>>8&255)},${g(n&255)})`};
 export class World{
-  constructor(theme,areas,seed){this.t=THEMES[theme];this.name=theme;this.W=560;this.areaL=980;this.L=areas*this.areaL+120;this.ch=new Map();this.seed=seed;this.r=rng(seed);const r=this.r;
+  constructor(theme,areas,seed){this.t=THEMES[theme];this.name=theme;this.W=800;this.areaL=980;this.L=areas*this.areaL+120;this.ch=new Map();this.seed=seed;this.r=rng(seed);const r=this.r;
     this.deco=[];
     for(let u=60;u<this.L;u+=46+r()*70){const k=r();const v=30+r()*(this.W-60);this.deco.push({u,v,k:k<.34?'crack':k<.5?'puddle':k<.62?'manhole':k<.8?'patch':'scorch',s:.7+r()*.9,a:r()*6.3,q:Math.floor(r()*1e6)})}
     this.lamps=[];for(let u=120;u<this.L+200;u+=330)this.lamps.push(u);

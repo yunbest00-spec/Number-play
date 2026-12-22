@@ -5,10 +5,12 @@ import LP from './loops.json';export const LOOP=LP;
 export function stopMusic(){if(cur&&cur.s){const{s,g}=cur;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+.35);s.stop(ac.currentTime+.4)}catch(e){}}cur=null}
 export function refresh(){const w=want;if(!opt.music)stopMusic();else{cur=null;music(w)}}
 export function pauseAll(p){if(ac)p?ac.suspend():ac.resume()}
-const last={};
+const last={};let gemN=0;
 const tone=(f0,f1,d,type='square',v=.2,at=0)=>{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(sg);o.start(t);o.stop(t+d+.02)};
 const noise=(d,f0,f1,v=.3,q=.8,type='lowpass',at=0)=>{const t=ac.currentTime+at,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(sg);s.start(t,Math.random());s.stop(t+d+.02)};
 const FX={
+ tick:()=>noise(.045,2600,900,.12),gem:()=>{const f=900+((gemN=(gemN+1)%8))*110;tone(f,f*1.5,.05,'triangle',.07)},level:()=>[659,784,988,1319].forEach((f,i)=>{tone(f,f,.13,'square',.09,i*.055);tone(f*2,f*2,.13,'triangle',.07,i*.055)}),evo:()=>{[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,f*1.01,.28,'sawtooth',.075,i*.06));noise(.9,400,7000,.16,1,'bandpass')},
+ zap:()=>{noise(.16,7000,900,.34,.7,'highpass');tone(1900,90,.16,'sawtooth',.14)},ice:()=>{[2400,3100,3900].forEach((f,i)=>tone(f,f*.8,.16,'triangle',.07,i*.03));noise(.3,6000,2200,.16,1.4,'bandpass')},gun:()=>{noise(.05,3600,700,.13);tone(520,160,.05,'square',.05)},laser2:()=>tone(2200,500,.14,'sawtooth',.07),flame:()=>noise(.2,900,380,.13,.6,'bandpass'),siren1:()=>{tone(760,1020,.16,'triangle',.07);tone(1020,760,.16,'triangle',.06,.15)},eye:()=>{tone(1800,3600,.12,'triangle',.18);[2093,2637,3136].forEach((f,i)=>tone(f,f,.5,'sine',.08,.08+i*.05))},engine:()=>{tone(70,190,1.6,'sawtooth',.22);tone(74,200,1.6,'square',.10);noise(1.7,300,1500,.2,.7,'bandpass')},
  swing:()=>noise(.13,900,3800,.16,1.6,'bandpass'),swingB:()=>noise(.24,420,2600,.28,1.2,'bandpass'),
  hit:()=>{noise(.1,3200,300,.4);tone(190+Math.random()*50,60,.12,'square',.2);tone(1400,700,.05,'triangle',.12)},
  hitB:()=>{noise(.26,2600,120,.6);tone(130,38,.3,'sawtooth',.32);tone(900,300,.1,'square',.1)},

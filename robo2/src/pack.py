@@ -15,6 +15,36 @@ R['dual']=('dual_full',.56,(480,1075),[
  ('foL','upL',(250,278),2,[(150,262),(205,252),(232,262),(275,290),(290,300),(288,382),(247,432),(216,442),(219,512),(202,562),(168,722),(132,772),(92,988),(28,1084),(24,960),(72,700),(98,500),(108,430),(116,320)]),
  ('head','body',(480,165),1,[(425,160),(428,75),(412,0),(480,48),(552,14),(526,95),(526,165)]),
 ])
+R['_pu']=('p_run1',.92,(212,225),[
+ ('wingA','body',(140,100),-5,[(30,30),(48,-2),(88,-2),(134,35),(154,80),(152,97),(122,99),(97,106),(88,130),(52,112),(36,60)]),
+ ('wingB','body',(275,105),-5,[(256,92),(275,60),(345,20),(370,42),(354,102),(324,124),(312,106),(290,99),(262,104)]),
+ ('upL','body',(122,140),4,[(62,150),(85,128),(95,105),(120,97),(148,102),(163,135),(152,165),(118,177),(88,174),(78,181),(62,167)]),
+ ('foL','upL',(66,152),3,[(58,126),(69,140),(69,165),(85,178),(62,214),(44,257),(-2,257),(-2,203),(28,148)]),
+ ('xarm','body',(300,160),1,[(276,160),(300,168),(332,158),(345,138),(384,160),(384,200),(350,226),(300,218),(280,190)]),
+ ('xleg','body',(200,300),2,[(136,220),(172,226),(186,241),(240,246),(250,230),(262,260),(400,260),(400,522),(-2,522),(-2,262),(136,262)]),
+ ('head','body',(222,122),2,[(188,120),(190,75),(213,52),(252,58),(262,118),(240,132),(205,132)]),
+])
+R['_pd']=('p_punch',.92,(205,232),[
+ ('xup','body',(200,150),5,[(55,-2),(470,-2),(470,88),(425,88),(362,95),(345,103),(300,102),(276,111),(276,185),(246,198),(236,208),(172,206),(160,196),(55,185)]),
+ ('upR','body',(286,138),6,[(276,112),(300,104),(345,107),(364,117),(360,146),(345,154),(277,154)]),
+ ('foR','upR',(355,128),7,[(350,112),(362,97),(425,90),(467,98),(467,142),(420,148),(360,152),(347,136)]),
+ ('thF','body',(240,248),-1,[(226,238),(250,226),(276,233),(296,250),(314,283),(302,312),(282,314),(222,292),(222,262)]),
+ ('shF','thF',(285,305),-2,[(268,316),(284,300),(298,276),(326,268),(352,310),(366,350),(378,375),(372,404),(352,410),(346,436),(320,446),(296,438),(272,402),(264,360)]),
+ ('ftF','shF',(318,452),-3,[(280,436),(302,418),(322,438),(346,413),(380,412),(394,440),(432,490),(428,505),(280,495)]),
+ ('thB','body',(165,242),-4,[(160,228),(187,245),(180,287),(143,320),(100,306),(100,280),(134,226)]),
+ ('shB','thB',(125,312),-5,[(94,300),(144,308),(138,365),(110,428),(80,430),(48,420),(22,402),(58,335)]),
+ ('ftB','shB',(52,430),-6,[(12,414),(46,396),(82,420),(88,482),(52,503),(-2,500),(-2,478)]),
+])
+R['dualh']=('dual_full',.95,(480,1075),[(q[0],q[1],q[2],q[3],q[4]) for q in R['dual'][3] if q[0]!='foL' and q[0]!='head']+[
+ ('foL','upL',(250,278),2,[(150,262),(205,252),(232,262),(275,290),(290,300),(288,382),(247,432),(216,446),(214,505),(172,520),(108,508),(98,500),(108,430),(116,320)]),
+ ('sword','foL',(165,490),1.5,[(98,500),(172,512),(216,500),(219,512),(202,562),(168,722),(132,772),(92,988),(28,1084),(24,960),(72,700)]),
+ ('chest','body',(495,235),1,[(388,172),(450,170),(470,166),(540,176),(620,205),(634,240),(630,290),(615,307),(540,297),(430,277),(385,294),(360,267),(356,215),(375,180)]),
+ ('wingA','body',(382,146),-6,[(92,85),(268,18),(388,138),(372,152),(300,98),(245,96),(200,162),(128,120)]),
+ ('wingB','body',(545,158),-6,[(532,152),(658,76),(792,160),(716,200),(692,150),(620,164),(556,178)]),
+ ('hornL','head',(482,112),3,[(422,12),(434,18),(462,55),(476,92),(484,118),(468,106),(442,70)]),
+ ('hornR','head',(488,112),3,[(549,28),(541,60),(500,110),(487,118),(492,95),(520,55)]),
+ ('head','body',(480,165),2,[(425,160),(428,75),(412,0),(480,48),(552,14),(526,95),(526,165)]),
+])
 R['fork']=('fork_full',.98,(215,578),[
  ('boom','body',(215,100),-1,[(135,108),(170,0),(300,0),(395,0),(422,50),(396,126),(370,115),(345,95),(280,112),(255,115),(240,112),(236,70),(215,56),(188,62),(182,110)]),
  ('thL','body',(160,285),-2,[(122,275),(140,262),(205,300),(200,360),(190,392),(108,388),(108,345)]),
@@ -94,7 +124,7 @@ def shift(img,h,sm,vm):
     hs[...,0]=np.where(p,(hh-128)*.5+h[0],np.where(g,(hh-45)*.4+h[1],hh))%180
     hs[...,1]=np.where(p,hs[...,1]*sm+14,hs[...,1]).clip(0,255);hs[...,2]=(hs[...,2]*np.where(p,vm,1.05)).clip(0,255)
     o=img.copy();o[:,:,:3]=cv2.cvtColor(hs.astype(np.uint8),cv2.COLOR_HSV2BGR);return o
-def build(name):
+def cut(name):
     src,sc,foot,parts=R[name];I=cv2.imread(f'cut/{src}.png',-1);h,w=I.shape[:2]
     if src[0]=='e':  # lift dark tones a little so enemies read on night streets
         f=I[:,:,:3].astype(np.float32)/255;I[:,:,:3]=(255*np.clip(f**.78*1.06,0,1)).astype(np.uint8)
@@ -134,12 +164,17 @@ def build(name):
             for q in plist:
                 if q[0]!=n and q[3]>p[3]: hi|=masks[q[0]]
             fill=other&hi
+            if n[:4] in('ches','wing','horn','swor','head'): fill[:]=False
             if fill.any():
                 rgb=cv2.inpaint(I[:,:,:3],(fill|(~m&near)).astype(np.uint8),4,cv2.INPAINT_TELEA)
                 rgb=(rgb*.62).astype(np.uint8);px[:,:,:3]=np.where(fill[...,None],rgb,px[:,:,:3])
+            if name=='dualh' and n=='body':
+                cm=masks['chest'];ys,xs=np.where(cm);y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1;pt=cv2.resize(I[300:470,440:560,:3],(x1-x0,y1-y0),interpolation=cv2.INTER_CUBIC);q=np.zeros_like(px);q[y0:y1,x0:x1,:3]=(pt*.55).astype(np.uint8);cm2=cv2.erode(cm.astype(np.uint8),np.ones((13,13)))>0;px[:,:,:3]=np.where(cm2[...,None],q[:,:,:3],px[:,:,:3])
             al=np.where(m,A,0);al=np.where(fill,A,al).astype(np.uint8)
             # soften cut line by 1px overlap
-            e=cv2.dilate(m.astype(np.uint8),K)>0;al=np.where(e&~m&~fill,A,al).astype(np.uint8);near2=cv2.dilate((m&(A>140)).astype(np.uint8),np.ones((7,7)))>0;al=np.where(near2|fill,al,0).astype(np.uint8);px[...,3]=al
+            e=cv2.dilate(m.astype(np.uint8),K)>0;al=np.where(e&~m&~fill,A,al).astype(np.uint8);near2=cv2.dilate((m&(A>140)).astype(np.uint8),np.ones((7,7)))>0;al=np.where(near2|fill,al,0).astype(np.uint8);
+            if name=='dualh' and n=='body': al=np.where(cm2,255,al).astype(np.uint8)
+            px[...,3]=al
         ys,xs=np.where(px[...,3]>8)
         if not len(ys): print('empty',name,n);continue
         y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1
@@ -147,27 +182,48 @@ def build(name):
         nw,nh=max(1,round((x1-x0)*sc)),max(1,round((y1-y0)*sc))
         c=cv2.resize(c,(nw,nh),interpolation=cv2.INTER_AREA);a=c[...,3:];c[...,:3]=np.where(a>0,c[...,:3]*255./np.maximum(a,1),0)
         imgs.append((p,c.clip(0,255).astype(np.uint8),(x0-p[2][0])*sc,(y0-p[2][1])*sc))
-    # shelf pack
-    W=max(512,max(i[1].shape[1] for i in imgs)+4);x=y=rowh=2;x=2;y=2;rowh=0;pos=[None]*len(imgs)
+    piv={q[0]:q[2] for q in plist}
+    return [(p,c,ox,oy,(round((p[2][0]-(piv[p[1]][0] if p[1] else 0))*sc,1) if p[1] else 0,round((p[2][1]-(piv[p[1]][1] if p[1] else 0))*sc,1) if p[1] else 0)) for p,c,ox,oy in imgs],{'h':round(foot[1]*sc),'w':round(w*sc)}
+def pack(imgs,meta):
+    W=max(512,max(i[1].shape[1] for i in imgs)+4)
+    if sum(i[1].shape[0]*i[1].shape[1] for i in imgs)>900000: W=max(W,1300)
+    x=2;y=2;rowh=0;pos=[None]*len(imgs)
     for i in sorted(range(len(imgs)),key=lambda i:-imgs[i][1].shape[0]):
         hh,ww=imgs[i][1].shape[:2]
         if x+ww+2>W:x=2;y+=rowh+2;rowh=0
         pos[i]=(x,y);x+=ww+2;rowh=max(rowh,hh)
     H=y+rowh+2;at=np.zeros((H,W,4),np.uint8);J=[]
-    piv={q[0]:q[2] for q in plist}
-    for i,(p,c,ox,oy) in enumerate(imgs):
+    for i,(p,c,ox,oy,rel) in enumerate(imgs):
         X,Y=pos[i];hh,ww=c.shape[:2];at[Y:Y+hh,X:X+ww]=c
-        par=p[1];b=piv[par] if par else (0,0)
-        J.append([p[0],par,p[3],X,Y,ww,hh,round(ox,1),round(oy,1),round((p[2][0]-b[0])*sc,1) if par else 0,round((p[2][1]-b[1])*sc,1) if par else 0])
-    return at,{'h':round(foot[1]*sc),'w':round(w*sc),'p':J}
+        J.append([p[0],p[1],p[3],X,Y,ww,hh,round(ox,1),round(oy,1),*rel])
+    return at,{**meta,'p':J}
+def build(name): return pack(*cut(name))
 def save(at,f,q=86): Image.fromarray(cv2.cvtColor(at,cv2.COLOR_BGRA2RGBA)).save(f'dist/a/{f}.webp',quality=q,method=6,alpha_quality=90)
 if __name__=='__main__':
     M={}
+    U,_=cut('_pu');D,_=cut('_pd');sc=.92;L=[]
+    for p,c,ox,oy,rel in D:
+        if p[0]=='xup':continue
+        if p[0]=='body':p=('body',None,p[2],0,None);rel=(0,0)
+        if p[0]=='upR':p=('upR','torso',p[2],1.5,None);rel=((299-212)*sc,(150-225)*sc)
+        if p[0]=='foR':p=('foR','upR',p[2],1.6,None)
+        L.append((p,c,ox,oy,rel))
+    for p,c,ox,oy,rel in U:
+        if p[0][0]=='x':continue
+        if p[0]=='body':p=('torso','body',p[2],-.5,None);rel=((207-205)*sc,(210-232)*sc)
+        elif p[1]=='body':p=(p[0],'torso',p[2],p[3],None)
+        L.append((p,c,ox,oy,rel))
+    at,j=pack(L,{'h':460,'w':430});save(at,'pol',88);M['pol']=j;print('pol',at.shape)
     for n in R:
+        if n[0]=='_' or n in('prun','pidle','p_punch','p_kick','p_leap'):continue
         at,j=build(n);save(at,n);M[n]=j
         if n in('beetle','drone','mantis','rhino','scorp','gorilla'):
             save(shift(at,(2,18),1.45,1.12),n+'2');save(shift(at,(96,150),1.15,1.2),n+'3')
     json.dump(M,open('src/rigs.json','w'),separators=(',',':'))
+    # dark machinery behind the docking chest
+    # cinema stills
+    z=cv2.imread('ref/dzoom.jpg')[372:1300];cv2.imwrite('/tmp/a.png',z);Image.open('/tmp/a.png').save('dist/a/s_dface.webp',quality=82,method=6)
+    z=cv2.imread('ref/pzoom.jpg')[470:1330];z=cv2.copyMakeBorder(z,0,0,0,460,cv2.BORDER_REPLICATE);bl=cv2.GaussianBlur(z,(0,0),24);z[:,1080:]=(bl[:,1080:]*np.linspace(1,.12,460)[None,:,None]).astype(np.uint8);cv2.imwrite('/tmp/a.png',z);Image.open('/tmp/a.png').save('dist/a/s_pface.webp',quality=82,method=6)
     # hi-res cut-in art
     for s,f,H in(('police','c_police',760),('dual_full','c_dual',900),('fork_full','c_fork',600),('e_boss','c_boss',579)):
         im=cv2.imread(f'cut/{s}.png',-1);k=min(1,H/im.shape[0]);im=cv2.resize(im,None,fx=k,fy=k,interpolation=cv2.INTER_AREA)

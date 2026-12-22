@@ -24,9 +24,10 @@ export function drawRig(c,name,pose,flip,s,alpha=1,glow=0,tintFn){
     else{const P=M[q[1]],tx=q[9]+dx,ty=q[10]+dy;
       m[4]=P[0]*tx+P[2]*ty+P[4];m[5]=P[1]*tx+P[3]*ty+P[5];
       m[0]=P[0]*co+P[2]*si;m[1]=P[1]*co+P[3]*si;m[2]=-P[0]*si+P[2]*co;m[3]=-P[1]*si+P[3]*co}}
-  const pass=()=>{for(const q of r.zs){const m=M[q[0]];c.save();c.transform(m[0],m[1],m[2],m[3],m[4],m[5]);c.drawImage(im,q[3],q[4],q[5],q[6],q[7],q[8],q[5],q[6]);c.restore()}};
+  const V=pose.$v,GL=pose.$g;const pass=(k)=>{for(const q of r.zs){let av=1;if(V&&V[q[0]]!==undefined){av=V[q[0]];if(av<=0)continue}if(k&&GL){av*=GL[q[0]]||0;if(av<=0)continue}const m=M[q[0]];c.save();if(av<1)c.globalAlpha*=av;c.transform(m[0],m[1],m[2],m[3],m[4],m[5]);c.drawImage(im,q[3],q[4],q[5],q[6],q[7],q[8],q[5],q[6]);c.restore()}};
   if(alpha<1)c.globalAlpha*=alpha;
   pass();
+  if(GL){c.globalCompositeOperation='lighter';pass(1);pass(1);c.globalCompositeOperation='source-over'}
   if(glow>0){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,glow)*alpha;pass();}
   c.restore();
 }
@@ -38,27 +39,67 @@ const seg=(p,a,b)=>ease((p-a)/(b-a));
 const mix=(a,b,t)=>a+(b-a)*t;
 const kf=(p,...k)=>{ // k: [t,v]...
   if(p<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(p<=k[i][0])return mix(k[i-1][1],k[i][1],ease((p-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+// ---- police: every pose is written as absolute limb angles (deg, 0 = down, + = forward) on ONE rig, so any two poses blend
+const A0={upL:-73,foL:-25,upR:98,foR:95,thF:37,shF:14,thB:-29,shB:-32};const D2R=PI/180;
+const LEG={F:[['thF',35*.92,-0+16*.92],['shF',45*.92,57*.92],['ftF',33*.92,147*.92]],B:[['thB',-40*.92,10*.92],['shB',-40*.92,70*.92],['ftB',-73*.92,118*.92]]};
+const rot=(x,y,a)=>[x*C(a)-y*S(a),x*S(a)+y*C(a)];
+function polSolve(q){ // q: torso,head,upL,foL,upR,foR,thF,shF,ftF,thB,shB,ftB,(deg) x,air,pel,wing,rr,sx
+  const o={},pel=(q.pel||0)*D2R,tor=(q.torso||0)*D2R;o.torso=tor-pel;o.head=(q.head||0)*D2R-tor*.75;
+  const abs=(n,a)=>-(a-A0[n])*D2R;
+  const uL=abs('upL',q.upL)-tor*0;o.upL=uL-tor;o.foL=abs('foL',q.foL)-uL;const uR=abs('upR',q.upR);o.upR=uR-tor;o.foR=abs('foR',q.foR)-uR;
+  const low=[];for(const k of['F','B']){const th=abs('th'+k,q['th'+k]),sh=abs('sh'+k,q['sh'+k]),ft=(q['ft'+k]||0)*D2R;o['th'+k]=th-pel;o['sh'+k]=sh-th;o['ft'+k]=ft-sh;
+    // foot sole height below the hip centre
+    const hip=rot(k==='F'?32.2:-36.8,k==='F'?14.7:9.2,pel),kn=rot(k==='F'?41.4:-36.8,k==='F'?52.4:64.4,th),an=rot(k==='F'?30.4:-67.2,k==='F'?135.2:108.6,sh);
+    const heel=rot(k==='F'?-17:-37,k==='F'?35:60,ft),toe=rot(k==='F'?94:28,k==='F'?41:55,ft);low.push(hip[1]+kn[1]+an[1]+Math.max(heel[1],toe[1]))}
+  const h=Math.max(...low);o.body=[pel,q.x||0,-h-(q.air||0)];
+  const w=(q.wing||0)*D2R;o.wingA=w;o.wingB=-w;if(q.rr||q.sx||q.sy)o._={r:(q.rr||0)*D2R,sx:q.sx||1,sy:q.sy||1};o.h=h;return o}
+const KEY=(p,k,ks)=>kf(p,...ks.map(a=>[a[0],a[1][k]]));
+const seqP=(p,ks)=>{const o={};for(const k in ks[0][1])o[k]=KEY(p,k,ks);return o};
+const GD={x:0,air:0,torso:6,head:0,upL:-28,foL:62,upR:34,foR:138,thF:34,shF:8,ftF:0,thB:-26,shB:-32,ftB:0,wing:0,rr:0,pel:0};
+const Q=o=>({...GD,...o});
+const runLegs=(w,big=1)=>{const f=x=>{const th=10+40*big*S(x),k=12+88*big*Math.pow(Math.max(0,C(x+.45)),1.25);const st=C(x)<0;return[th,th-k,st?0:k*.55]};const a=f(w),b=f(w+PI);return{thF:a[0],shF:a[1],ftF:a[2],thB:b[0],shB:b[1],ftB:b[2]}};
+function polPose(st,p,t,sp,mv){let q;const b=S(t*3.1);
+  switch(st){
+    case'run':{const w=t*10.5*sp,s=S(w);q={...GD,...runLegs(w),torso:17+3*C(w*2),pel:7,head:4,air:Math.max(0,C(w*2+.6))*11,upL:-6-52*s,foL:-6-52*s+62+16*s,upR:-6+52*s,foR:-6+52*s+72-10*s,wing:5+4*S(w*2+1)};break}
+    case'dash':q=Q({torso:48,pel:26,thF:72,shF:-12,ftF:26,thB:-52,shB:-86,ftB:60,upL:-78,foL:-70,upR:-62,foR:-48,air:16,wing:-16,head:18});break;
+    case'atk1':q=seqP(p,[[0,Q({torso:-6,upR:-38,foR:78,upL:20,foL:104,x:-14,wing:6})],[.2,Q({torso:-10,upR:-52,foR:66,x:-18,upL:26,foL:110})],[.42,Q({torso:24,pel:8,upR:92,foR:91,upL:-58,foL:30,thF:52,shF:4,thB:-44,shB:-50,ftB:14,x:38,wing:-10})],[.62,Q({torso:21,pel:6,upR:88,foR:90,upL:-52,foL:34,thF:50,shF:5,thB:-42,shB:-48,ftB:12,x:36,wing:-6})],[1,GD]]);break;
+    case'atk2':q=seqP(p,[[0,Q({torso:4,upL:-62,foL:30,x:10})],[.18,Q({torso:-4,upL:-74,foL:22,upR:62,foR:110,x:6})],[.42,Q({torso:30,pel:10,upL:88,foL:93,upR:-30,foR:64,thF:56,shF:2,thB:-48,shB:-56,ftB:20,x:46,wing:-12})],[.62,Q({torso:27,pel:8,upL:84,foL:92,upR:-26,foR:66,thF:54,shF:3,thB:-46,shB:-54,ftB:18,x:44})],[1,GD]]);break;
+    case'atk3':q=seqP(p,[[0,Q({torso:0,thF:52,shF:-30,ftF:24,thB:-6,shB:-14,x:4})],[.24,Q({torso:-14,pel:-8,thF:98,shF:4,ftF:-20,thB:-2,shB:-12,upR:-20,foR:60,upL:-60,foL:-20,x:14})],[.42,Q({torso:-30,pel:-22,thF:106,shF:103,ftF:-78,thB:-8,shB:-12,ftB:0,upR:-46,foR:-10,upL:-80,foL:-60,x:34,wing:-14,air:6})],[.62,Q({torso:-27,pel:-20,thF:102,shF:100,ftF:-76,thB:-8,shB:-12,upR:-42,foR:-6,upL:-76,foL:-54,x:32})],[1,GD]]);break;
+    case'atk4':q=seqP(p,[[0,Q({torso:20,thF:62,shF:-24,thB:10,shB:-52,ftB:24,upL:-60,upR:-50,foR:-30,foL:-40})],[.3,Q({torso:-16,pel:-10,air:150,thF:74,shF:-34,ftF:30,thB:-24,shB:-84,ftB:52,upL:158,foL:172,upR:166,foR:176,wing:14})],[.42,Q({torso:-10,air:142,thF:66,shF:-30,ftF:28,thB:-20,shB:-78,ftB:48,upL:166,foL:178,upR:172,foR:182,wing:16})],[.53,Q({torso:52,pel:24,air:0,thF:92,shF:-14,ftF:0,thB:-30,shB:-78,ftB:36,upL:46,foL:34,upR:52,foR:36,x:26,wing:-20})],[.72,Q({torso:46,pel:20,thF:88,shF:-10,thB:-30,shB:-74,ftB:34,upL:42,foL:32,upR:48,foR:34,x:26,wing:-8})],[1,GD]]);break;
+    case'spin':{const a=p*TAU*3.5;q=Q({torso:-20,pel:-16,thF:100,shF:99,ftF:-78,thB:-6,shB:-12,upR:100,foR:104,upL:-84,foL:-72,air:22+10*S(p*PI),wing:-20});q.sx=C(a);if(Math.abs(q.sx)<.18)q.sx=.18*Math.sign(q.sx||1);break}
+    case'beam':q=seqP(p,[[0,Q({torso:16,upL:20,upR:40})],[.16,Q({torso:-14,pel:-4,upL:-66,foL:-28,upR:-48,foR:-16,thF:44,shF:2,thB:-38,shB:-44,ftB:8,x:-14,wing:26})],[.9,Q({torso:-10,pel:-4,upL:-62,foL:-24,upR:-44,foR:-12,thF:42,shF:3,thB:-36,shB:-42,ftB:6,x:-8,wing:22})],[1,GD]]);if(p>.15&&p<.9)q.x+=S(t*70)*1.6;break;
+    case'hit':q=Q({torso:-24*(1-p)+4,head:-14*(1-p),upL:-60,foL:10,upR:10,foR:60,x:-18*(1-p),thB:-32,shB:-44});break;
+    case'down':q=Q({torso:-20,upL:-100,foL:-90,upR:120,foR:140,thF:50,shF:20,thB:20,shB:-10,rr:-86*ease(p*1.6),air:26*S(Math.min(1,p*1.4)*PI)});break;
+    case'win':{const k=ease(Math.min(1,p*3+(t%99>0?.0:0)));q=Q({torso:-4,upR:168*Math.min(1,k+.2),foR:176,upL:-34,foL:40+4*b,thF:26,shF:6,thB:-24,shB:-28,wing:12+3*b});break}
+    default:q=Q({torso:6+1.6*b,head:-1.5*b,upL:-28-2*b,foL:62+3*b,upR:38+2*b,foR:138-3*b,thF:35+1.2*b,shF:7-1.6*b,thB:-26-1.2*b,shB:-32+1.4*b,wing:2.5*S(t*1.7)});
+  }
+  if(mv>.2&&(st==='atk1'||st==='atk2')){Object.assign(q,runLegs(t*10.5));q.x*=.3}
+  return polSolve(q)}
+function spikePose(st,p,t,sp,mv){const w=t*7*sp,k=S(w),b=S(t*2);const legs=v=>({lgL:S(w)*.32*v,lgR:-S(w)*.32*v});const L=mv>.2?legs(1):{lgL:0,lgR:0};
+  switch(st){
+    case'run':return{_:{y:-Math.abs(k)*14,r:.07},...legs(1),upL:.35+k*.3,foL:.3,upR:-k*.3,foR:-.15,cape:-.22+S(t*9)*.09,head:.03*k};
+    case'dash':return{_:{r:.3,y:-8,sx:1.05},lgL:.5,lgR:-.3,upL:-.6,foL:.2,upR:.9,cape:-.6};
+    case'atk1':return{_:{r:kf(p,[0,-.12],[.38,.2],[1,0]),x:kf(p,[0,-20],[.38,46],[1,0])},...L,upL:kf(p,[0,1.7],[.2,2.1],[.42,-.7],[.65,-.6],[1,0]),foL:kf(p,[0,.5],[.42,-.3],[1,0]),upR:-.3,cape:-.3};
+    case'atk2':return{_:{r:kf(p,[0,-.1],[.4,.24],[1,0]),x:kf(p,[0,-24],[.4,60],[1,0])},...L,upR:kf(p,[0,-.3],[.2,-.5],[.42,1.6],[.68,1.55],[1,0]),foR:kf(p,[0,-.6],[.42,.2],[1,0])+S(t*60)*.03,upL:.4,cape:-.35};
+    case'atk3':case'atk4':case'core':return{_:{y:kf(p,[0,0],[.32,-120],[.48,0]),r:kf(p,[0,0],[.32,-.2],[.5,.26],[1,0]),sy:kf(p,[.46,1],[.54,.86],[.8,1])},upL:kf(p,[0,0],[.32,2.4],[.5,-.3],[1,0]),upR:kf(p,[0,0],[.32,-2.2],[.5,.3],[1,0]),lgL:.2,lgR:-.2,cape:-.4};
+    case'drill':return{_:{r:.24,y:S(t*50)*2-6},upR:1.6,foR:.25+S(t*60)*.03,upL:-.4,lgL:.45,lgR:-.35,cape:-.6};
+    case'nova':return{_:{y:S(t*40)*1.6-10*S(p*PI)},upL:1.9,foL:.5,upR:-1.6,foR:-.4,cape:.2+S(t*14)*.1,head:-.12};
+    case'hit':return{_:{r:-.16*(1-p),x:-16*(1-p)}};
+    case'down':return{_:{r:-1.35*ease(p*1.6)}};
+    case'win':return{_:{},upL:2.5+b*.05,foL:.3,upR:-.2,cape:S(t*2.6)*.08};
+    default:return{_:{sy:1+b*.006},upL:.05+b*.04,foL:.06*b,upR:-.05-b*.03,foR:-.04*b,cape:.05+S(t*2.4)*.06,head:b*.02}}}
+// ---- pose blending. Any state change glides from the pose that was on screen.
+export class Anim{constructor(){this.k='';this.cur=null;this.from=null;this.b=1}
+  get(key,pose,dt,dur=.09){const flat={};for(const n in pose){const v=pose[n];if(typeof v==='number')flat[n]=v;else if(Array.isArray(v)){flat[n+'.0']=v[0];flat[n+'.1']=v[1]||0;flat[n+'.2']=v[2]||0}else if(n==='_')for(const m in v)flat['_.'+m]=v[m]}
+    if(key!==this.k){this.k=key;this.from=this.cur;this.b=this.from?0:1;this.dur=dur}
+    if(this.b<1){this.b=Math.min(1,this.b+dt/this.dur);const e=ease(this.b),f=this.from,o={};for(const n of new Set([...Object.keys(flat),...Object.keys(f)])){const d=n==='_.sx'||n==='_.sy'?1:0;o[n]=mix(f[n]??d,flat[n]??d,e)}this.cur=o}else this.cur=flat;
+    const c=this.cur,out={_:{}};for(const n in c){const i=n.indexOf('.');if(i<0)out[n]=c[n];else if(n[0]==='_')out._[n.slice(2)]=c[n];else{const m=n.slice(0,i);(out[m]=out[m]||[0,0,0])[+n.slice(i+1)]=c[n]}}return out}}
 // ---- hero animation: returns [atlas, pose]
-export function heroPose(ch,st,p,t,sp=1){
-  if(ch==='police'){
-    const b=S(t*3.2);
-    switch(st){
-      case'run':{const w=t*11.5*sp,q=(1-C(w))/2,k=S(w);return['prun',{_:{y:-Math.abs(S(w))*16,r:.05},body:0,
-        thF:mix(-.12,1.12,q)-.05,shF:mix(.02,-.2,q)+(k<0?-k*1.0:0),thB:-mix(-.05,1.2,q),shB:mix(.1,.28,q)+(k>0?k*.85:0),
-        upL:mix(.25,-.55,q),foL:mix(.05,-.35,q),head:.03*S(w*2)}]}
-      case'dash':return['prun',{_:{y:-10,r:.34,sx:1.08,sy:.94},thF:-.25,thB:.15,upL:.5,foL:.2}];
-      case'atk1':return['p_punch',{_:{x:kf(p,[0,-30],[.25,42],[1,0]),sx:kf(p,[0,.9],[.25,1.12],[.6,1],[1,1]),sy:kf(p,[0,1.05],[.25,.95],[.6,1],[1,1]),r:kf(p,[0,-.1],[.25,.08],[1,0])}}];
-      case'atk2':return['p_punch',{_:{x:kf(p,[0,-20],[.22,56],[1,10]),y:kf(p,[0,0],[.22,-12],[.5,0]),sx:kf(p,[0,.86],[.22,1.2],[.6,1],[1,1]),sy:kf(p,[0,1.1],[.22,.9],[.6,1],[1,1]),r:kf(p,[0,.16],[.22,-.12],[1,0])}}];
-      case'atk3':return['p_kick',{_:{y:kf(p,[0,0],[.3,-34],[.8,0]),r:kf(p,[0,-.5],[.32,.12],[1,0]),sx:kf(p,[0,.85],[.32,1.12],[1,1])}}];
-      case'atk4':return p<.42?['p_leap',{_:{y:kf(p,[0,0],[.3,-150],[.42,-130]),r:kf(p,[0,-.3],[.42,.25])}}]:['p_punch',{_:{y:kf(p,[.42,-60],[.52,0],[1,0]),r:kf(p,[.42,.55],[.6,.2],[1,0]),sy:kf(p,[.42,1.1],[.55,.84],[.8,1],[1,1]),sx:kf(p,[.42,1],[.55,1.1],[.8,1])}}];
-      case'spin':return['p_kick',{_:{y:-30-14*S(p*PI),r:.05,sx:C(p*TAU*3.5)}}];
-      case'beam':return['pidle',{_:{y:0,x:kf(p,[0,0],[.15,-14],[.25,-6],[1,0])+(p>.15&&p<.9?S(t*70)*2:0),r:-.05},head:-.05,thL:.06,thR:-.06}];
-      case'hit':return['pidle',{_:{x:-20*(1-p),r:-.22*(1-p)},head:-.2*(1-p)}];
-      case'down':return['p_leap',{_:{r:-1.4*ease(p*2),y:-40*(1-p)}}];
-      case'win':return['p_leap',{_:{y:-Math.abs(S(t*4))*30-10}}];
-      default:return['pidle',{_:{sy:1+b*.008,sx:1-b*.005},head:b*.035,thL:-b*.012,shL:b*.02,thR:b*.012,shR:-b*.02}];
-    }}
-  if(ch==='fork'){const b=S(t*2.4);
+export function heroPose(ch,st,p,t,sp=1,mv=0){
+  if(ch==='police')return['pol',polPose(st,p,t,sp,mv)];
+  if(ch==='spike')return['boss',spikePose(st,p,t,sp,mv)];
+  const merge0=(q,run)=>{if(mv>.2)for(const k of['thL','shL','thR','shR'])q[1][k]=run[k];return q};
+  if(ch==='fork'){const b=S(t*2.4);if(mv>.2&&(st==='atk1'||st==='atk2')){const o=heroPose(ch,st,p,t,sp,0);return merge0(o,heroPose(ch,'run',0,t,1,0)[1])}
     switch(st){
       case'run':{const w=t*7.5*sp,k=S(w),c2=C(w);return['fork',{_:{y:-Math.abs(k)*12,r:.05+k*.035},thL:-k*.36,shL:Math.max(0,c2)*.34+k*.12,thR:k*.36,shR:Math.max(0,-c2)*.34-.1*k,upL:k*.4,foL:-.3-.2*k,upR:-k*.4,foR:-.35+.2*k,boom:S(w*2)*.03,head:.03*k}]}
       case'dash':return['fork',{_:{r:.26,sx:1.05},thL:.25,shL:.2,thR:-.35,shR:.3,upR:-1.0,foR:-.6,upL:.4,foL:-.9}];
@@ -73,7 +114,7 @@ export function heroPose(ch,st,p,t,sp=1){
       default:return['fork',{_:{sy:1+b*.007},boom:b*.03,upL:.05+b*.03,foL:-.12-b*.03,upR:-.05-b*.03,foR:-.12+b*.03,head:b*.03}];
     }}
   // dual king (source faces left; angles are in source space)
-  const b=S(t*2);
+  const b=S(t*2);if(mv>.2&&(st==='atk1'||st==='atk2')){const o=heroPose(ch,st,p,t,sp,0);return merge0(o,heroPose(ch,'run',0,t,1,0)[1])}
   switch(st){
     case'run':{const w=t*6.6*sp,k=S(w),c2=C(w);return['dual',{_:{y:-Math.abs(k)*14,r:.05+k*.02},thL:k*.34,shL:-Math.max(0,c2)*.3-k*.1,thR:-k*.34,shR:-Math.max(0,-c2)*.3+k*.1,upL:.45+k*.14,foL:.35,upR:-k*.34,foR:.3,head:-.02*k}]}
     case'dash':return['dual',{_:{r:.24,sx:1.05},upL:-.5,foL:-.2,upR:.5,foR:.5,thL:.35,shL:-.3,thR:-.3,shR:-.25}];
