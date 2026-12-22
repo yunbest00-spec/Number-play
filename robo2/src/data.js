@@ -1,16 +1,16 @@
 export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'적이 적고 느려요. 합체 명령은 버튼 하나'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,desc:'합체 명령은 숫자 순서대로 눌러요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,desc:'적이 많고 빨라요. 합체 암호를 외워야 해요'}};
 export const HERO={
  police:{n:'폴리스',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:130,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,feat:'빠르고 날렵함',st:[3,3,5],
-  combo:[{st:'atk1',d:.30,hit:.38,r:118,a:1.5,m:1,kb:70,lg:60},{st:'atk2',d:.30,hit:.38,r:126,a:1.5,m:1.1,kb:80,lg:70},{st:'atk3',d:.42,hit:.38,r:146,a:2.8,m:1.8,kb:200,lg:50},{st:'atk4',d:.66,hit:.53,r:160,a:7,m:2.9,kb:320,lg:110,big:1}],
+  combo:[{st:'atk1',d:.40,hit:.38,r:118,a:1.5,m:1,kb:70,lg:60},{st:'atk2',d:.40,hit:.38,r:126,a:1.5,m:1.1,kb:80,lg:70},{st:'atk3',d:.54,hit:.38,r:146,a:2.8,m:1.8,kb:200,lg:50},{st:'atk4',d:.82,hit:.53,r:160,a:7,m:2.9,kb:320,lg:110,big:1}],
   sk:[{id:'beam',n:'헤드라이트 빔',cd:7,ic:'beam'},{id:'spin',n:'사이렌 회오리',cd:10,ic:'spin'}]},
  fork:{n:'기가 포크',tag:'굴착기 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[213,88,48],start:'drill',need:2,feat:'튼튼하고 힘이 셈',st:[5,4,2],
-  combo:[{st:'atk1',d:.42,hit:.36,r:138,a:1.7,m:1,kb:150,lg:50},{st:'atk2',d:.42,hit:.36,r:138,a:1.7,m:1.1,kb:150,lg:50},{st:'atk3',d:.7,hit:.48,r:180,a:7,m:2.4,kb:300,lg:60,big:1}],
+  combo:[{st:'atk1',d:.54,hit:.36,r:138,a:1.7,m:1,kb:150,lg:50},{st:'atk2',d:.54,hit:.36,r:138,a:1.7,m:1.1,kb:150,lg:50},{st:'atk3',d:.86,hit:.48,r:180,a:7,m:2.4,kb:300,lg:60,big:1}],
   sk:[{id:'quake',n:'버킷 대지진',cd:9,ic:'quake'},{id:'charge',n:'궤도 돌진',cd:10,ic:'charge'}]},
  spike:{n:'스파이크',tag:'돌아선 장군',col:'#d05aff',rgb:'215,100,255',at:'boss',s:.30,h:166,r:30,hp:165,spd:206,dmg:16,cd:'c_boss',face:[200,56,62],start:'thunder',need:5,feat:'넓은 범위 공격',st:[4,5,3],
-  combo:[{st:'atk1',d:.36,hit:.42,r:140,a:2.1,m:1,kb:120,lg:60},{st:'atk2',d:.38,hit:.42,r:160,a:1.1,m:1.3,kb:160,lg:80},{st:'atk3',d:.68,hit:.49,r:176,a:7,m:2.5,kb:300,lg:70,big:1}],
+  combo:[{st:'atk1',d:.47,hit:.42,r:140,a:2.1,m:1,kb:120,lg:60},{st:'atk2',d:.49,hit:.42,r:160,a:1.1,m:1.3,kb:160,lg:80},{st:'atk3',d:.84,hit:.49,r:176,a:7,m:2.5,kb:300,lg:70,big:1}],
   sk:[{id:'drill',n:'드릴 돌격',cd:8,ic:'drill'},{id:'nova',n:'중력 폭발',cd:11,ic:'nova'}]},
  dual:{n:'듀얼 킹',tag:'2단 합체',col:'#ff7a3a',rgb:'255,150,60',at:'dual',s:.37,h:223,r:42,hp:1,spd:226,dmg:44,cd:'c_dual',face:[364,80,62],
-  combo:[{st:'atk1',d:.42,hit:.42,r:216,a:2.2,m:1,kb:200,lg:70},{st:'atk2',d:.42,hit:.44,r:222,a:2.6,m:1.15,kb:220,lg:70},{st:'atk3',d:.68,hit:.5,r:246,a:7,m:2.2,kb:380,lg:90,big:1}],
+  combo:[{st:'atk1',d:.54,hit:.42,r:216,a:2.2,m:1,kb:200,lg:70},{st:'atk2',d:.54,hit:.44,r:222,a:2.6,m:1.15,kb:220,lg:70},{st:'atk3',d:.84,hit:.5,r:246,a:7,m:2.2,kb:380,lg:90,big:1}],
   sk:[{id:'wave',n:'사다리 검기',cd:3.2,ic:'wave'},{id:'water',n:'물대포 폭발',cd:6,ic:'water'}]}};
 const F=(n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,o={})=>({n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,...o});
 export const FOE={

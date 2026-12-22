@@ -37,8 +37,10 @@ export const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 export const outB=t=>{t=Math.min(1,Math.max(0,t))-1;return 1+2.7*t*t*t+1.7*t*t};
 const seg=(p,a,b)=>ease((p-a)/(b-a));
 const mix=(a,b,t)=>a+(b-a)*t;
-const kf=(p,...k)=>{ // k: [t,v]...
-  if(p<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(p<=k[i][0])return mix(k[i-1][1],k[i][1],ease((p-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const kf=(p,...k)=>{ // k: [t,v]... monotone cubic: speed carries through the keys, no stop at each one, no overshoot
+  const n=k.length-1;if(p<=k[0][0])return k[0][1];if(p>=k[n][0])return k[n][1];let i=0;while(p>k[i+1][0])i++;
+  const sl=j=>(k[j+1][1]-k[j][1])/(k[j+1][0]-k[j][0]),tn=j=>{if(j===0||j===n)return 0;const a=sl(j-1),b=sl(j);return a*b<=0?0:2*a*b/(a+b)};
+  const w=k[i+1][0]-k[i][0],t=(p-k[i][0])/w,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*k[i][1]+(t3-2*t2+t)*w*tn(i)+(-2*t3+3*t2)*k[i+1][1]+(t3-t2)*w*tn(i+1)};
 // ---- police: every pose is written as absolute limb angles (deg, 0 = down, + = forward) on ONE rig, so any two poses blend
 const A0={upL:-73,foL:-25,upR:98,foR:95,thF:37,shF:14,thB:-29,shB:-32};const D2R=PI/180;
 const LEG={F:[['thF',35*.92,-0+16*.92],['shF',45*.92,57*.92],['ftF',33*.92,147*.92]],B:[['thB',-40*.92,10*.92],['shB',-40*.92,70*.92],['ftB',-73*.92,118*.92]]};
@@ -89,11 +91,13 @@ function spikePose(st,p,t,sp,mv){const w=t*7*sp,k=S(w),b=S(t*2);const legs=v=>({
     case'win':return{_:{},upL:2.5+b*.05,foL:.3,upR:-.2,cape:S(t*2.6)*.08};
     default:return{_:{sy:1+b*.006},upL:.05+b*.04,foL:.06*b,upR:-.05-b*.03,foR:-.04*b,cape:.05+S(t*2.4)*.06,head:b*.02}}}
 // ---- pose blending. Any state change glides from the pose that was on screen.
-export class Anim{constructor(){this.k='';this.cur=null;this.from=null;this.b=1}
+const LAG={wingA:12,wingB:12,head:16,cape:8};
+export class Anim{constructor(){this.lag={};this.k='';this.cur=null;this.from=null;this.b=1}
   get(key,pose,dt,dur=.09){const flat={};for(const n in pose){const v=pose[n];if(typeof v==='number')flat[n]=v;else if(Array.isArray(v)){flat[n+'.0']=v[0];flat[n+'.1']=v[1]||0;flat[n+'.2']=v[2]||0}else if(n==='_')for(const m in v)flat['_.'+m]=v[m]}
     if(key!==this.k){this.k=key;this.from=this.cur;this.b=this.from?0:1;this.dur=dur}
     if(this.b<1){this.b=Math.min(1,this.b+dt/this.dur);const e=ease(this.b),f=this.from,o={};for(const n of new Set([...Object.keys(flat),...Object.keys(f)])){const d=n==='_.sx'||n==='_.sy'?1:0;o[n]=mix(f[n]??d,flat[n]??d,e)}this.cur=o}else this.cur=flat;
-    const c=this.cur,out={_:{}};for(const n in c){const i=n.indexOf('.');if(i<0)out[n]=c[n];else if(n[0]==='_')out._[n.slice(2)]=c[n];else{const m=n.slice(0,i);(out[m]=out[m]||[0,0,0])[+n.slice(i+1)]=c[n]}}return out}}
+    for(const n in LAG)if(typeof this.cur[n]==='number'){const v=this.lag[n]??this.cur[n];this.lag[n]=v+(this.cur[n]-v)*Math.min(1,dt*LAG[n])}
+    const c=this.lag.head===undefined&&this.lag.cape===undefined?this.cur:{...this.cur,...this.lag},out={_:{}};for(const n in c){const i=n.indexOf('.');if(i<0)out[n]=c[n];else if(n[0]==='_')out._[n.slice(2)]=c[n];else{const m=n.slice(0,i);(out[m]=out[m]||[0,0,0])[+n.slice(i+1)]=c[n]}}return out}}
 // ---- hero animation: returns [atlas, pose]
 export function heroPose(ch,st,p,t,sp=1,mv=0){
   if(ch==='police')return['pol',polPose(st,p,t,sp,mv)];
