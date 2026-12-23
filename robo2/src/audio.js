@@ -10,10 +10,16 @@ const raw={},get=n=>fetch('a/'+vq(n+'.mp3')).then(r=>r.arrayBuffer());
 export const prefetch=()=>['s_fx','s_big','m_menu'].forEach(n=>{raw[n]=get(n);raw[n].catch(()=>{delete raw[n]})});
 const open=async n=>{if(!buf[n])buf[n]=(async()=>{try{const r=await(raw[n]||get(n));delete raw[n];return await ac.decodeAudioData(r)}catch(e){delete raw[n];buf[n]=null;return null}})();return buf[n]};
 // ---- background music
-export async function music(n){want=n;if(!ac)return;if(cur&&cur.n===n)return;stopMusic();if(!opt.music||!n)return;const me=cur={n},b=await open(n);if(cur!==me||!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=LOOP[n]?.[0]||0;s.loopEnd=LOOP[n]?.[1]||b.duration;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(1,ac.currentTime+.5);s.connect(g).connect(mg);s.start();me.s=s;me.g=g}
-export function stopMusic(){if(cur&&cur.s)fade(cur,.35);cur=null}
+// 'battle' is a set of tunes taking turns: each plays two rounds, then the next one enters exactly on the beat. The turn goes on from fight to fight
+const SET=['m_battle','m_battle2','m_battle3','m_battle4'],ROUNDS=2;let turn=-1,told=null;export const tunes=(i,f)=>{turn=i;told=f};
+async function medley(me,at){const i=(turn+1)%SET.length,n=SET[i],b=await open(n);if(cur!==me)return;if(!b){turn=i;if(!at&&(me.miss=(me.miss||0)+1)<SET.length)medley(me);return}
+  const[l0,l1]=LOOP[n],t=max(ac.currentTime+.03,(at||0)-(at?l0:0)),end=t+l0+(l1-l0)*ROUNDS,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=l0;s.loopEnd=l1;if(at)g.gain.value=1;else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.5)}g.gain.setValueAtTime(1,end-.02);g.gain.linearRampToValueAtTime(0,end+.12);s.connect(g).connect(mg);s.start(t);s.stop(end+.15);
+  const on=()=>{me.s=s;me.g=g;me.tune=n;turn=i;told&&told(i);for(const o of SET)if(o!==n)delete buf[o];me.tm=setTimeout(()=>{if(cur===me)medley(me,end)},12000)};if(at){me.nx={s,g};me.on=on}else on();
+  s.onended=()=>{if(cur!==me)return;if(me.on){const f=me.on;me.on=me.nx=null;f()}else if(me.s===s){clearTimeout(me.tm);medley(me)}}}
+export async function music(n){want=n;if(!ac)return;if(cur&&cur.n===n)return;stopMusic();if(!opt.music||!n)return;if(n==='battle'){medley(cur={n});return}const me=cur={n},b=await open(n);if(cur!==me||!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=LOOP[n]?.[0]||0;s.loopEnd=LOOP[n]?.[1]||b.duration;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(1,ac.currentTime+.5);s.connect(g).connect(mg);s.start();me.s=s;me.g=g}
+export function stopMusic(){if(cur){clearTimeout(cur.tm);if(cur.s)fade(cur,.35);if(cur.nx)fade(cur.nx,.35)}cur=null}
 const fade=(q,d)=>{const{s,g}=q,t=ac.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+d);s.stop(t+d+.05)}catch(e){}};
-export function refresh(){const w=want;if(!opt.music)stopMusic();else{cur=null;music(w)}}
+export function refresh(){const w=want;if(!opt.music)stopMusic();else{stopMusic();music(w)}}
 export function pauseAll(p){if(ac)p?ac.suspend():ac.resume()}
 // the background steps back while something great happens
 export function duck(k,d,back=.3){if(!ac)return;const g=dg.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(k,t,.018);g.setTargetAtTime(1,t+d,back)}
@@ -34,4 +40,4 @@ export function sfx(n,gap=0,o){if(!ac||!opt.sfx||ac.state!=='running')return;con
 let vs;export function say(who,txt){if(!opt.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[!.]+/g,m=>m[0]));u.lang='ko-KR';vs=vs||speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));if(vs)u.voice=vs;const P={jun:[1.35,1.08],police:[.85,1.05],dozer:[.35,.92],spike:[.4,.95],B6:[.5,.8],B7:[1.2,.9],B8:[.35,.85],B9:[1.7,1.15],B10:[.2,.8],fork:[.55,.95],dual:[.6,1],gkong:[.25,.85],nspike:[.45,.98],B1:[.4,.9],B2:[.45,1],B3:[1.5,.85],B4:[.7,.75],B5:[.3,.85]}[who]||[1,1];u.pitch=P[0];u.rate=P[1];speechSynthesis.speak(u)}catch(e){}}
 export const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 export function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
-export const state=()=>({ctx:ac&&ac.state,bank:bank.map(b=>b&&[+b.o.toFixed(4),+b.b.duration.toFixed(1)]),live:live.length,scn:scn&&scn.n,music:cur&&cur.n,names:Object.keys(FXM),cnt});
+export const state=()=>({ctx:ac&&ac.state,bank:bank.map(b=>b&&[+b.o.toFixed(4),+b.b.duration.toFixed(1)]),live:live.length,scn:scn&&scn.n,music:cur&&cur.n,tune:cur&&cur.tune,next:!!(cur&&cur.nx),names:Object.keys(FXM),cnt});

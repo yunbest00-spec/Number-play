@@ -82,8 +82,8 @@ const ATK={
  police:{
   // drawn over the shoulder, down across the body
   atk1:G=>snap(G,.40,{sy:-60,py:-22,aR:152,eR:92,bR:34,g:46,aL:66,eL:40,sl:-12,pl:-4,lL:36,kL:58,lR:4,kR:46,z:-46,sq:-.05,w:14,hy:40},{...LL,sy:46,py:18,AR:74,eR:2,bR:-26,g:6,xR:.26,aL:-16,eL:80,sl:30,pl:12,z:120,sq:.05,hy:-34,w:-20,wl:-10},{sy:60,AR:26,bR:-46,g:-6,z:132,sq:0}),
-  // back-hand sweep
-  atk2:G=>snap(G,.40,{sy:58,py:18,aR:52,eR:76,bR:-62,g:34,aL:-30,sl:18,pl:6,lR:20,kR:52,lL:24,kL:50,z:20,sq:-.05,hy:-30},{...LR,sy:-44,py:-18,AR:84,eR:0,bR:46,g:0,xR:.28,aL:-22,eL:54,sl:20,pl:9,z:128,sq:.04,hy:34,w:-20},{sy:-64,bR:96,z:138,sq:0}),
+  // back-hand sweep: the blade waits behind the left hip, never pointing at the enemy before the cut
+  atk2:G=>snap(G,.40,{sy:58,py:18,aR:40,eR:60,bR:-80,g:-60,aL:-30,sl:18,pl:6,lR:20,kR:52,lL:24,kL:50,z:20,sq:-.05,hy:-30},{...LR,sy:-44,py:-18,AR:84,eR:0,bR:46,g:0,xR:.28,aL:-22,eL:54,sl:20,pl:9,z:128,sq:.04,hy:34,w:-20},{sy:-64,bR:96,z:138,sq:0}),
   // full turn with the blade held out
   atk3:G=>{const o={aR:86,eR:0,bR:74,g:0,xR:.22,aL:70,eL:14,bL:66,sl:12,py:0,sy:10,hy:0};return[[0,{...G,yw:-30,sl:14}],[.16,{...G,yw:-84,sl:20,pl:10,lR:30,kR:78,lL:40,kL:80,aR:40,bR:-60,eR:40,g:20,aL:30,bL:-20,sq:-.09}],[.28,{...G,yw:-92,sl:22,pl:10,lR:32,kR:82,lL:42,kL:84,aR:42,bR:-62,eR:42,g:20,aL:30,bL:-22,sq:-.10}],[.40,{...G,...o,yw:120,air:70,lL:10,kL:14,nL:30,lR:66,kR:84,z:60}],[.56,{...G,...o,yw:372,air:40,lL:4,kL:20,nL:20,lR:-30,kR:50,z:84}],[.68,{...G,...o,yw:384,bR:98,air:0,...LL,kL:78,sl:24,z:90}],[.82,{...G,yw:368,...LL,sl:20,aR:60,bR:70,z:60}],[1,{...G,yw:360}]]},
   // somersault, both hands, split the ground
@@ -127,7 +127,6 @@ ATK.nspike={atk1:ATK.police.atk1,
 const SECOND={
  police:{
   atk5:G=>UP(G,.40,'R'),
-  atk6:G=>jab(G,'R',[.26,.47,.70],[104,76,90]),
   // turning back-kick
   atk7:G=>{const c={sl:26,pl:10,lR:26,kR:86,lL:36,kL:84,aR:20,eR:70,bR:20,g:30,aL:44,eL:80,sq:-.09},k={lR:94,kR:2,nR:-14,oR:24,lL:-8,kL:16,nL:20,fr:1,sl:-34,pl:-20,hl:30,sy:-14,py:0,hy:14,aR:-34,bR:50,eR:26,g:-26,aL:34,bL:62,eL:54,lk:1};return[[0,{...G,yw:-14}],[.17,{...G,...c,yw:-52}],[.27,{...G,...c,yw:-58}],[.385,{...G,...k,kR:70,yw:-214,air:60,z:30}],[.47,{...G,...k,yw:-352,air:46,z:84,sq:.05}],[.60,{...G,...k,yw:-384,air:24,z:90}],[.78,{...G,yw:-366,sl:16,lL:40,kL:60,z:50}],[1,{...G,yw:-360}]]},
   // hand on the hilt, one step faster than the eye, and a long still finish
