@@ -1,3 +1,4 @@
+import {vq} from './p3d.js';
 import RIGS from './rigs.json';
 export const IMG={};
 export {RIGS};
@@ -34,7 +35,7 @@ export function drawRig(c,name,pose,flip,s,alpha=1,glow=0,tintFn){
   if(glow>0){c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,glow)*alpha;pass();}
   c.restore();
 }
-export function load(names,base,cb){let n=0;return Promise.all(names.map(k=>new Promise(res=>{const i=new Image();i.onload=()=>{IMG[k]=i;n++;cb&&cb(n/names.length);(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>{shade(k);res()})};i.onerror=()=>{n++;res()};i.src=base+k+'.webp'})))}
+export function load(names,base,cb){let n=0;return Promise.all(names.map(k=>new Promise(res=>{const i=new Image();i.onload=()=>{IMG[k]=i;n++;cb&&cb(n/names.length);(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>{shade(k);res()})};i.onerror=()=>{n++;res()};i.src=base+vq(k+'.webp')})))}
 const S=Math.sin,C=Math.cos,PI=Math.PI,TAU=PI*2;
 export const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 export const outB=t=>{t=Math.min(1,Math.max(0,t))-1;return 1+2.7*t*t*t+1.7*t*t};

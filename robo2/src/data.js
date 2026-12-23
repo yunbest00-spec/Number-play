@@ -10,12 +10,12 @@ export const HERO={
   combo2:[{st:'atk5',d:.48,hit:.40,r:152,a:2.1,m:1.15,kb:90,lg:80,up:330},{st:'atk6',d:.78,hits:[.26,.47,.70],r:212,thr:66,m:.64,kb:70,lg:150},{st:'atk7',d:.64,hit:.47,r:156,a:4.4,m:2,kb:400,lg:90,kick:1}],
   crit:{st:'atk9',n:'번개 일섬',d:1.0,hit:.44,r:150,a:7,m:5.4,kb:260,lg:0,dash:320,ds:[.31,.43],crit:1,big:1},
   sk:[{id:'beam',n:'헤드라이트 빔',cd:7,ic:'beam'},{id:'spin',n:'사이렌 회오리',cd:10,ic:'spin'}]},
- fork:{n:'기가 포크',el:'fire',tag:'굴착기 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[213,88,48],start:'drill',need:2,feat:'튼튼하고 힘이 셈',st:[5,4,2],
-  combo:[{st:'atk1',d:.52,hit:.36,r:150,a:1.7,m:1,kb:150,lg:50},{st:'atk2',d:.52,hit:.36,r:150,a:1.7,m:1.1,kb:150,lg:50},{st:'atk3',d:.86,hit:.48,r:180,a:7,m:2.4,kb:300,lg:60,big:1}],
-  combo2:[{st:'atk5',d:.56,hit:.36,r:154,a:1.7,m:1.25,kb:340,lg:170},{st:'atk6',d:.78,hits:[.40,.56],r:204,a:7,spin:1,m:.9,kb:210,lg:40},{st:'atk7',d:.96,hit:.52,r:190,a:7,m:2.4,kb:300,lg:80,big:1}],
+ fork:{n:'기가 포크',el:'fire',tag:'굴착기 팔 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[484,60,38],start:'drill',need:2,feat:'굴착기 팔로 퍼올리기',st:[5,4,2],
+  combo:[{st:'atk1',d:.58,hit:.40,r:176,a:1.9,m:1.15,kb:150,lg:50,gnd:1},{st:'atk2',d:.60,hit:.42,r:200,a:3.3,m:1.1,kb:250,lg:40,swp:1},{st:'atk3',d:.88,hit:.48,r:192,a:2.2,m:2.2,kb:140,lg:60,up:480,dig:1}],
+  combo2:[{st:'atk5',d:.54,hit:.36,r:154,a:1.9,m:1.2,kb:110,lg:60,up:360},{st:'atk6',d:.82,hits:[.40,.56],r:220,a:7,spin:1,m:.95,kb:230,lg:40},{st:'atk7',d:.98,hit:.52,r:196,a:7,m:2.4,kb:300,lg:80,big:1}],
   crit:{st:'atk9',n:'용암 퍼올리기',d:1.08,hit:.42,r:150,a:7,m:3.4,kb:120,lg:40,up:560,crit:1,big:1},
-  sk:[{id:'quake',n:'버킷 대지진',cd:9,ic:'quake'},{id:'charge',n:'궤도 돌진',cd:10,ic:'charge'}]},
- dozer:{n:'도저 콩',el:'rock',tag:'불도저 로봇',col:'#ff7a2a',rgb:'255,140,60',at:'fork',s:.33,h:172,r:36,hp:240,spd:196,dmg:20,cd:'c_fork',face:[213,88,48],start:'saw',need:1,feat:'모두 때려 부수는 힘',st:[5,5,2],
+  sk:[{id:'quake',n:'버킷 대지진',cd:9,ic:'quake'},{id:'charge',n:'버킷 돌진',cd:10,ic:'charge'}]},
+ dozer:{n:'도저 콩',el:'rock',tag:'불도저 로봇',col:'#ff7a2a',rgb:'255,140,60',at:'fork',s:.33,h:172,r:36,hp:240,spd:196,dmg:20,cd:'c_fork',face:[484,60,38],start:'saw',need:1,feat:'모두 때려 부수는 힘',st:[5,5,2],
   combo:[{st:'atk1',d:.62,hit:.42,r:158,a:2.1,m:1.1,kb:170,lg:50,gnd:1},{st:'atk2',d:.60,hit:.42,r:176,a:2.7,m:1.15,kb:260,lg:50},{st:'atk3',d:.98,hit:.50,r:205,a:7,m:2.7,kb:360,lg:70,big:1}],
   combo2:[{st:'atk5',d:.62,hit:.42,r:164,a:2.1,m:1.35,kb:120,lg:50,up:430},{st:'atk6',d:.92,hits:[.36,.50,.64],r:192,a:7,spin:1,m:.62,kb:130,lg:40},{st:'atk7',d:1.04,hit:.58,r:140,a:7,m:2.3,kb:300,lg:0,shot:'rock'}],
   crit:{st:'atk9',n:'대지의 박수',d:1.04,hit:.42,r:390,a:1.9,m:4.8,kb:560,lg:0,crit:1,big:1},
@@ -29,7 +29,21 @@ export const HERO={
   combo:[{st:'atk1',d:.54,hit:.42,r:216,a:2.2,m:1,kb:200,lg:70},{st:'atk2',d:.54,hit:.44,r:222,a:2.6,m:1.15,kb:220,lg:70},{st:'atk3',d:.84,hit:.5,r:246,a:7,m:2.2,kb:380,lg:90,big:1}],
   combo2:[{st:'atk5',d:.58,hit:.42,r:222,a:2.3,m:1.2,kb:120,lg:70,up:420},{st:'atk6',d:.56,hit:.40,r:300,thr:110,m:1.6,kb:560,lg:120,fist:1},{st:'atk7',d:.86,hits:[.36,.54],r:244,a:7,spin:1,m:1.1,kb:240,lg:60}],
   crit:{st:'atk9',n:'용자 대낙하',d:1.16,hit:.54,r:270,a:7,m:4.4,kb:420,lg:70,up:320,crit:1,big:1},
-  sk:[{id:'wave',n:'사다리 검기',cd:3.2,ic:'wave'},{id:'water',n:'물대포 폭발',cd:6,ic:'water'}]}};
+  sk:[{id:'wave',n:'사다리 검기',cd:3.2,ic:'wave'},{id:'water',n:'물대포 폭발',cd:6,ic:'water'}]},
+ gkong:{n:'기가 콩',el:'all',tag:'불도저와 굴착기 합체',col:'#ff9a2a',rgb:'255,165,70',at:'dual',s:.325,h:172,r:39,hp:1,spd:216,dmg:42,cd:'c_fork',face:[484,60,38],
+  combo:[{st:'atk1',d:.62,hit:.40,r:234,a:2.1,m:1.1,kb:220,lg:60,gnd:1},{st:'atk2',d:.60,hit:.42,r:230,a:2.7,m:1.15,kb:380,lg:60},{st:'atk3',d:.96,hit:.50,r:258,a:7,m:2.3,kb:400,lg:80,big:1}],
+  combo2:[{st:'atk5',d:.62,hit:.42,r:228,a:2.2,m:1.25,kb:120,lg:60,up:460},{st:'atk6',d:.92,hits:[.36,.50,.64],r:258,a:7,spin:1,m:.8,kb:210,lg:40},{st:'atk7',d:1.0,hit:.52,r:262,a:7,m:2.2,kb:380,lg:90,big:1}],
+  crit:{st:'atk9',n:'대륙 뒤집기',d:1.2,hit:.45,r:300,a:7,m:4.2,kb:300,lg:0,up:540,crit:1,big:1},
+  sk:[{id:'quake',n:'더블 대지진',cd:5,ic:'quake'},{id:'charge',n:'배토판 돌진',cd:6,ic:'charge'}]},
+ nspike:{n:'나이트 스파이크',el:'all',tag:'스파이크와 폴리스 합체',col:'#8a96ff',rgb:'140,160,255',at:'dual',s:.325,h:182,r:36,hp:1,spd:250,dmg:34,cd:'c_dual',face:[364,80,62],
+  combo:[{st:'atk1',d:.50,hit:.40,r:224,a:2.3,m:1,kb:180,lg:90},{st:'atk2',d:.52,hit:.42,r:276,thr:100,m:1.35,kb:320,lg:120},{st:'atk3',d:.84,hit:.5,r:248,a:7,m:2.1,kb:360,lg:90,big:1}],
+  combo2:[{st:'atk5',d:.54,hit:.40,r:226,a:2.3,m:1.15,kb:110,lg:90,up:420},{st:'atk6',d:.80,hits:[.26,.47,.70],r:284,thr:92,m:.75,kb:110,lg:150},{st:'atk7',d:.86,hits:[.36,.50],r:252,a:7,spin:1,m:1.1,kb:250,lg:60}],
+  crit:{st:'atk9',n:'흑기사 나선 돌파',d:1.1,hits:[.36,.46,.56,.66,.76],r:215,a:7,m:1.2,kb:150,lg:0,dash:430,ds:[.30,.70],crit:1,big:1},
+  sk:[{id:'drill',n:'나이트 돌격',cd:4,ic:'drill'},{id:'spin',n:'칼바람 회오리',cd:6,ic:'spin'}]}};
+// who joins whom: f form, p partner (robot or car), fin the finishing blow
+export const COMBO={police:{f:'dual',p:'fire',pn:'파이어'},dozer:{f:'gkong',p:'fork',pn:'기가 포크'},fork:{f:'gkong',p:'dozer',pn:'도저 콩'},spike:{f:'nspike',p:'police',pn:'폴리스'}};
+export const FIN={dual:['사다리 브레이크','#ff9a3a'],gkong:['기가 크러셔','#ffb53a'],nspike:['나이트 브레이크','#9aa8ff']};
+export const isGiant=k=>k==='dual'||k==='gkong'||k==='nspike';
 const F=(n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,o={})=>({n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,...o});
 export const FOE={
  // swarm
@@ -137,9 +151,9 @@ export const PAS={
  atk:{n:'강력 엔진',ic:'fist',c:'#ff6a4a',d:'모든 피해 +12%'},cd:{n:'빠른 충전',ic:'clock',c:'#b48aff',d:'모든 무기와 기술 대기 -8%'},area:{n:'확대 장치',ic:'range',c:'#ff9ad0',d:'모든 범위 +10%'},spd:{n:'터보 바퀴',ic:'bolt',c:'#4ad0ff',d:'이동 속도 +8%'},hp:{n:'강철 장갑',ic:'shield',c:'#5affea',d:'최대 체력 +15%, 즉시 회복'},
  regen:{n:'자동 수리',ic:'heart',c:'#4ae08a',d:'2초마다 체력 1 회복'},crit:{n:'약점 조준',ic:'aim',c:'#ff5a8a',d:'치명타 확률 +8%'},mag:{n:'강력 자석',ic:'magnet',c:'#ff7a7a',d:'경험치 줍는 범위 +35%'},gauge:{n:'합체 충전기',ic:'link',c:'#ffa02e',d:'합체 게이지 +12% 빨리 참'}};
 export const ITEM={magnet:{n:'자석',c:'255,90,110',ic:'magnet'},bomb:{n:'폭탄',c:'255,150,60',ic:'bomb'},heal:{n:'수리 상자',c:'90,255,150',ic:'heart'},battery:{n:'합체 배터리',c:'255,180,60',ic:'link'},shield:{n:'무적 방패',c:'90,255,234',ic:'shield'},freeze:{n:'시간 정지',c:'130,210,255',ic:'clock'},flare:{n:'지원 신호탄',c:'255,120,220',ic:'siren'},chest:{n:'보물 상자',c:'255,215,90',ic:'star'}};
-export const ITUP={heal:['회복량 +7%'],bomb:['폭탄 피해 +40%'],shield:['무적 시간 +1.5초'],magnet:['줍는 경험치 +15%'],freeze:['멈춤 시간 +0.8초'],battery:['합체 게이지 +10%'],flare:['지원 공격 +40%'],chest:['상자마다 톱니 +15개']};export const itCost=l=>50+l*50;export const ITMAX=5;
+export const ITUP={heal:['회복량 +7%'],bomb:['폭탄 피해 +40%'],shield:['무적 시간 +1.5초'],magnet:['줍는 경험치 +15%'],freeze:['멈춤 시간 +0.8초'],battery:['합체 게이지 +10%'],flare:['지원 공격 +40%'],chest:['상자마다 톱니 +15개']};export const itCost=l=>35+l*35;export const ITMAX=5;
 export const SUP={medi:{n:'메디',v:'medi'},racer:{n:'레이서',v:'racer'},jet:{n:'제트',v:'jet'},copter:{n:'콥터',v:'copter'}};
-export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 대원',0],['fire','파이어','소방차','폴리스와 합체해 듀얼 킹이 됨',1],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['fork','기가 포크','굴착기','2판을 깨면 고를 수 있는 힘왕',2],['jet','제트','전투기','신호탄을 주우면 폭격 지원',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0],['dump','기가 덤프','덤프트럭','정식판에서 합류',99],['mixer','기가 믹서','레미콘','정식판에서 합류',99],['dozer','도저 콩','불도저','1판을 깨면 고를 수 있는 파괴왕',1]];
+export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 대원',0],['fire','파이어','소방차','폴리스와 합체하면 듀얼 킹',1],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['fork','기가 포크','굴착기','도저 콩과 합체하면 기가 콩',2],['jet','제트','전투기','신호탄을 주우면 폭격 지원',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0],['dump','기가 덤프','덤프트럭','정식판에서 합류',99],['mixer','기가 믹서','레미콘','정식판에서 합류',99],['dozer','도저 콩','불도저','기가 포크와 합체하면 기가 콩',1]];
 export const needXp=l=>Math.round(4+l*2.4+l*l*.2);
 export const robNeed=l=>150+l*90;
 

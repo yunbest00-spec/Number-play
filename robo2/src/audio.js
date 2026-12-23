@@ -1,31 +1,37 @@
-let ac,mg,sg,cur,buf={},nz;export const opt={music:1,sfx:1,voice:1};
-export function init(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){return}const cp=ac.createDynamicsCompressor();cp.connect(ac.destination);mg=ac.createGain();mg.gain.value=.42;mg.connect(cp);sg=ac.createGain();sg.gain.value=.55;sg.connect(cp);nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;if(want)music(want)}
-let want;export async function music(n){want=n;if(!ac)return;if(cur&&cur.n===n)return;stopMusic();if(!opt.music||!n)return;const me=cur={n};try{if(!buf[n]){const r=await fetch('a/'+n+'.mp3');buf[n]=await ac.decodeAudioData(await r.arrayBuffer())}if(cur!==me)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf[n];s.loop=true;s.loopStart=LOOP[n]?.[0]||0;s.loopEnd=LOOP[n]?.[1]||s.buffer.duration;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(1,ac.currentTime+.5);s.connect(g).connect(mg);s.start();me.s=s;me.g=g}catch(e){}}
-import LP from './loops.json';export const LOOP=LP;
-export function stopMusic(){if(cur&&cur.s){const{s,g}=cur;try{g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+.35);s.stop(ac.currentTime+.4)}catch(e){}}cur=null}
+// Sound. All blows, winds, engines and short pieces of music lie in two files (s_fx small and mono, s_big wide); fx.json says where. snd/*.py makes them.
+import FXM from './fx.json';import LP from './loops.json';import {vq} from './p3d.js';
+let ac,mg,dg,sg,cur,want,buf={},bank=[],scn=null;export const opt={music:1,sfx:1,voice:1},LOOP=LP;
+export function init(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)()}catch(e){return}
+  const cp=ac.createDynamicsCompressor();cp.threshold.value=-13;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.003;cp.release.value=.16;const li=ac.createDynamicsCompressor();li.threshold.value=-4;li.knee.value=0;li.ratio.value=20;li.attack.value=.001;li.release.value=.09;const og=ac.createGain();og.gain.value=.82;cp.connect(li).connect(og).connect(ac.destination);
+  mg=ac.createGain();mg.gain.value=.40;dg=ac.createGain();mg.connect(dg).connect(cp);sg=ac.createGain();sg.gain.value=.80;sg.connect(cp);['s_fx','s_big'].forEach((n,i)=>open(n).then(b=>{if(!b)return;// every phone adds its own delay to an mp3: the tick at 0.05 s tells how much
+    const d=b.getChannelData(0),L=b.sampleRate*.24|0;let k=0,m=0;for(let j=0;j<L;j++){const v=Math.abs(d[j]);if(v>m){m=v;k=j}}bank[i]={b,o:k/b.sampleRate-.0503}}));if(want)music(want)}
+const raw={},get=n=>fetch('a/'+vq(n+'.mp3')).then(r=>r.arrayBuffer());
+// the files are fetched while the title is shown, so the first touch already has its sound
+export const prefetch=()=>['s_fx','s_big','m_menu'].forEach(n=>{raw[n]=get(n);raw[n].catch(()=>{delete raw[n]})});
+const open=async n=>{if(!buf[n])buf[n]=(async()=>{try{const r=await(raw[n]||get(n));delete raw[n];return await ac.decodeAudioData(r)}catch(e){delete raw[n];buf[n]=null;return null}})();return buf[n]};
+// ---- background music
+export async function music(n){want=n;if(!ac)return;if(cur&&cur.n===n)return;stopMusic();if(!opt.music||!n)return;const me=cur={n},b=await open(n);if(cur!==me||!b)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;s.loopStart=LOOP[n]?.[0]||0;s.loopEnd=LOOP[n]?.[1]||b.duration;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(1,ac.currentTime+.5);s.connect(g).connect(mg);s.start();me.s=s;me.g=g}
+export function stopMusic(){if(cur&&cur.s)fade(cur,.35);cur=null}
+const fade=(q,d)=>{const{s,g}=q,t=ac.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+d);s.stop(t+d+.05)}catch(e){}};
 export function refresh(){const w=want;if(!opt.music)stopMusic();else{cur=null;music(w)}}
 export function pauseAll(p){if(ac)p?ac.suspend():ac.resume()}
-const last={};let gemN=0;
-const tone=(f0,f1,d,type='square',v=.2,at=0)=>{const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(sg);o.start(t);o.stop(t+d+.02)};
-const noise=(d,f0,f1,v=.3,q=.8,type='lowpass',at=0)=>{const t=ac.currentTime+at,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nz;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(sg);s.start(t,Math.random());s.stop(t+d+.02)};
-const FX={
- tick:()=>noise(.045,2600,900,.12),gem:()=>{const f=900+((gemN=(gemN+1)%8))*110;tone(f,f*1.5,.05,'triangle',.07)},level:()=>[659,784,988,1319].forEach((f,i)=>{tone(f,f,.13,'square',.09,i*.055);tone(f*2,f*2,.13,'triangle',.07,i*.055)}),evo:()=>{[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,f*1.01,.28,'sawtooth',.075,i*.06));noise(.9,400,7000,.16,1,'bandpass')},
- zap:()=>{noise(.16,7000,900,.34,.7,'highpass');tone(1900,90,.16,'sawtooth',.14)},ice:()=>{[2400,3100,3900].forEach((f,i)=>tone(f,f*.8,.16,'triangle',.07,i*.03));noise(.3,6000,2200,.16,1.4,'bandpass')},gun:()=>{noise(.05,3600,700,.13);tone(520,160,.05,'square',.05)},laser2:()=>tone(2200,500,.14,'sawtooth',.07),flame:()=>noise(.2,900,380,.13,.6,'bandpass'),siren1:()=>{tone(760,1020,.16,'triangle',.07);tone(1020,760,.16,'triangle',.06,.15)},eye:()=>{tone(1800,3600,.12,'triangle',.18);[2093,2637,3136].forEach((f,i)=>tone(f,f,.5,'sine',.08,.08+i*.05))},engine:()=>{tone(70,190,1.6,'sawtooth',.22);tone(74,200,1.6,'square',.10);noise(1.7,300,1500,.2,.7,'bandpass')},
- swing:()=>noise(.13,900,3800,.16,1.6,'bandpass'),swingB:()=>noise(.24,420,2600,.28,1.2,'bandpass'),
- hit:()=>{noise(.1,3200,300,.4);tone(190+Math.random()*50,60,.12,'square',.2);tone(1400,700,.05,'triangle',.12)},
- hitB:()=>{noise(.26,2600,120,.6);tone(130,38,.3,'sawtooth',.32);tone(900,300,.1,'square',.1)},
- boom:()=>{noise(.7,1500,60,.75);tone(90,28,.55,'sine',.7)},boomS:()=>{noise(.35,1900,120,.42);tone(120,40,.25,'sine',.35)},
- dash:()=>{noise(.24,600,5200,.24,1,'bandpass');tone(200,620,.16,'sawtooth',.07)},
- hurt:()=>{tone(320,90,.2,'sawtooth',.25);noise(.14,1400,300,.3)},
- shot:()=>{tone(1200,260,.14,'square',.09)},laser:()=>{tone(1700,240,.4,'sawtooth',.13);tone(1720,250,.4,'square',.07)},
- beam:()=>{for(let i=0;i<5;i++)tone(520+i*30,440,.16,'sawtooth',.11,i*.12);noise(.65,5200,1800,.13,2,'bandpass')},
- siren:()=>{for(let i=0;i<4;i++)tone(i&1?960:720,i&1?720:960,.17,'square',.075,i*.17)},
- water:()=>noise(.8,900,2600,.4,.6,'bandpass'),warn:()=>{tone(880,880,.07,'square',.07);tone(880,880,.07,'square',.07,.12)},
- pick:()=>{tone(980,1480,.09,'triangle',.2);tone(1480,1960,.1,'triangle',.16,.06)},gear:()=>tone(1500+Math.random()*500,2100,.06,'triangle',.1),heal:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.2,'triangle',.16,i*.07)),
- ui:()=>{tone(620,930,.07,'square',.09)},ok:()=>{tone(660,660,.07,'square',.1);tone(990,990,.14,'square',.1,.07)},no:()=>tone(220,160,.18,'square',.13),ready:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,f,.16,'square',.1,i*.07)),
- merge:()=>{tone(80,900,1.1,'sawtooth',.16);noise(1.1,300,6000,.2,.8,'bandpass');[0,.25,.5].forEach(a=>{tone(170,60,.2,'square',.28,a);noise(.18,3000,300,.35,.8,'lowpass',a)})},clang:()=>{tone(210,70,.32,'square',.32);tone(1900,1300,.35,'triangle',.14);noise(.3,5200,500,.5)},
- gate:()=>{tone(300,1200,.35,'sine',.18);noise(.3,900,3500,.16,1,'bandpass')},ko:()=>{noise(1.6,2600,40,.9);tone(140,24,1.5,'sawtooth',.5)}};
-export function sfx(n,gap=40){if(!ac||!opt.sfx||ac.state!=='running')return;const t=performance.now();if(last[n]&&t-last[n]<gap)return;last[n]=t;try{FX[n]&&FX[n]()}catch(e){}}
-let vs;export function say(who,txt){if(!opt.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[!.]+/g,m=>m[0]));u.lang='ko-KR';vs=vs||speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));if(vs)u.voice=vs;const P={jun:[1.35,1.08],police:[.85,1.05],dozer:[.35,.92],spike:[.4,.95],B6:[.5,.8],B7:[1.2,.9],B8:[.35,.85],B9:[1.7,1.15],B10:[.2,.8],fork:[.55,.95],dual:[.6,1],B1:[.4,.9],B2:[.45,1],B3:[1.5,.85],B4:[.7,.75],B5:[.3,.85]}[who]||[1,1];u.pitch=P[0];u.rate=P[1];speechSynthesis.speak(u)}catch(e){}}
+// the background steps back while something great happens
+export function duck(k,d,back=.3){if(!ac)return;const g=dg.gain,t=ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(k,t,.018);g.setTargetAtTime(1,t+d,back)}
+// ---- music of a scene, played once. ready() fetches it early so that it starts on the beat
+export const ready=(...L)=>{if(ac)L.forEach(open)};
+export async function scene(n,at=0){sceneEnd(.1);if(!ac||!(opt.music||opt.sfx))return;const me=scn={n},t0=ac.currentTime,b=await open(n);if(scn!==me||!b)return;const late=ac.currentTime-t0,s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=.62;s.connect(g).connect(sg);s.start(0,at+late);me.s=s;me.g=g;const left=b.duration-at-late;duck(0,max(.1,left-1.3),.5);s.onended=()=>{if(scn===me)scn=null}}
+export function sceneEnd(d=.25){if(!scn)return;const q=scn;scn=null;if(q.s)fade(q,d);duck(1,0,.2)}
+// ---- effects
+const max=Math.max,R=Math.random,last={},prev={},live=[];let gemN=0,gemT=0;const cnt={};
+const GAP={warn:340,shot:75,gun:70,tick:58,saw:80,hit:40,cut:44,hitB:60,boomS:105,boom:120,zap:75,gem:42,launch:80,flame:140,servo:170,lance:60,clang:90,clank:60,stomp:150,siren1:320,laser:160,whirl:140,quake:220,ice:120,critHit:200};
+const SMALL=new Set('tick saw hit gun gem shot launch flame servo warn laser2 siren1'.split(' ')),TUNE=new Set('gem gear pick level evo ready heal win lose fin merged critUp critHit ok ui no upg spin siren merge alarm'.split(' '));
+const DUCK={ko:[.4,.8],critHit:[.42,.45],fin:[.12,2.9],merged:[.2,2.2],evo:[.45,1.2],spin:[.6,1.0],roar:[.5,1],win:[.1,4.6],lose:[.1,3.6],alarm:[.3,1.8],engine:[.6,1]};
+// n name, gap ms, o {g gain, r speed, p pan -1..1}
+export function sfx(n,gap=0,o){if(!ac||!opt.sfx||ac.state!=='running')return;const L=FXM[n];if(!L)return;const t=performance.now();if(last[n]&&t-last[n]<(gap&&gap<=20?gap:max(gap,GAP[n]||35)))return;for(let i=live.length;i--;)if(live[i]<ac.currentTime)live.splice(i,1);if(live.length>(SMALL.has(n)?16:30))return;last[n]=t;
+  let i=0;if(L.length>1){i=R()*(L.length-1)|0;if(prev[n]!==undefined&&i>=prev[n])i++;prev[n]=i}const[q,at,d]=L[i],B=bank[q];if(!B)return;let r=(o&&o.r)||1;if(!TUNE.has(n))r*=.94+R()*.12;if(n==='gem'){gemN=t-gemT<600?(gemN+1)%14:0;gemT=t;r*=.76*2**([0,2,4,7,9,12,14,16][gemN<8?gemN:14-gemN]/12)}
+  try{const s=ac.createBufferSource(),g=ac.createGain();s.buffer=B.b;s.playbackRate.value=r;g.gain.value=(o&&o.g)||1;s.connect(g);let e=g;if(o&&o.p&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=max(-.7,Math.min(.7,o.p));g.connect(p);e=p}e.connect(sg);s.start(0,B.o+at,d);live.push(ac.currentTime+d/r);cnt[n]=(cnt[n]||0)+1}catch(e){}
+  if(DUCK[n]&&!scn)duck(...DUCK[n])}
+let vs;export function say(who,txt){if(!opt.voice||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt.replace(/[!.]+/g,m=>m[0]));u.lang='ko-KR';vs=vs||speechSynthesis.getVoices().find(v=>/ko/i.test(v.lang));if(vs)u.voice=vs;const P={jun:[1.35,1.08],police:[.85,1.05],dozer:[.35,.92],spike:[.4,.95],B6:[.5,.8],B7:[1.2,.9],B8:[.35,.85],B9:[1.7,1.15],B10:[.2,.8],fork:[.55,.95],dual:[.6,1],gkong:[.25,.85],nspike:[.45,.98],B1:[.4,.9],B2:[.45,1],B3:[1.5,.85],B4:[.7,.75],B5:[.3,.85]}[who]||[1,1];u.pitch=P[0];u.rate=P[1];speechSynthesis.speak(u)}catch(e){}}
 export const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 export function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+export const state=()=>({ctx:ac&&ac.state,bank:bank.map(b=>b&&[+b.o.toFixed(4),+b.b.duration.toFixed(1)]),live:live.length,scn:scn&&scn.n,music:cur&&cur.n,names:Object.keys(FXM),cnt});
