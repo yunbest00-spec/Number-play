@@ -1,4 +1,5 @@
-// Three-second commands for combining (from the middle difficulty up): sums, pictures, patterns.
+// Commands for combining, four seconds in the middle difficulty and three in the hard one: sums, pictures, patterns.
+// The shadow quiz is too easy for the hard one and stays out of it.
 import {IMG} from './rig.js';
 const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),mix=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=ri(0,i);[b[i],b[j]]=[b[j],b[i]]}return b},pick=(a,n)=>mix(a).slice(0,n);
 const jumble=a=>{let b;do b=mix(a);while(b.every((v,i)=>v===a[i])||b.every((v,i)=>v===a[a.length-1-i]));return b};
@@ -26,5 +27,5 @@ const Q={
  arrow(hard){const n=hard?5:3,K=['L','U','D','R'],S=[];while(S.length<n){const k=K[ri(0,3)];if(!(S.length>1&&S[S.length-1]===k&&S[S.length-2]===k))S.push(k)}return{title:'화살표를 똑같이 눌러라!',body:`<div class="qr ar">${S.map((k,i)=>`<b data-i="${i}">${arrow(k)}</b>`).join('')}</div>`,opts:K.map(k=>btn(k,arrow(k))),want:S}},
  // numbers in order
  order(hard){const n=hard?5:4,down=hard&&R()<.5,S=[...Array(n)].map((_,i)=>i+1),W=down?[...S].reverse():S;return{title:down?`${n}부터 거꾸로 눌러라!`:'1부터 차례로 눌러라!',body:'',opts:jumble(S).map((k,i)=>`<button data-k="${k}" style="--q:${COL[(k*2)%5]}">${k}</button>`),want:W.map(String),big:1,round:1}}};
-let last='';export function makeQuiz(hard){const K=Object.keys(Q).filter(k=>k!==last&&(k!=='piece'||IMG.v_police)),t=last=K[ri(0,K.length-1)];return{type:t,...Q[t](hard)}}
+let last='';export function makeQuiz(hard){const K=Object.keys(Q).filter(k=>k!==last&&!(hard&&k==='shadow')&&(k!=='piece'||IMG.v_police)),t=last=K[ri(0,K.length-1)];return{type:t,...Q[t](hard)}}
 export const quizOf=(t,hard)=>({type:t,...Q[t](hard)});export const QUIZ=Object.keys(Q);

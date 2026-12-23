@@ -3,7 +3,7 @@ export const EL={bolt:{n:'번개',ic:'zap',c:'#ffd23c',rgb:'255,215,70',hue:48,s
 export const STRONG=1.5,WEAK=.7;
 export const elMul=(a,b)=>a==='all'?1.25:EL[a].beats===b?STRONG:EL[b]&&EL[b].beats===a?WEAK:1;
 export const strongVs=e=>Object.keys(EL).find(k=>EL[k].beats===e);
-export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'적이 적고 느려요. 합체는 버튼 하나로'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,quiz:3,pen:10,desc:'합체할 때 3초 안에 문제를 풀어요. 틀리면 10초 기다려요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,quiz:3,pen:15,desc:'적이 많고 빨라요. 합체 문제가 어렵고, 틀리면 15초 기다려요'}};
+export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'적이 적고 느려요. 합체는 버튼 하나로'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,quiz:4,pen:10,desc:'합체할 때 4초 안에 문제를 풀어요. 틀리면 10초 기다려요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,quiz:3,pen:15,desc:'적이 많고 빨라요. 합체 문제는 3초, 틀리면 15초 기다려요'}};
 export const HERO={
  police:{n:'폴리스',el:'bolt',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:130,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,feat:'빠른 칼솜씨',st:[3,3,5],
   combo:[{st:'atk1',d:.42,hit:.40,r:142,a:2.1,m:1,kb:80,lg:80},{st:'atk2',d:.42,hit:.40,r:150,a:2.5,m:1.1,kb:90,lg:80},{st:'atk3',d:.62,hit:.46,r:158,a:7,m:1.7,kb:210,lg:60,spin:1},{st:'atk4',d:.92,hit:.53,r:176,a:7,m:2.9,kb:330,lg:130,big:1}],
@@ -149,9 +149,14 @@ export const ARM={
  drone:{n:'콥터 호위대',ic:'copter',c:'#8affc8',pair:'regen',evo:'번개 편대',ed:'콥터 네 대가 관통 레이저를 쏜다',d:l=>['콥터가 따라다니며 기관총을 쏜다','발사 속도 증가','콥터 2대','총알이 적을 뚫는다','콥터 3대'][l-1]}};
 export const PAS={
  atk:{n:'강력 엔진',ic:'fist',c:'#ff6a4a',d:'모든 피해 +12%'},cd:{n:'빠른 충전',ic:'clock',c:'#b48aff',d:'모든 무기와 기술 대기 -8%'},area:{n:'확대 장치',ic:'range',c:'#ff9ad0',d:'모든 범위 +10%'},spd:{n:'터보 바퀴',ic:'bolt',c:'#4ad0ff',d:'이동 속도 +8%'},hp:{n:'강철 장갑',ic:'shield',c:'#5affea',d:'최대 체력 +15%, 즉시 회복'},
- regen:{n:'자동 수리',ic:'heart',c:'#4ae08a',d:'2초마다 체력 1 회복'},crit:{n:'약점 조준',ic:'aim',c:'#ff5a8a',d:'치명타 확률 +8%'},mag:{n:'강력 자석',ic:'magnet',c:'#ff7a7a',d:'경험치 줍는 범위 +35%'},gauge:{n:'합체 충전기',ic:'link',c:'#ffa02e',d:'합체 게이지 +12% 빨리 참'}};
+ regen:{n:'자동 수리',ic:'heart',c:'#4ae08a',d:'2초마다 최대 체력의 1% 회복'},crit:{n:'약점 조준',ic:'aim',c:'#ff5a8a',d:'치명타 확률 +8%'},mag:{n:'강력 자석',ic:'magnet',c:'#ff7a7a',d:'경험치 줍는 범위 +35%'},gauge:{n:'합체 충전기',ic:'link',c:'#ffa02e',d:'합체 게이지 +12% 빨리 참'}};
 export const ITEM={magnet:{n:'자석',c:'255,90,110',ic:'magnet'},bomb:{n:'폭탄',c:'255,150,60',ic:'bomb'},heal:{n:'수리 상자',c:'90,255,150',ic:'heart'},battery:{n:'합체 배터리',c:'255,180,60',ic:'link'},shield:{n:'무적 방패',c:'90,255,234',ic:'shield'},freeze:{n:'시간 정지',c:'130,210,255',ic:'clock'},flare:{n:'지원 신호탄',c:'255,120,220',ic:'siren'},chest:{n:'보물 상자',c:'255,215,90',ic:'star'}};
-export const ITUP={heal:['회복량 +7%'],bomb:['폭탄 피해 +40%'],shield:['무적 시간 +1.5초'],magnet:['줍는 경험치 +15%'],freeze:['멈춤 시간 +0.8초'],battery:['합체 게이지 +10%'],flare:['지원 공격 +40%'],chest:['상자마다 톱니 +15개']};export const itCost=l=>35+l*35;export const ITMAX=5;
+// what a part or an item gives at level l; cards show "now → next"
+export const PASV={atk:['모든 피해',l=>`+${12*l}%`],cd:['무기·기술 대기',l=>`-${8*l}%`],area:['모든 범위',l=>`+${10*l}%`],spd:['이동 속도',l=>`+${8*l}%`],hp:['최대 체력',l=>`+${15*l}%`],regen:['2초마다 체력 회복',l=>`${l}%`],crit:['치명타 확률',l=>`+${8*l}%`],mag:['경험치 줍는 범위',l=>`+${35*l}%`],gauge:['합체 게이지 속도',l=>`+${12*l}%`]};
+export const ITUP={heal:['체력 회복',l=>35+7*l+'%'],bomb:['폭탄 피해',l=>100+40*l+'%'],shield:['무적 시간',l=>8+1.5*l+'초'],magnet:['줍는 경험치',l=>`+${15*l}%`],freeze:['멈춤 시간',l=>(5+.8*l).toFixed(1).replace('.0','')+'초'],battery:['합체 게이지',l=>`+${50+10*l}%`],flare:['지원 공격',l=>100+40*l+'%'],chest:['상자마다 톱니',l=>`+${15*l}개`]};
+// "now → next" line of a card; a brand-new part (new=1) only shows what it gives
+export const step3=([t,v],l,mx,nw)=>`${t}<var>${l>=mx?v(l):nw&&!l?`<ins>${v(1)}</ins>`:`${v(l)} → <ins>${v(l+1)}</ins>`}</var>`;
+export const itCost=l=>35+l*35;export const ITMAX=5;
 export const SUP={medi:{n:'메디',v:'medi'},racer:{n:'레이서',v:'racer'},jet:{n:'제트',v:'jet'},copter:{n:'콥터',v:'copter'}};
 export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 대원',0],['fire','파이어','소방차','폴리스와 합체하면 듀얼 킹',1],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['fork','기가 포크','굴착기','도저 콩과 합체하면 기가 콩',2],['jet','제트','전투기','신호탄을 주우면 폭격 지원',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0],['dump','기가 덤프','덤프트럭','정식판에서 합류',99],['mixer','기가 믹서','레미콘','정식판에서 합류',99],['dozer','도저 콩','불도저','기가 포크와 합체하면 기가 콩',1]];
 export const needXp=l=>Math.round(4+l*2.4+l*l*.2);
