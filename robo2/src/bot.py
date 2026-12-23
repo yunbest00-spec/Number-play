@@ -23,11 +23,11 @@ async def main(jobs,skill):
         b=await p.chromium.launch(args=['--use-gl=swiftshader'])
         async def one(i,d,w,o):
             pg=await b.new_page(viewport={'width':844,'height':390});pg.on('pageerror',lambda e:print('ERR',i,d,e,(getattr(e,'stack','') or '')[:300]))
-            await pg.goto('http://localhost:8123/dist/index.html');await pg.wait_for_function('window.READY',timeout=60000);await pg.evaluate("(([n,up,it,dz,lv])=>{T.save.clear={};for(let i=1;i<n;i++)T.save.clear[i]=1;T.save.own={};for(const w of ['police','dozer','fork','spike']){T.save.own[w]={up:{},it:{}};for(const k of ['atk','hp','spd','sk'])T.save.own[w].up[k]=Math.min(8,up);for(const k of ['heal','bomb','shield','magnet','freeze','battery','flare','chest'])T.save.own[w].it[k]=Math.min(5,it)}T.save.dz=dz?[n,n]:[0,0];for(const k of ['police','dozer','fork','spike'])T.save.rob[k]={lv:lv||1+Math.round(n*.8),xp:0}})(%s)"%json.dumps([i if isinstance(i,int) else 11,o[0],o[1],o[2],o[3] if len(o)>3 else 0]))
-            r=await pg.evaluate(BOT+f"({json.dumps(i)},'{d}','{w}',{skill})");print(i,d,w,o,{k:r.get(k) for k in('r','time','lv','kills','dmg','gears','merges','qz','crits','hp','stepMs')},flush=True);await pg.close()
+            await pg.goto('http://localhost:8123/dist/index.html');await pg.wait_for_function('window.READY',timeout=60000);await pg.evaluate("(([n,up,it,dz,lv,who,wp])=>{T.save.clear={};for(let i=1;i<n;i++)T.save.clear[i]=1;T.save.own={};T.save.cday='2099-01-01';T.save.got={};if(wp)T.save.wp[who]=wp;for(const w of ['police','dozer','fork','spike','jet','panzer']){T.save.own[w]={up:{},it:{}};for(const k of ['atk','hp','spd','sk'])T.save.own[w].up[k]=Math.min(8,up);for(const k of ['heal','bomb','shield','magnet','freeze','battery','flare','chest'])T.save.own[w].it[k]=Math.min(5,it)}T.save.dz=dz?[n,n,0,0,0,0]:[0,0,0,0,0,0];for(const k of ['police','dozer','fork','spike','jet','panzer'])T.save.rob[k]={lv:lv||1+Math.round(n*.8),xp:0}})(%s)"%json.dumps([i if isinstance(i,int) else 11,o[0],o[1],o[2],o[3] if len(o)>3 else 0,w.split(':')[0],(w.split(':')+[''])[1]]))
+            r=await pg.evaluate(BOT+f"({json.dumps(i)},'{d}','{w.split(':')[0]}',{skill})");print(i,d,w,o,{k:r.get(k) for k in('r','time','lv','kills','dmg','gears','merges','qz','crits','hp','stepMs')},{k:v for k,v in sorted(r.get('dps',{}).items(),key=lambda q:-q[1])[:8]} if '-d' in sys.argv else '',flush=True);await pg.close()
         for k in range(0,len(jobs),2): await asyncio.gather(*[one(*j) for j in jobs[k:k+2]])
         await b.close()
 J=[]
-for a in sys.argv[2:]:
+for a in [x for x in sys.argv[2:] if x!='-d']:
     q=a.split(',');i,d,w=q[:3];n=int(i) if i.isdigit() else 9;o=[int(v) for v in q[3].split('/')] if len(q)>3 else [int((n-1)*.6),int((n-1)*.35),0];J.append((int(i) if i.isdigit() else i,d,w,o))
 asyncio.run(main(J,float(sys.argv[1])))

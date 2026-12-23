@@ -15,7 +15,7 @@ const snap=(G,h,w,s,f,end=1)=>{const W=ab({...G,...w}),S1=ab({...G,...s}),F=ab({
 const leap=(G,h,up,crouch,top,s,o={})=>{const F=o.fl||0,C1=ab({...G,...crouch}),T1=ab({...G,...top}),S1=ab({...G,...s}),S2=ab({...G,...s,...(o.f||{})});return[[0,lerpP(G,C1,.6)],[h*.22,C1],[h*.62,{...T1,air:up,fl:F*.55}],[h*.86,{...T1,air:up*.94,fl:F}],[h,{...S1,air:0,fl:F}],[h+.06,{...S2,air:0,fl:F}],[h+(1-h)*.55,{...S2,sq:0,air:0,fl:F}],[1,{...G,fl:F}]]};
 const cyc=(u,ks)=>{u=((u%1)+1)%1;const n=ks.length;let i=0;while(i<n-1&&u>=ks[i+1][0])i++;const g=j=>{const m=((j%n)+n)%n;return[ks[m][0]+Math.floor(j/n),ks[m][1]]};const a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=c[0]-b[0],t=(u-b[0])/h,m1=(c[1]-a[1])/(c[0]-a[0])*h,m2=(d[1]-b[1])/(d[0]-b[0])*h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*b[1]+(t3-2*t2+t)*m1+(-2*t3+3*t2)*c[1]+(t3-t2)*m2};
 // style of each robot: lean, arm swing, elbow, leg spread, stride (in body heights), ground contact share, knee softness, bob
-const ST={police:{lean:46,arm:50,elb:92,out:4,stride:1.56,con:.30,soft:.875,bob:.05,lift:.56,guard:1},fork:{lean:26,arm:46,elb:74,out:10,stride:1.12,con:.42,soft:.93,bob:.055,lift:.36,guard:.6},dozer:{lean:46,arm:0,elb:20,out:12,stride:1.62,con:.34,soft:.90,bob:.05,lift:.42,guard:.2},spike:{lean:52,arm:30,elb:20,out:8,stride:1.42,con:.32,soft:.86,bob:.05,lift:.50,guard:.5},dual:{lean:18,arm:40,elb:52,out:6,stride:1.16,con:.42,soft:.94,bob:.045,lift:.36,guard:.4},gkong:{lean:30,arm:40,elb:60,out:11,stride:1.12,con:.42,soft:.93,bob:.05,lift:.36,guard:.5},nspike:{lean:48,arm:40,elb:40,out:7,stride:1.40,con:.32,soft:.87,bob:.045,lift:.50,guard:.6},troop:{lean:14,arm:34,elb:60,out:5,stride:1.1,con:.44,soft:.94,bob:.03,lift:.3,guard:.7}};
+const ST={police:{lean:46,arm:50,elb:92,out:4,stride:1.56,con:.30,soft:.875,bob:.05,lift:.56,guard:1},fork:{lean:26,arm:46,elb:74,out:10,stride:1.12,con:.42,soft:.93,bob:.055,lift:.36,guard:.6},dozer:{lean:46,arm:0,elb:20,out:12,stride:1.62,con:.34,soft:.90,bob:.05,lift:.42,guard:.2},spike:{lean:52,arm:30,elb:20,out:8,stride:1.42,con:.32,soft:.86,bob:.05,lift:.50,guard:.5},dual:{lean:18,arm:40,elb:52,out:6,stride:1.16,con:.42,soft:.94,bob:.045,lift:.36,guard:.4},gkong:{lean:30,arm:40,elb:60,out:11,stride:1.12,con:.42,soft:.93,bob:.05,lift:.36,guard:.5},nspike:{lean:48,arm:40,elb:40,out:7,stride:1.40,con:.32,soft:.87,bob:.045,lift:.50,guard:.6},jet:{lean:50,arm:46,elb:84,out:4,stride:1.60,con:.28,soft:.87,bob:.05,lift:.56,guard:.8},panzer:{lean:20,arm:40,elb:62,out:9,stride:1.10,con:.44,soft:.93,bob:.045,lift:.34,guard:.5},sky:{lean:26,arm:40,elb:60,out:9,stride:1.14,con:.42,soft:.93,bob:.045,lift:.38,guard:.5},troop:{lean:14,arm:34,elb:60,out:5,stride:1.1,con:.44,soft:.94,bob:.03,lift:.3,guard:.7}};
 export const strideOf=(k,v)=>ST[k].stride*(.5+.5*v);
 // Running on planted feet: the path of each foot is laid out on the ground first, then hip and knee follow by geometry, so a foot that is down does not slide.
 const GEO={};const geo=k=>{if(GEO[k])return GEO[k];const m=M3[k];if(!m)return null;const b=n=>m.bones[m.ix[n]],h=b('hipR'),f=m.foot;return GEO[k]={H:m.H,hx:Math.abs(h[2]),hy:h[3],L1:-b('knR')[3],L2:-b('anR')[3],hA:-f[3],hz:f[1],tz:f[2],sp:b('spine')[3],ch:b('chest')[3],shy:b('shR')[3],ua:-b('elR')[3],fa:-b('wrR')[3]}};
@@ -43,6 +43,10 @@ export function runPose(k,u,v=1){const s=ST[k],G=geo(k),q=TAU*(u+.05),c=C(q),A=.
   if(k==='gkong'){o.pl=14*A;o.sl=30*A;o.hl=-32*A;o.sy=-18*c*A;o.bd=-1;o.bz=-190-26*c;o.by=196+18*S(q*2);o.bt=-56-6*c;o.bv=-20;o.aL=46+40*c*A;o.eL=66+16*c;o.bL=26;o.wl=-10*v;o.wr=14}
   if(k==='nspike'){o.pl=18*A;o.sl=37*A;o.hl=-42*A;o.sy=-13*c*A;o.hy=10*c*A;o.aR=9-6*c;o.eR=10-5*c;o.bR=26-4*c;o.g=-22-5*c;o.gz=-6;o.bl=1;o.tR=0;o.aL=14+7*c;o.eL=6;o.bL=28;o.tL=0;o.yL=u*420;o.cp=20*v+6*S(q*2);o.wl=-22*v}
   if(k==='spike'){o.pl=19*A;o.sl=40*A;o.hl=-46*A;o.sy=-14*c*A;o.hy=10*c*A;o.aR=8-7*c;o.eR=26-6*c;o.bR=30;o.tR=0;o.aL=10+7*c;o.eL=6;o.bL=26;o.tL=0;o.yL=u*420;o.cp=20*v+6*S(q*2)}
+  // the pilot runs bent low with the rifle tucked along the forearm, wings swept back
+  if(k==='jet'){o.pl=17*A;o.sl=38*A;o.hl=-43*A;o.hy=10*c*A;o.sy=-13*c*A;o.aR=30-10*c;o.eR=72-6*c;o.bR=20;o.tR=-8;o.g=6;o.aL=34+52*c*A;o.eL=84+20*c;o.bL=16;o.wl=-30*v;o.w=-14*v}
+  // the launcher stays on the shoulder and level, whatever the legs do
+  if(k==='panzer'||k==='sky'){o.sy=-12*c*A;o.aR=46;o.eR=116;o.bR=22;o.tR=-10;o.gw=3*c;o.aL=26+46*c*A;o.eL=74+18*c;o.bL=24;if(k==='sky'){o.wl=-20*v;o.w=-6*v;o.aR=26-46*c*A;o.eR=74-18*c;o.tR=8}}
   if(k==='dual'){o.sy*=.62;o.aR=-18-9*c;o.eR=20-7*c;o.bR=24-6*c;o.g=-28-4*c;o.tR=0}
   if(ape){// two fists, then two feet: a bounding gallop. The fists are planted by the same geometry as the feet
     o.sl=s.lean*.80*A+13*B1*v;o.sy=9*S(q);o.hl=-46*A-10*B1*v;o.hy=-4*S(q);o.sr=4*S(q);const p0=o.pl/DG,p1=p0+o.sl/2/DG,p2=p0+o.sl/DG;const z0=G.sp*S(p0)+G.ch*S(p1)+G.shy*S(p2),y0=Hp+G.sp*C(p0)+G.ch*C(p1)+G.shy*C(p2),hand=104;
@@ -55,6 +59,8 @@ const guard=(k,t)=>{const b=S(t*3),g=ST[k].guard;const o={lR:-20,lL:28,kR:24,kL:
   if(k==='nspike')Object.assign(o,{lR:-32,kR:14,oR:13,uR:38,lL:42,kL:42,oL:8,uL:4,nR:0,py:-28,pl:4,sl:8+2*b,sy:-20,hy:44,hl:-10-b,aR:-8,bR:40,eR:36,tR:0,g:30,gz:-14,bl:1,aL:72,bL:-14,eL:14,tL:0,yL:0,cp:20+5*S(t*2)});
   if(k==='dual')Object.assign(o,{aR:22+2*b,eR:36,g:52,tR:0,bR:20});
   if(k==='spike')Object.assign(o,{lR:-34,kR:14,oR:12,uR:40,lL:46,kL:44,oL:8,uL:4,nR:0,py:-30,pl:4,sl:8+2*b,sy:-24,hy:48,hl:-10-b,aR:-10,bR:38,eR:70,tR:0,aL:74,bL:-18,eL:14,tL:0,yL:0,cp:22+5*S(t*2)});
+  if(k==='jet')Object.assign(o,{lR:-26,lL:30,kR:18,kL:38,oR:14,oL:8,uR:30,py:-24,pl:4,sl:9+2*b,sy:-6,hy:26,hl:-8-b,aR:62+2*b,eR:46,bR:14,tR:0,g:8,aL:34-3*b,eL:86,bL:20,wl:0});
+  if(k==='panzer'||k==='sky')Object.assign(o,{lR:-20,lL:26,kR:14,kL:30,oR:16,oL:14,uR:26,uL:10,py:-14,sl:5+2*b,pl:3,sy:-6,hy:18,hl:-6-b,aR:46,eR:116,bR:24,tR:-10,gw:0,aL:34-3*b,eL:88,bL:28,tL:6},k==='sky'?{aR:20-3*b,eR:80,bR:28,tR:6}:{});
   if(k==='dozer')Object.assign(o,{sl:34+3*b,pl:12,hl:-38-2*b,aR:34+3*b,aL:44-3*b,eR:22+3*b,eL:20-3*b,bR:24,bL:22,tR:0,tL:0,lR:-14,lL:34,kR:30,kL:52,oR:16,oL:14});return o};
 // in quicker than out, like someone catching breath after a fight
 const brt=(t,T=3.2)=>{const u=((t/T)%1+1)%1;return u<.40?ez(u/.40):1-ez((u-.40)/.60)};
@@ -69,11 +75,16 @@ const STAND={
  gkong(t,G){const b=brt(t,4),d=brt(t-.3,4),j=.3*S(t*31);return{...G,lR:-8,kR:3+3*b,oR:18,uR:28,lL:10,kL:5+3*b,oL:18,uL:18,nR:0,nL:0,hd:0,py:-14,pl:-3,pr:0,sl:-3-6*b+j,sy:-4,sr:0,hy:18,hl:2+5*b,bz:212,by:152,bt:-3+5*d,bv:-30,bd:1,aL:20+4*d,bL:34+5*d,eL:84-5*d,tL:0,w:0,wl:0,wr:14+3*b,cp:4,sq:.009*(b-.5)}},
  // the black knight: police blade low in one hand, drill levelled in the other
  nspike(t,G){const b=brt(t,3.2),d=brt(t-.25,3.2);return{...G,lR:-16,kR:2+3*b,oR:14,uR:40,nR:0,lL:20,kL:10+4*b,oL:11,uL:6,nL:0,hd:0,py:-30,pl:-3,pr:0,sl:-4-6*b,sy:-16,sr:0,hy:42,hl:2+5*b,aR:4-3*d,bR:28+6*d,eR:18-4*d,tR:0,g:12-3*d,gz:-14,bl:.74,aL:80+3*d,bL:-14,eL:4,tL:0,yL:t*60,w:4+5*b,wl:-2*b,cp:18+7*S(t*1.8),sq:.012*(b-.5),my:0,mz:0}},
+ // the pilot: weight on one leg, rifle low along the thigh, wings half open
+ jet(t,G){const b=brt(t,3),d=brt(t-.25,3);return{...G,lR:-9,lL:14,kR:2+3*b,kL:10+3*b,oR:12,oL:12,uR:30,uL:14,nR:0,nL:0,hd:0,py:-22,pl:-3,pr:0,sl:-4-6*b,sy:2,sr:0,hy:20,hl:1+5*b,aR:18+3*d,bR:24+5*d,eR:34-4*d,tR:-6,g:12-3*d,gz:0,aL:-10+4*d,bL:30+6*d,eL:46-5*d,tL:16,w:5+5*b,wl:-3*b,cp:4+6*S(t*1.7),sq:.012*(b-.5)}},
+ // heavy armour: legs like posts, launcher on the shoulder, free fist at the hip
+ panzer(t,G){const b=brt(t,3.8),d=brt(t-.3,3.8);return{...G,lR:-6,kR:2+3*b,oR:17,uR:28,lL:9,kL:5+3*b,oL:17,uL:18,nR:0,nL:0,hd:0,py:-16,pl:-3,pr:0,sl:-3-5*b,sy:-4,sr:0,hy:18,hl:2+4*b,aR:44+3*d,bR:24+3*d,eR:118-3*d,tR:-10,gw:6+2*d,aL:-24+3*d,bL:40+4*d,eL:88,tL:50,sq:.010*(b-.5)}},
+ sky(t,G){const b=brt(t,3.8),d=brt(t-.3,3.8);return{...STAND.panzer(t,G),aR:-20+3*d,bR:42+4*d,eR:84,tR:44,aL:8+3*d,bL:30+5*d,eL:26-3*d,tL:0,gw:4+2*d,w:6+5*b,wl:-2*b}},
  // the giant king: feet planted wide, fist at the hip, blade resting low
  dual(t,G){const b=brt(t,3.8),d=brt(t-.3,3.8);return{...G,lR:-6,kR:2+3*b,oR:19,uR:30,lL:8,kL:4+3*b,oL:19,uL:20,nR:0,nL:0,hd:0,py:-14,pl:-4,pr:0,sl:-5-6*b,sy:0,sr:0,hy:12,hl:2+5*b,aR:10+3*d,bR:28+5*d,eR:18-3*d,tR:0,g:20-3*d,gz:-14,aL:-26+3*d,bL:46+4*d,eL:92,tL:58,w:4+5*b,wl:-2*b,cp:4+5*S(t*1.6),sq:.010*(b-.5),my:0,mz:0}},
 };
 // a side-on stance always opens toward the player: seen from the other side, legs and twist change over
-export const sideOf=yaw=>{const y=Math.atan2(S(yaw),C(yaw));return(Math.abs(y)<=PI/2?1:-1)*(y<0?-1:1)};
+export const TIPW={};export const sideOf=yaw=>{const y=Math.atan2(S(yaw),C(yaw));return(Math.abs(y)<=PI/2?1:-1)*(y<0?-1:1)};
 const flipLR=q=>{const o={...q};for(const n of['l','k','o','u','n']){o[n+'R']=q[n+'L'];o[n+'L']=q[n+'R']}for(const n of['py','pr','sy','sr','hy'])o[n]=-(q[n]||0);return o};
 export const stand=(k,t)=>{const G=guard(k,t);return STAND[k]?STAND[k](t,G):G};
 const LL={lL:78,kL:74,lR:-40,kR:8,nR:40},LR={lR:78,kR:74,lL:-40,kL:8,nL:40};// deep lunges
@@ -183,15 +194,59 @@ export function plant(k,o){const g=geo(k),a=o.air||0,w=1-ez((a-6)/36);if(!g||w<=
 const DIG={fork:1,gkong:1.3};
 export function dig(k,o){const A=DIG[k],g=A&&geo(k);if(!g||o.bz===undefined)return o;const pl=o.pl||0;let Hp=0;for(const d of['R','L']){const t=((o['l'+d]||0)-pl)/DG,s=t-(o['k'+d]||0)/DG;Hp=Math.max(Hp,g.L1*C(t)+g.L2*C(s)+ankle(g,0,o['n'+d]||0)[1])}
   const p0=pl/DG,p1=p0+(o.sl||0)/2/DG,p2=p0+(o.sl||0)/DG,z0=g.sp*S(p0)+g.ch*S(p1)+g.shy*S(p2),y0=Hp+g.sp*C(p0)+g.ch*C(p1)+g.shy*C(p2);const bd=o.bd===undefined?1:o.bd,far=[g.ua,g.fa,o.bz*A-z0,y0-o.by*A];let[t,b]=reach(...far,1);if(bd<1){const[t2,b2]=reach(...far,-1),w=(1-bd)/2;t=mix(t,t2,w);b=mix(b,b2,w)}o.aR=t+p2*DG;o.eR=b-t;o.cR=(o.bt||0)-b;o.bR=o.bb||0;o.tR=0;o.xR=0;o.vR=(o.bv||0)-(o.py||0)-(o.sy||0);return o}
-const FEET=new Set(['idle','ready','dash','brake','beam','hold','win','hit','roar','rage','wave','tell','stun']);
-export function pose3(k,st,p,t,u,v,side){let o=poseRaw(k,st,p,t,u,v);if(st.startsWith('atk')||FEET.has(st))o=plant(k,o);if(side<0)o=flipLR(o);if((k==='spike'||k==='nspike')&&DRL.has(st))o.yL=t*1500%360;return DIG[k]?dig(k,o):o}
+const FEET=new Set(['barr','mega','swarm','idle','ready','dash','brake','beam','hold','win','hit','roar','rage','wave','tell','stun']);
+export function pose3(k,st,p,t,u,v,side){let o=poseRaw(k,st,p,t,u,v);if(st.startsWith('atk')||FEET.has(st))o=plant(k,o);if(o.gw!==undefined)o.g=o.gw+(o.sl||0)+(o.pl||0);if(side<0)o=flipLR(o);if((k==='spike'||k==='nspike')&&DRL.has(st))o.yL=t*1500%360;return DIG[k]?dig(k,o):o}
+// ---------- the shooters: aim - fire - kick back - aim again. TWO.on = a pistol in each hand ----------
+export const TWO={on:0};
+const shoot=(G,hs,a,rc)=>{const A=ab({...G,...a}),R=ab({...G,...a,...rc}),K=[[0,lerpP(G,A,.45)],[hs[0]*.60,A]];hs.forEach((h,i)=>{K.push([h-.014,A],[h+.022,R]);if(i===hs.length-1)K.push([h+.17,lerpP(R,A,.75)])});K.push([1,G]);return K};
+const JA=o=>TWO.on?{...o,AL:o.AR,eL:0,bL:0,tL:0,gL:0,sy:0,py:0}:o,JR=o=>TWO.on?{...o,AL:o.AR,eL:o.eR}:o;
+const JAIM=o=>JA({py:-20,sy:20,hy:0,hl:-10,sl:9,pl:5,AR:89,eR:0,bR:0,tR:0,g:0,aL:70,eL:64,bL:-8,tL:10,lL:46,kL:52,lR:-32,kR:26,nR:24,w:16,wl:6,...o}),JKICK=o=>JR({AR:101,eR:14,sl:1,pl:1,z:-14,w:24,sq:-.03,...o});
+ATK.jet={
+  atk1:G=>shoot(G,[.28,.46,.64],JAIM(),JKICK()),
+  // the muzzle sweeps from one side to the other
+  atk2:G=>{const a=(y,k)=>ab({...G,...JAIM({sy:20+y,py:-20+y*.3,hy:-y*.6,AR:88,lL:40,kL:60,lR:-24,kR:44}),...(k?JKICK({AR:97}):{})});return[[0,lerpP(G,a(-46),.5)],[.18,a(-46)],[.26,a(-34)],[.28,a(-32,1)],[.38,a(-10)],[.41,a(-8,1)],[.51,a(14)],[.54,a(16,1)],[.64,a(38)],[.67,a(40,1)],[.80,a(44)],[1,G]]},
+  // backflip, hangs on its engines and fires one great shot down
+  atk3:G=>{const T=ab({...G,...JAIM({AR:66,sl:26,hl:-20,lL:36,kL:92,nL:30,lR:-6,kR:70,nR:44,w:30,wl:-10})});return[[0,lerpP(G,ab({...G,...CR}),.7)],[.12,ab({...G,...CR})],[.30,{...T,air:150,fl:-250,z:-40}],[.42,{...T,air:176,fl:-360,z:-50}],[.52,{...T,air:178,fl:-360,z:-50}],[.545,{...T,...ab({...G,...JAIM({AR:84,eR:22,sl:4}),lL:30,kL:80,lR:-20,kR:60}),air:186,fl:-360,z:-76}],[.70,{...T,air:150,fl:-360,z:-60}],[.84,{...G,air:0,fl:-360,kR:70,kL:74,lR:20,lL:26,sq:-.10}],[1,{...G,fl:-360}]]},
+  // down on one knee, one shot through everything
+  atk5:G=>shoot(G,[.50],JAIM({lL:78,kL:92,lR:-34,kR:88,nR:58,sl:12,z:20,AR:89}),JKICK({AR:116,eR:26,sl:-12,pl:-6,z:-34})),
+  // arms wide, spinning
+  atk6:G=>{const o={aR:88,eR:0,bR:74,g:0,aL:88,eL:0,bL:74,gL:0,sl:4,py:0,sy:0,hy:0,w:-20,lk:1,air:40};return[[0,{...G,yw:-20}],[.16,{...G,yw:-60,sl:18,kR:70,kL:70,lR:22,lL:26,sq:-.09,aR:40,aL:40}],[.26,{...G,...o,yw:0}],[.72,{...G,...o,yw:700}],[.86,{...G,yw:716,sl:12,kR:50,kL:54,lR:10,lL:16,sq:-.05}],[1,{...G,yw:720}]]},
+  // wings open, missiles leave
+  atk7:G=>shoot(G,[.40,.54],{py:-8,sy:8,hy:0,sl:26,pl:12,hl:-34,aR:-34,eR:24,bR:44,g:0,aL:-34,eL:24,bL:44,lL:52,kL:76,lR:-24,kR:52,nR:30,w:44,wl:-26,z:14},{sl:6,pl:2,w:58,z:-22,sq:-.04}),
+  // flat over the enemies, bombs away
+  atk9:G=>{const F={...G,py:0,sy:0,hy:0,pl:52,sl:34,hl:-70,lL:4,kL:10,nL:60,lR:-6,kR:8,nR:60,oR:5,oL:5,aR:-30,eR:8,bR:24,g:0,aL:-30,eL:8,bL:24,w:-26,wl:-20,lk:1};return[[0,lerpP(G,ab({...G,...CR}),.7)],[.14,ab({...G,...CR})],[.28,{...F,air:210,pl:20}],[.36,{...F,air:236}],[.74,{...F,air:236}],[.88,{...G,air:0,sl:26,kR:84,kL:88,lR:26,lL:30,sq:-.13}],[1,G]]}};
+const TA=o=>({py:-12,sy:12,hy:0,sl:3,pl:4,hl:-4,sr:0,gw:0,aR:46,eR:116,bR:22,tR:-10,aL:62,eL:58,bL:-6,tL:10,lL:36,kL:44,lR:-28,kR:22,nR:18,...o}),TR=o=>({gk:-74,gw:15,sl:-13,pl:-5,z:-28,aR:34,kL:58,sq:-.05,hl:8,...o});
+ATK.panzer={
+  atk1:G=>shoot(G,[.36],TA(),TR()),
+  atk2:G=>shoot(G,[.30,.58],TA({lL:44,kL:60}),TR({gk:-60})),
+  // barrel to the sky: a shell that comes down from above
+  atk3:G=>shoot(G,[.44],TA({gw:50,sl:-9,pl:0,hl:-14,lL:30,kL:70,lR:-14,kR:66,aR:60,eR:104}),TR({gw:58,sl:-20,z:-12,kL:96,kR:92,sq:-.13})),
+  // the left fist: plates, tracks and all the weight behind it
+  atk5:G=>snap(G,.42,{sy:58,py:20,aL:10,eL:84,bL:72,sl:12,aR:46,eR:116,gw:0,lR:18,kR:54,z:-14,sq:-.07},{...LR,sy:-54,py:-20,AL:84,eL:0,bL:-8,xL:.26,sl:26,pl:10,aR:46,eR:116,gw:0,z:84,sq:.05},{sy:-72,z:92,sq:0}),
+  atk6:G=>shoot(G,[.24,.42,.60],TA({lL:50,kL:74,lR:-34,kR:54}),TR({gk:-50,gw:9,z:-16})),
+  // on one knee, everything in one shot
+  atk7:G=>shoot(G,[.52],TA({lL:78,kL:92,lR:-34,kR:90,nR:58,sl:8,gw:0}),TR({gk:-120,gw:26,sl:-24,z:-52,sq:-.09})),
+  atk9:G=>{const A=TA({lL:78,kL:92,lR:-34,kR:90,nR:58,sl:6,gw:22}),R=TR({gk:-80,gw:34,lL:78,kL:96,lR:-34,kR:92,nR:58});return shoot(G,[.26,.38,.50,.62,.74],A,R)}};
+const SA=o=>({py:0,sy:0,hy:0,sl:5,pl:4,hl:-6,gw:0,aR:-14,eR:74,bR:40,tR:20,aL:-14,eL:74,bL:40,tL:20,lL:38,kL:46,lR:-30,kR:24,nR:18,w:12,wl:4,...o}),SR=o=>({gk:-84,gw:12,sl:-14,pl:-5,z:-30,kL:60,sq:-.05,w:26,hl:8,...o});
+ATK.sky={
+  atk1:G=>shoot(G,[.36],SA(),SR()),
+  atk2:G=>snap(G,.42,{sy:-58,py:-20,aR:14,eR:86,bR:70,sl:14,gw:0,lL:20,kL:56,z:-14,sq:-.07},{...LL,sy:52,py:20,AR:84,eR:0,bR:-8,xR:.30,sl:28,pl:12,gw:0,z:96,sq:.05,w:-16},{sy:70,z:104,sq:0}),
+  atk3:G=>leap(G,.5,380,{...CR,gw:0},{sl:-22,lR:30,kR:92,nR:36,lL:52,kL:104,nL:30,aR:150,aL:150,eR:40,eL:40,bR:30,bL:30,gw:20,w:30,wl:-20,sq:.08},{sl:40,pl:22,lL:88,kL:100,lR:-14,kR:78,nR:44,AR:40,AL:40,eR:6,eL:6,bR:30,bL:30,gw:-6,hl:-40,z:40,sq:-.15,w:-20,wl:26},{fl:360}),
+  atk5:G=>shoot(G,[.30,.44,.58],SA({sl:22,pl:12,hl:-30,w:42,wl:-22,aR:-34,aL:-34,eR:30,eL:30}),SR({gk:0,gw:0,w:54,sl:8})),
+  // both cannons burn a line across the field
+  atk6:G=>{const a=y=>({...G,...SA({sy:y,py:y*.35,hy:-y*.4,gk:-40,sl:-4,aR:60,aL:60,eR:60,eL:60,bR:10,bL:10})});return[[0,lerpP(G,a(-52),.5)],[.22,a(-54)],[.30,a(-48)],[.70,a(48)],[.80,a(52)],[1,G]]},
+  atk7:G=>shoot(G,[.52],SA({lL:78,kL:92,lR:-34,kR:90,nR:58,sl:10}),SR({gk:-130,gw:22,sl:-24,z:-54,sq:-.09})),
+  // finger to the sky: the satellite answers
+  atk9:G=>{const U={...G,py:0,sy:0,hy:0,sl:-14,pl:-4,hl:-24,aR:176,eR:0,bR:6,tR:0,aL:-20,eL:88,bL:44,tL:50,lL:12,kL:10,lR:-12,kR:8,oR:18,oL:18,gw:60,w:30};return[[0,lerpP(G,ab({...G,...CR}),.6)],[.12,ab({...G,...CR,gw:0})],[.28,{...U,sq:.06}],[.40,U],[.80,U],[1,G]]}};
 const DRL=new Set(['drill','atk2','atk7','atk9','atk6']);
 function poseRaw(k,st,p,t,u,v,combo){const G=guard(k,t),A=ATK[k];if(A&&A[st])return seq(p,A[st](G));
   switch(st){
     case'idle':return stand(k,t);
     case'ready':return G;
     case'run':return runPose(k,u,v);
-    case'dash':if(k==='police')return skate(G,p,t);if(k==='nspike')return{...skate(G,p,t),aL:96,eL:2,bL:-6,yL:t*1400};if(k==='gkong')return{...G,sl:36,pl:22,hl:-48,py:-8,sy:14,hy:-6,lL:70,kL:92,oL:10,lR:-34,kR:34,nR:30,oR:14,bz:270,by:210,bt:46,bv:-14,aL:88,eL:20,bL:-4,tL:0,wr:14,air:8+6*S(t*50),sq:.02};
+    case'dash':if(k==='jet')return{...G,pl:54,sl:30,hl:-64,py:0,sy:0,hy:0,lL:2,kL:12,nL:60,lR:-10,kR:6,nR:60,oR:5,oL:5,aR:-28,eR:8,bR:22,g:0,aL:-28,eL:8,bL:22,w:-28,wl:-22,air:62+5*S(t*40),cp:78,z:0,sq:.02};
+      if(k==='panzer'||k==='sky')return{...G,sl:30,pl:20,hl:-40,py:-6,sy:6,hy:0,lL:70,kL:96,oL:10,lR:-34,kR:34,nR:30,oR:14,...(k==='sky'?{aR:-40,aL:-40,eR:20,eL:20,bR:26,bL:26,w:-20,wl:-14,air:40}:{aR:46,eR:116,aL:80,eL:70,bL:8,air:8+6*S(t*50)}),gw:0,sq:.02};
+      if(k==='police')return skate(G,p,t);if(k==='nspike')return{...skate(G,p,t),aL:96,eL:2,bL:-6,yL:t*1400};if(k==='gkong')return{...G,sl:36,pl:22,hl:-48,py:-8,sy:14,hy:-6,lL:70,kL:92,oL:10,lR:-34,kR:34,nR:30,oR:14,bz:270,by:210,bt:46,bv:-14,aL:88,eL:20,bL:-4,tL:0,wr:14,air:8+6*S(t*50),sq:.02};
       if(k==='fork')return{...G,sl:34,pl:22,hl:-46,py:-8,sy:14,hy:-6,lL:70,kL:92,oL:10,lR:-34,kR:34,nR:30,oR:14,aL:-30,eL:60,bL:44,tL:0,bz:292,by:196,bt:46,bv:0,air:8+6*S(t*50),sq:.02};
       return{...G,sl:k==='dozer'?56:42,pl:30,hl:-56,lL:82,kL:98,nL:6,oL:4,lR:-50,kR:28,nR:58,oR:4,aR:k==='dozer'?96:-74,aL:k==='dozer'?96:-66,xR:k==='dozer'?.2:0,xL:k==='dozer'?.2:0,eR:14,eL:14,bR:16,bL:16,tR:0,tL:0,py:-6,sy:8,w:-30,wl:16,air:40,cp:78,my:0,g:-20,sq:.05};
     case'brake':{const e=1-ez(p);return lerpP(G,{...G,lL:62,kL:22,nL:-22,lR:-4,kR:82,nR:24,sl:-26,pl:-16,hl:20,aR:58,aL:-40,eR:50,bR:48,bL:56,w:28,wl:22,cp:-16,my:20,sq:-.05,z:20},e)}
@@ -200,6 +255,10 @@ function poseRaw(k,st,p,t,u,v,combo){const G=guard(k,t),A=ATK[k];if(A&&A[st])ret
     case'quake':if(DIG[k])return seq(p,leap(G,.5,330,{...CR,bz:180,by:130,bt:20},{sl:-26,pl:-4,lR:40,kR:104,lL:64,kL:116,aL:140,bL:34,eL:40,bz:10,by:640,bt:170,bv:0,sq:.08,hl:12},{sl:54,pl:22,lL:84,kL:104,lR:-14,kR:80,nR:40,aL:-34,bL:56,eL:30,hl:-48,bz:290,by:70,bt:-26,bv:0,z:40,sq:-.17}));return seq(p,JUMP(G,420,{fl:360}));
     case'charge':{const q=runPose(k,u,1);if(DIG[k])return{...q,sl:34,pl:14,hl:-42,sy:q.sy*.3,bz:300,by:118+8*S(t*40),bt:18,bv:0,aL:70,eL:80,bL:14};return{...q,sl:46,pl:16,hl:-46,aR:84,aL:78,eR:70,eL:74,bR:6,bL:6,tR:30,tL:30,sy:q.sy*.35,my:-90,mz:-18}}
     case'drill':{const q=runPose(k,u,1);return{...q,sl:42,pl:18,hl:-46,aL:94,eL:0,bL:-2,tL:0,xL:.25,aR:-60,eR:30,bR:30,sy:-34,cp:70}}
+    case'strafe':{const f=ATK.jet.atk9(G)[4][1],e=ez(p*6)*(1-ez((p-.86)*8));return lerpP(G,{...f,air:200+8*S(t*9),pr:10*S(t*5)},e)}
+    case'swarm':return seq(p,[...ATK[k][k==='sky'?'atk5':'atk7'](G).slice(0,-1).map(([a,o])=>[a*.75,o]),[.86,ATK[k][k==='sky'?'atk5':'atk7'](G)[1][1]],[1,G]]);
+    case'barr':{const a=TA({gw:58,sl:-8,pl:0,hl:-16,lL:34,kL:74,lR:-16,kR:70,aR:62,eR:102}),n=p*7%1,k1=p>.1&&p<.86?kf(n,[[0,1],[.25,0],[1,0]]):0,e=ez(p*7)*(1-ez((p-.88)*9));return lerpP(G,{...G,...a,gk:-80*k1,sl:-8-8*k1,sq:-.08*k1,gw:58+6*k1},e)}
+    case'mega':{const q=ATK.sky.atk7(G);return p<.40?lerpP(G,{...q[1][1],gk:-50*ez(p*3)+3*S(t*60)},ez(p*5)):seq(mix(.52,1,(p-.40)/.60),q)}
     // six pile-driver blows, left and right in turn
     case'rage':{const n=p*6,i=Math.min(5,Math.floor(n)),f=n-i,R=i%2===0,up=kf(f,[[0,.35],[.34,1],[.5,1],[.66,-.12],[1,.35]]),d=R?1:-1,a=x=>mix(46,186,x),o={...G,sl:mix(60,8,Math.max(0,up)),pl:18,hl:-46,py:0,lL:52,kL:84,lR:44,kR:88,nR:16,oR:26,oL:26,sq:up<0?-.16:.05*up,sy:mix(34,-40,Math.max(0,up))*d,air:up>.6?40:0};o['a'+(R?'R':'L')]=a(up);o['e'+(R?'R':'L')]=up>0?46*up:0;o['x'+(R?'R':'L')]=up<0?.34:0;o['b'+(R?'R':'L')]=6;o['a'+(R?'L':'R')]=40;o['e'+(R?'L':'R')]=24;return o}
     // stand tall, beat the chest, roar
@@ -244,7 +303,7 @@ export class Ctl{constructor(k){this.k=k;this.cur=null;this.key='';this.b=1;this
       const E=((Y+(out.py||0)+out.sy+540)%360)-180,e=Math.abs(E);if(!this.side){if(e>86)out.sy-=(e-86)*.8*Math.sign(E)}else if(e<94)out.sy+=(94-e)*.8*(E<0?-1:1)}
     const prev=this.out,py=this.dy2;this.out=out;this.dy=(out.yw||0)*PI/180;this.dy2=this.yaw+this.dy;
     // blade path, sampled between pictures so a fast cut stays a clean arc
-    const T=TIP[k],fast=atk||o.st==='spin'||o.st==='dash'||o.st==='water';for(const a of this.trail)a.t+=dt;this.trail=this.trail.filter(a=>a.t<.13);
+    const T=TIPW[k]!==undefined?TIPW[k]:TIP[k],fast=atk||o.st==='spin'||o.st==='dash'||o.st==='water';for(const a of this.trail)a.t+=dt;this.trail=this.trail.filter(a=>a.t<.13);
     if(T&&fast&&o.sw!==false&&prev&&o.s&&M3[k]){const N=10,yy=wrap(this.dy2-py);for(let i=1;i<=N;i++){const e=i/N,z={};for(const n in out)z[n]=n==='yw'||n==='fl'||n==='py'?(prev[n]||0)+w180((out[n]||0)-(prev[n]||0))*e:mix(prev[n]||0,out[n]||0,e);const P=points3(k,z,py+yy*e,o.s,T[0],[T[1],T[2]]);const L=this.trail[this.trail.length-1],d=L?Math.hypot(P[1][0]-L.b[0],P[1][1]-L.b[1]):0;this.trail.push({a:P[0],b:P[1],t:dt*(1-e),v:d/(dt/N||.003),x:o.x,y:o.y})}}
     return this}
   snap(){return{k:this.k,p:this.out,y:this.dy2}}

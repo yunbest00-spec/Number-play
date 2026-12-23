@@ -1,30 +1,49 @@
+const TAU=Math.PI*2;
 // each element is strong against the next one: bolt > ice > fire > rock > bolt
-export const EL={bolt:{n:'번개',ic:'zap',c:'#ffd23c',rgb:'255,215,70',hue:48,sat:1.55,beats:'ice'},ice:{n:'얼음',ic:'snow',c:'#6fdcff',rgb:'120,220,255',hue:200,sat:1.45,beats:'fire'},fire:{n:'불',ic:'fire',c:'#ff6a3a',rgb:'255,78,38',hue:8,sat:1.6,beats:'rock'},rock:{n:'바위',ic:'rock',c:'#c99a62',rgb:'205,160,100',hue:28,sat:.75,beats:'bolt'},all:{n:'모든 속성',ic:'star',c:'#ffb35a',rgb:'255,180,90',hue:262,sat:1}};
+export const EL={bolt:{n:'번개',ic:'zap',c:'#ffd23c',rgb:'255,215,70',hue:48,sat:1.55,beats:'ice'},ice:{n:'얼음',ic:'snow',c:'#6fdcff',rgb:'120,220,255',hue:200,sat:1.45,beats:'fire'},fire:{n:'불',ic:'fire',c:'#ff6a3a',rgb:'255,78,38',hue:8,sat:1.6,beats:'rock'},rock:{n:'바위',ic:'rock',c:'#c99a62',rgb:'205,160,100',hue:28,sat:.75,beats:'bolt'},
+ // the second ring, met from space on: light > dark > steel > wind > light
+ light:{n:'빛',ic:'star',c:'#ffeb8a',rgb:'255,238,160',hue:52,sat:1,beats:'dark'},dark:{n:'어둠',ic:'moon',c:'#b98aff',rgb:'165,105,255',hue:275,sat:1.4,beats:'steel'},steel:{n:'강철',ic:'shield',c:'#b9c9e0',rgb:'185,205,230',hue:215,sat:.4,beats:'wind'},wind:{n:'바람',ic:'wind',c:'#62e6a0',rgb:'80,235,160',hue:145,sat:1.3,beats:'light'},
+ all:{n:'모든 속성',ic:'star',c:'#ffb35a',rgb:'255,180,90',hue:262,sat:1}};
 export const STRONG=1.5,WEAK=.7;
-export const elMul=(a,b)=>a==='all'?1.25:EL[a].beats===b?STRONG:EL[b]&&EL[b].beats===a?WEAK:1;
+export const elMul=(a,b)=>a==='all'?1.25:!EL[b]?1:EL[a].beats===b?STRONG:EL[b]&&EL[b].beats===a?WEAK:1;
 export const strongVs=e=>Object.keys(EL).find(k=>EL[k].beats===e);
 export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'적이 적고 느려요. 합체는 버튼 하나로'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,quiz:4,pen:10,desc:'합체할 때 4초 안에 문제를 풀어요. 틀리면 10초 기다려요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,quiz:3,pen:15,desc:'적이 많고 빨라요. 합체 문제는 3초, 틀리면 15초 기다려요'}};
 export const HERO={
- police:{n:'폴리스',el:'bolt',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:130,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,feat:'빠른 칼솜씨',st:[3,3,5],
+ police:{n:'폴리스',el:'bolt',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:130,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,tr:['치명타가 잘 터진다','대시를 자주 쓴다'],cr:.08,dsh:.5,feat:'빠른 칼솜씨',st:[3,3,5],
   combo:[{st:'atk1',d:.42,hit:.40,r:142,a:2.1,m:1,kb:80,lg:80},{st:'atk2',d:.42,hit:.40,r:150,a:2.5,m:1.1,kb:90,lg:80},{st:'atk3',d:.62,hit:.46,r:158,a:7,m:1.7,kb:210,lg:60,spin:1},{st:'atk4',d:.92,hit:.53,r:176,a:7,m:2.9,kb:330,lg:130,big:1}],
   combo2:[{st:'atk5',d:.48,hit:.40,r:152,a:2.1,m:1.15,kb:90,lg:80,up:330},{st:'atk1',d:.42,hit:.40,r:150,a:2.1,m:1.3,kb:110,lg:110},{st:'atk7',d:.64,hit:.47,r:156,a:4.4,m:2,kb:400,lg:90,kick:1}],
   crit:{st:'atk9',n:'번개 일섬',d:1.0,hit:.44,r:150,a:7,m:5.4,kb:260,lg:0,dash:320,ds:[.31,.43],crit:1,big:1},
   sk:[{id:'beam',n:'헤드라이트 빔',cd:7,ic:'beam'},{id:'spin',n:'사이렌 회오리',cd:10,ic:'spin'}]},
- fork:{n:'기가 포크',el:'fire',tag:'굴착기 팔 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[484,60,38],start:'drill',need:2,feat:'굴착기 팔로 퍼올리기',st:[5,4,2],
+ fork:{n:'기가 포크',el:'fire',tag:'굴착기 팔 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[484,60,38],start:'drill',need:6,tr:['크고 단단한 적에게 강하다','수리 효과가 크다'],hv:1.3,hl:1.35,feat:'굴착기 팔로 퍼올리기',st:[5,4,2],
   combo:[{st:'atk1',d:.58,hit:.40,r:176,a:1.9,m:1.15,kb:150,lg:50,gnd:1},{st:'atk2',d:.60,hit:.42,r:200,a:3.3,m:1.1,kb:250,lg:40,swp:1},{st:'atk3',d:.88,hit:.48,r:192,a:2.2,m:2.2,kb:140,lg:60,up:480,dig:1}],
   combo2:[{st:'atk5',d:.54,hit:.36,r:154,a:1.9,m:1.2,kb:110,lg:60,up:360},{st:'atk6',d:.82,hits:[.40,.56],r:220,a:7,spin:1,m:.95,kb:230,lg:40},{st:'atk7',d:.98,hit:.52,r:196,a:7,m:2.4,kb:300,lg:80,big:1}],
   crit:{st:'atk9',n:'용암 퍼올리기',d:1.08,hit:.42,r:150,a:7,m:3.4,kb:120,lg:40,up:560,crit:1,big:1},
   sk:[{id:'quake',n:'버킷 대지진',cd:9,ic:'quake'},{id:'charge',n:'버킷 돌진',cd:10,ic:'charge'}]},
- dozer:{n:'도저 콩',el:'rock',tag:'불도저 로봇',col:'#ff7a2a',rgb:'255,140,60',at:'fork',s:.33,h:172,r:36,hp:240,spd:196,dmg:20,cd:'c_fork',face:[484,60,38],start:'saw',need:1,feat:'모두 때려 부수는 힘',st:[5,5,2],
+ dozer:{n:'도저 콩',el:'rock',tag:'불도저 로봇',col:'#ff7a2a',rgb:'255,140,60',at:'fork',s:.33,h:172,r:36,hp:240,spd:196,dmg:20,cd:'c_fork',face:[484,60,38],start:'saw',need:3,tr:['받는 피해가 적다','체력이 가장 높다'],df:.85,feat:'모두 때려 부수는 힘',st:[5,5,2],
   combo:[{st:'atk1',d:.62,hit:.42,r:158,a:2.1,m:1.1,kb:170,lg:50,gnd:1},{st:'atk2',d:.60,hit:.42,r:176,a:2.7,m:1.15,kb:260,lg:50},{st:'atk3',d:.98,hit:.50,r:205,a:7,m:2.7,kb:360,lg:70,big:1}],
   combo2:[{st:'atk5',d:.62,hit:.42,r:164,a:2.1,m:1.35,kb:120,lg:50,up:430},{st:'atk6',d:.92,hits:[.36,.50,.64],r:192,a:7,spin:1,m:.62,kb:130,lg:40},{st:'atk7',d:1.04,hit:.58,r:140,a:7,m:2.3,kb:300,lg:0,shot:'rock'}],
   crit:{st:'atk9',n:'대지의 박수',d:1.04,hit:.42,r:390,a:1.9,m:4.8,kb:560,lg:0,crit:1,big:1},
   sk:[{id:'rage',n:'킹콩 난타',cd:9,ic:'quake'},{id:'roar',n:'가슴 치기 포효',cd:11,ic:'siren'}]},
- spike:{n:'스파이크',el:'ice',tag:'돌아선 장군',col:'#6fb8ff',rgb:'130,200,255',at:'boss',s:.30,h:166,r:30,hp:165,spd:206,dmg:16,cd:'c_boss',face:[200,56,62],start:'frost',need:3,feat:'넓은 범위 공격',st:[4,5,3],
+ spike:{n:'스파이크',el:'ice',tag:'돌아선 장군',col:'#6fb8ff',rgb:'130,200,255',at:'boss',s:.30,h:166,r:30,hp:165,spd:206,dmg:16,cd:'c_boss',face:[200,56,62],start:'frost',need:9,tr:['기술을 자주 쓴다','얼린 적이 오래 멈춘다'],cdr:.8,fz:1.5,feat:'넓은 범위 공격',st:[4,5,3],
   combo:[{st:'atk1',d:.47,hit:.42,r:140,a:2.1,m:1,kb:120,lg:60},{st:'atk2',d:.49,hit:.42,r:160,a:1.1,m:1.3,kb:160,lg:80},{st:'atk3',d:.84,hit:.49,r:176,a:7,m:2.5,kb:300,lg:70,big:1}],
   combo2:[{st:'atk5',d:.52,hit:.42,r:154,a:2,m:1.2,kb:90,lg:60,up:380},{st:'atk6',d:.64,hits:[.42,.58],r:170,a:7,spin:1,m:.85,kb:170,lg:60},{st:'atk7',d:.80,hits:[.26,.47,.70],r:214,thr:72,m:.68,kb:80,lg:150}],
   crit:{st:'atk9',n:'얼음 용권 드릴',d:1.06,hits:[.36,.46,.56,.66,.76],r:140,a:7,m:1.15,kb:120,lg:0,dash:330,ds:[.30,.70],crit:1,big:1},
   sk:[{id:'drill',n:'드릴 돌격',cd:8,ic:'drill'},{id:'nova',n:'중력 폭발',cd:11,ic:'nova'}]},
+ jet:{n:'제트 윙',el:'light',tag:'전투기 로봇',col:'#ff6a5a',rgb:'255,215,130',at:'pol',s:.30,h:148,r:25,hp:140,spd:248,dmg:12,cd:'c_jet',face:[260,40,56],start:'drone',need:12,tr:['바닥 불과 얼음을 밟지 않는다','경험치를 멀리서 모은다'],air:1,pk:1.4,feat:'멀리서 총을 쏜다',st:[3,3,5],aim:470,
+  combo:[{st:'atk1',d:.62,hits:[.28,.46,.64],r:400,a:.3,m:.62,kb:60,lg:0,gun:{n:1,sp:.05}},{st:'atk2',d:.80,hits:[.28,.41,.54,.67],r:380,a:.3,m:.52,kb:70,lg:0,gun:{n:2,sp:.22,sw:[-.45,.45]}},{st:'atk3',d:1.02,hit:.545,r:400,a:.3,m:2.6,kb:260,lg:0,big:1,gun:{n:1,big:1,boom:92}}],
+  combo2:[{st:'atk5',d:.74,hit:.50,r:430,a:.3,m:2.3,kb:240,lg:0,gun:{n:1,big:1,pc:9}},{st:'atk6',d:.90,hits:[.28,.38,.48,.58,.68],r:330,a:7,spin:1,m:.62,kb:120,lg:0,gun:{n:6,sp:TAU,ring:1}},{st:'atk7',d:.96,hits:[.40,.54],r:400,a:.3,m:.95,kb:200,lg:0,big:1,gun:{mis:3}}],
+  crit:{st:'atk9',n:'급강하 폭격',d:1.24,hits:[.34,.42,.50,.58,.66,.74],r:150,a:7,m:1.5,kb:320,lg:0,dash:470,ds:[.30,.76],up:300,crit:1,big:1},
+  sk:[{id:'swarm',n:'미사일 비행대',cd:8,ic:'missile'},{id:'strafe',n:'제트 폭격',cd:10,ic:'jet'}]},
+ panzer:{n:'메가 탱크',el:'steel',tag:'탱크 로봇',col:'#8fae5a',rgb:'255,190,90',at:'fork',s:.305,h:170,r:33,hp:230,spd:184,dmg:21,cd:'c_tank',face:[204,44,56],start:'missile',need:15,tr:['폭발이 더 크게 번진다','두목에게 강하다'],bm:1.2,bs:1.2,feat:'바주카포로 한꺼번에 날린다',st:[5,5,1],aim:440,
+  combo:[{st:'atk1',d:.76,hit:.36,r:380,a:.3,m:1.5,kb:220,lg:0,shl:{er:84}},{st:'atk2',d:.96,hits:[.30,.58],r:380,a:.3,m:1.1,kb:200,lg:0,shl:{er:76}},{st:'atk3',d:1.10,hit:.44,r:400,a:.3,m:2.9,kb:320,lg:0,up:360,big:1,shl:{er:140,lob:1}}],
+  combo2:[{st:'atk5',d:.66,hit:.42,r:172,a:2.6,m:1.5,kb:460,lg:60,big:1},{st:'atk6',d:.98,hits:[.24,.42,.60],r:380,a:.3,m:.95,kb:180,lg:0,shl:{er:72,sp:.22}},{st:'atk7',d:1.12,hit:.52,r:420,a:.3,m:3.2,kb:360,lg:0,big:1,shl:{er:130,big:1}}],
+  crit:{st:'atk9',n:'초토화 포격',d:1.36,hits:[.26,.38,.50,.62,.74],r:150,a:7,m:1.9,kb:260,lg:0,up:420,crit:1,big:1},
+  sk:[{id:'barr',n:'집중 포격',cd:9,ic:'bomb'},{id:'charge',n:'전차 돌진',cd:10,ic:'charge'}]},
+ sky:{n:'스카이 캐논',el:'all',tag:'제트와 탱크 합체',col:'#ffb35a',rgb:'255,200,110',at:'dual',s:.325,h:190,r:38,hp:1,spd:226,dmg:40,cd:'c_sky',face:[362,52,60],aim:480,
+  combo:[{st:'atk1',d:.70,hit:.36,r:400,a:.3,m:.95,kb:260,lg:0,shl:{er:96,two:1}},{st:'atk2',d:.58,hit:.42,r:250,a:2.4,m:1.5,kb:420,lg:60},{st:'atk3',d:1.0,hit:.5,r:262,a:7,m:2.3,kb:400,lg:60,big:1}],
+  combo2:[{st:'atk5',d:.86,hits:[.30,.44,.58],r:400,a:.3,m:.62,kb:200,lg:0,gun:{mis:4}},{st:'atk6',d:1.06,hits:[.32,.40,.48,.56,.64],r:470,a:.3,m:.85,kb:160,lg:0,gun:{burn:1,sw:[-.7,.7]}},{st:'atk7',d:1.0,hit:.52,r:420,a:.3,m:1.7,kb:420,lg:0,big:1,shl:{er:150,two:1,big:1}}],
+  crit:{st:'atk9',n:'궤도 위성포',d:1.3,hit:.42,r:300,a:7,m:4.2,kb:380,lg:0,up:420,crit:1,big:1},
+  sk:[{id:'mega',n:'쌍둥이 거포',cd:5,ic:'laser'},{id:'swarm',n:'미사일 폭풍',cd:6,ic:'missile'}]},
  dual:{n:'듀얼 킹',el:'all',tag:'2단 합체',col:'#ff7a3a',rgb:'255,150,60',at:'dual',s:.325,h:194,r:37,hp:1,spd:232,dmg:36,cd:'c_dual',face:[364,80,62],
   combo:[{st:'atk1',d:.54,hit:.42,r:216,a:2.2,m:1,kb:200,lg:70},{st:'atk2',d:.54,hit:.44,r:222,a:2.6,m:1.15,kb:220,lg:70},{st:'atk3',d:.84,hit:.5,r:246,a:7,m:2.2,kb:380,lg:90,big:1}],
   combo2:[{st:'atk5',d:.58,hit:.42,r:222,a:2.3,m:1.2,kb:120,lg:70,up:420},{st:'atk6',d:.56,hit:.40,r:300,thr:110,m:1.6,kb:560,lg:120,fist:1},{st:'atk7',d:.86,hits:[.36,.54],r:244,a:7,spin:1,m:1.1,kb:240,lg:60}],
@@ -41,9 +60,10 @@ export const HERO={
   crit:{st:'atk9',n:'흑기사 나선 돌파',d:1.1,hits:[.36,.46,.56,.66,.76],r:215,a:7,m:1.2,kb:150,lg:0,dash:430,ds:[.30,.70],crit:1,big:1},
   sk:[{id:'drill',n:'나이트 돌격',cd:4,ic:'drill'},{id:'spin',n:'칼바람 회오리',cd:6,ic:'spin'}]}};
 // who joins whom: f form, p partner (robot or car), fin the finishing blow
-export const COMBO={police:{f:'dual',p:'fire',pn:'파이어'},dozer:{f:'gkong',p:'fork',pn:'기가 포크'},fork:{f:'gkong',p:'dozer',pn:'도저 콩'},spike:{f:'nspike',p:'police',pn:'폴리스'}};
-export const FIN={dual:['사다리 브레이크','#ff9a3a'],gkong:['기가 크러셔','#ffb53a'],nspike:['나이트 브레이크','#9aa8ff']};
-export const isGiant=k=>k==='dual'||k==='gkong'||k==='nspike';
+export const COMBO={police:{f:'dual',p:'fire',pn:'파이어'},dozer:{f:'gkong',p:'fork',pn:'기가 포크'},fork:{f:'gkong',p:'dozer',pn:'도저 콩'},spike:{f:'nspike',p:'police',pn:'폴리스'},jet:{f:'sky',p:'panzer',pn:'메가 탱크'},panzer:{f:'sky',p:'jet',pn:'제트 윙'}};
+export const FIN={dual:['사다리 브레이크','#ff9a3a'],gkong:['기가 크러셔','#ffb53a'],nspike:['나이트 브레이크','#9aa8ff'],sky:['스카이 캐논포','#ffd36a']};
+export const isGiant=k=>k==='dual'||k==='gkong'||k==='nspike'||k==='sky';
+export const TEAM=['police','dozer','fork','spike','jet','panzer'];
 const F=(n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,o={})=>({n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,...o});
 export const FOE={
  // swarm
@@ -101,6 +121,29 @@ Object.assign(FOE,{
  B9:F('천둥 박쥐 대왕','bat',40000,118,1.02,340,64,25,'boss',9,60,{boss:1,heavy:1,fly:1,moves:['swoop3','sonic','spiral','homing','swoop3','summon'],sum:['sV',10],tip:'6판 두목'}),
  B10:F('메탈곤 황제','boss',82000,112,.56,318,66,30,'boss',4,60,{boss:1,heavy:1,cyc:1,moves:['drill','slamring','claw3','spiral','homing','sweep','rain','summon'],sum:['mantis2',3],tip:'10판 두목. 속성이 계속 바뀌어요'})});
 FOE.B5.hp=22000;FOE.B2.hp=17000;FOE.B4.hp=28000;FOE.B3.hp=34000;FOE.B1.tip='1판 두목';FOE.B2.tip='2판 두목';FOE.B5.tip='3판 두목';FOE.B4.tip='4판 두목';FOE.B3.tip='5판 두목';
+// bosses of space and of the metalgon star
+const BB=(n,spr,hp,spd,s,h,r,dmg,mv,moves,sum,o={})=>F(n,spr,hp,spd,s,h,r,dmg,'boss',mv,60,{boss:1,heavy:1,moves,sum,...o});
+Object.assign(FOE,{
+ B11:BB('달토끼 콩고','gorilla3',195000,96,1.0,288,76,26,5,['jump3','slamring','rain','jump3','summon'],['sB3',9]),
+ B12:BB('정거장 왕눈이','drone3',195000,96,1.05,360,66,26,3,['beams','spiral','homing','sweep','beams','summon'],['sD',9],{fly:1}),
+ B13:BB('소행성 바퀴왕','wheel',214000,110,1.0,270,78,28,8,['roll','ring','roll','barrage','summon'],['sW',7]),
+ B14:BB('꼬리별 여왕','scorp3',231000,92,.98,250,78,27,7,['rain','spiral','clawrush','webs','summon'],['sS',5],{ice:1}),
+ B15:BB('쌍둥이 전차','tank',260000,62,1.12,272,92,27,5,['barrage','charge','homing','sweep','summon'],['sT',4],{n5:5}),
+ B16:BB('고리의 태풍 박쥐','bat',266000,126,1.08,360,68,28,9,['swoop3','sonic','swoop3','spiral','homing','summon'],['sV',10],{fly:1}),
+ B17:BB('성운 거미 여왕','spider',279000,100,1.02,250,86,28,6,['pounce3','webs','spiral','pounce3','summon'],['sP',11]),
+ B18:BB('고물 먹는 지네','worm',286000,0,.86,350,76,29,6,['burrow3','spit','rockets','bite','burrow3','summon'],['sW',6]),
+ B19:BB('그림자 검객','mantis3',301000,126,1.42,410,66,29,7,['clawrush','homing','sweep','clawrush','spiral','summon'],['sM3',8]),
+ B20:BB('문지기 장군 다크','boss',344000,112,.52,295,62,31,4,['drill','claw3','slamring','beams','homing','drill','summon'],['tro2',2]),
+ B21:BB('정글 뿔대왕','rhino3',325000,96,1.0,246,80,30,5,['charge3','ring','rain','charge3','summon'],['sM',9]),
+ B22:BB('늪의 거미 자매','spider',377000,104,.92,226,78,29,6,['webs','pounce3','spit','pounce3','summon'],['sP',8]),
+ B23:BB('수정 주먹 콩고','gorilla3',357000,104,1.08,308,82,31,5,['pound','jump3','slamring','rain','summon'],['sS',7],{ice:1}),
+ B24:BB('톱니 대왕','wheel',370000,118,1.1,296,84,31,8,['roll','barrage','roll','ring','homing','summon'],['sW',9]),
+ B25:BB('창 부대 대장','troop',383000,120,.98,330,64,31,4.4,['thrust3','pounce3','rockets','thrust3','summon'],['sT',8],{kind:'spear'}),
+ B26:BB('마그마 대전갈','scorp2',403000,98,1.04,264,82,32,7,['clawrush','rain','spiral','clawrush','ring','summon'],['sS',8],{fire:1}),
+ B27:BB('얼음 감옥장','tank',422000,70,1.24,300,100,32,5,['sweep','barrage','beams','charge','homing','summon'],['sT',7],{n5:6}),
+ B28:BB('쌍둥이 검객','mantis2',468000,130,1.30,376,62,31,7,['clawrush','sweep','clawrush','homing','summon'],['sM3',6]),
+ B29:BB('황제의 근위대장','troop',448000,118,1.08,364,70,33,4.4,['thrust3','slamring','rockets','pounce3','beams','summon'],['tro2',3],{kind:'shield',shp:.12}),
+ B30:BB('메탈곤 대황제','boss',559000,118,.66,372,74,34,4,['drill','beams','slamring','claw3','spiral','homing','sweep','rain','summon'],['mantis2',3],{cyc:1})});
 export const sprOf=k=>FOE[k].spr;
 // pools: [from (0..1), swarm kinds], specials: [from, kinds], elites: kinds at 25/50/75%
 const SW=[
@@ -115,51 +158,104 @@ const SW=[
  [[0,['sT','sV','sB3']],[.15,['sT','sW','sP']],[.4,['sR','sT','sM3']],[.65,['sG','sT','sR','sV']]],
  [[0,['sV','sT','sP']],[.15,['sW','sM3','sT']],[.4,['sR','sT','sV','sP']],[.65,['sG','sR','sT','sW']]]];
 export const STAGES=[
- {id:1,n:'습격받은 도심',sub:'저녁 도시',th:'city',el:['ice'],pw:1.1,boss:'B1',dur:300,sw:SW[0],sp:[[.06,['drone']],[.22,['spi','drone','beetle2']],[.5,['spi','mantis','bat','beetle2']],[.78,['gorilla','whl','spi']]],el3:['spi','whl','gorilla'],join:'dozer',
-  story:[['jun','외계 로봇 메탈곤이 도시에 나타났다! 얼음 로봇이니까 번개가 잘 통해!'],['police','알겠다, 대장! 번개 검으로 베어 주지.']],mid:[['B1','크하하! 이 도시는 이제 우리 것이다!'],['@','그렇게는 안 된다!']],end:[['jun','잘했어! 불도저 로봇 도저 콩이 우리 편이 됐어. 힘이 엄청나!']]},
- {id:2,n:'번개 고속도로',sub:'한밤의 추격전',th:'road',el:['bolt'],pw:1.5,boss:'B2',dur:300,sw:SW[1],sp:[[.05,['beetle3','drone']],[.22,['whl','drone2','bat']],[.5,['rhino','whl','mantis']],[.78,['mantis2','rhino2','bat']]],el3:['whl','rhino','rhino2'],join:'fork',
-  story:[['jun','이번 적은 번개를 써. 바위처럼 단단한 도저 콩이 딱이야!'],['dozer','우오오! 몽땅 밀어 버리겠다!']],mid:[['B2','비켜라! 내 뿔에 날아가고 싶으냐!'],['jun','돌진을 피한 다음에 공격해!']],end:[['jun','굴착기 로봇 기가 포크도 합류했어! 불을 쓰는 로봇이야.']]},
- {id:3,n:'무너진 항구',sub:'장군과의 첫 대결',th:'port',el:['rock'],pw:1.65,boss:'B5',dur:300,sw:SW[2],sp:[[.05,['tro','drone']],[.25,['tro','wrm','tro3']],[.5,['tro2','mantis3','wrm']],[.76,['tro2','scorp3','tro3','drone3']]],el3:['tro2','wrm','scorp3'],join:'spike',
-  story:[['jun','바위 적은 뜨거운 불에 약해. 기가 포크, 부탁해!'],['fork','맡겨 둬. 전부 녹여 주지!']],mid:[['B5','용케 여기까지 왔구나, 꼬마 대장!'],['@','장군 스파이크! 승부다!']],end:[['B5','내가 졌다... 너희가 진짜 강하구나. 나도 지구를 지키겠다.'],['jun','얼음 로봇 스파이크가 우리 편이 됐어!']]},
- {id:4,n:'용광로 제철소',sub:'적의 로봇 공장',th:'plant',el:['fire'],pw:1.75,boss:'B4',dur:330,sw:SW[3],sp:[[.05,['scorp2','whl']],[.22,['tnk','beetle2','tro3']],[.5,['rhino2','tnk','tro2']],[.75,['gorilla2','tnk','tro4']]],el3:['tnk','rhino2','gorilla2'],
-  story:[['jun','공장이 불바다야. 차가운 얼음으로 식혀야 해!'],['spike','내 부하들이었지. 이젠 내가 막겠다.']],mid:[['B4','침입자 발견. 모두 녹여 버린다.'],['@','눈이 크니 맞히기도 쉽겠군!']],end:[['jun','공장을 멈췄어! 그런데 산이 통째로 얼어붙고 있대.']]},
+ {id:1,n:'습격받은 도심',sub:'저녁 도시',th:'city',el:['ice'],pw:1.1,boss:'B1',dur:300,sw:SW[0],sp:[[.06,['drone']],[.22,['spi','drone','beetle2']],[.5,['spi','mantis','bat','beetle2']],[.78,['gorilla','whl','spi']]],el3:['spi','whl','gorilla'],
+  story:[['jun','외계 로봇 메탈곤이 도시에 나타났다! 얼음 로봇이니까 번개가 잘 통해!'],['police','알겠다, 대장! 번개 검으로 베어 주지.']],mid:[['B1','크하하! 이 도시는 이제 우리 것이다!'],['@','그렇게는 안 된다!']],end:[['jun','잘했어, 폴리스! 그런데 고속도로에도 메탈곤이 나타났대. 가자!']]},
+ {id:2,n:'번개 고속도로',sub:'한밤의 추격전',th:'road',el:['bolt'],pw:1.5,boss:'B2',dur:300,sw:SW[1],sp:[[.05,['beetle3','drone']],[.22,['whl','drone2','bat']],[.5,['rhino','whl','mantis']],[.78,['mantis2','rhino2','bat']]],el3:['whl','rhino','rhino2'],
+  story:[['jun','고속도로가 막혔어! 빨간 줄이 보이면 옆으로 피해야 해.'],['police','달리기라면 자신 있지. 출동한다!']],mid:[['B2','비켜라! 내 뿔에 날아가고 싶으냐!'],['jun','돌진을 피한 다음에 공격해!']],end:[['jun','길을 뚫었어! 항구에서 불도저 로봇이 혼자 싸우고 있대.']]},
+ {id:3,n:'얼어붙은 항구',sub:'도저 콩을 구하라',th:'port',el:['ice'],pw:1.65,boss:'B7',dur:300,sw:SW[2],sp:[[.05,['tro','drone']],[.25,['tro','wrm','tro3']],[.5,['tro2','mantis3','wrm']],[.76,['tro2','scorp3','tro3','drone3']]],el3:['tro2','wrm','scorp3'],join:'dozer',
+  story:[['jun','항구가 꽁꽁 얼었어! 얼음에는 폴리스의 번개가 딱이야.'],['police','번개 검으로 녹여 주지!']],mid:[['B7','내 칼이 보이느냐?'],['@','보이지 않아도 벤다!']],end:[['dozer','고맙다! 나 도저 콩도 함께 싸우겠다. 우오오!'],['jun','힘이 엄청난 친구가 생겼어! 합체할 때는 기가 포크도 달려와 준대.']]},
+ {id:4,n:'폭주한 발전소',sub:'적의 로봇 공장',th:'plant',el:['bolt'],pw:1.75,boss:'B4',dur:330,sw:SW[3],sp:[[.05,['scorp2','whl']],[.22,['tnk','beetle2','tro3']],[.5,['rhino2','tnk','tro2']],[.75,['gorilla2','tnk','tro4']]],el3:['tnk','rhino2','gorilla2'],
+  story:[['jun','발전소가 번개를 마구 쏘고 있어! 바위 로봇 도저 콩이 딱이야!'],['dozer','우오오! 몽땅 밀어 버리겠다!']],mid:[['B4','침입자 발견. 모두 태워 버린다.'],['@','눈이 크니 맞히기도 쉽겠군!']],end:[['jun','발전소를 멈췄어! 그런데 산이 통째로 얼어붙고 있대.']]},
  {id:5,n:'얼어붙은 산',sub:'눈보라를 뚫어라',th:'snow',el:['ice'],pw:1.9,boss:'B3',dur:330,sw:SW[4],sp:[[.03,['scorp3','spi']],[.22,['spi','mantis3','bat2']],[.48,['spi2','gorilla','drone3']],[.75,['gorilla3','spi2','mantis2']]],el3:['spi2','rhino','gorilla3'],
   story:[['jun','얼음에는 번개! 파란 웅덩이는 느려지니까 조심해.'],['@','눈보라쯤은 문제없다!']],mid:[['B3','꽁꽁 얼려 주마. 꼼짝 마라!'],['@','네 얼음은 통하지 않는다!']],end:[['jun','해냈어! 저기 구름 위에 번개탑이 보여!']]},
- {id:6,n:'구름 위 번개탑',sub:'천둥 속으로',th:'storm',el:['bolt'],pw:2.05,boss:'B9',dur:360,sw:SW[5],sp:[[.03,['bat','drone2']],[.22,['bat2','mantis2','bat']],[.48,['tro4','bat2','drone3']],[.75,['gorilla3','bat2','tnk']]],el3:['bat2','tro4','gorilla3'],
-  story:[['jun','번개탑이야! 바위 로봇이라면 번개를 맞아도 끄떡없어.'],['@','탑을 무너뜨리러 가자!']],mid:[['B9','찌릿찌릿하게 해 주마!'],['jun','빨간 줄이 보이면 옆으로 피해!']],end:[['jun','번개탑이 멈췄어. 다음은 모래사막이다!']]},
+ {id:6,n:'구름 위 번개탑',sub:'천둥 속으로',th:'storm',el:['bolt'],pw:2.05,boss:'B9',dur:360,sw:SW[5],sp:[[.03,['bat','drone2']],[.22,['bat2','mantis2','bat']],[.48,['tro4','bat2','drone3']],[.75,['gorilla3','bat2','tnk']]],el3:['bat2','tro4','gorilla3'],join:'fork',
+  story:[['jun','번개탑이야! 바위 로봇이라면 번개를 맞아도 끄떡없어.'],['@','탑을 무너뜨리러 가자!']],mid:[['B9','찌릿찌릿하게 해 주마!'],['jun','빨간 줄이 보이면 옆으로 피해!']],end:[['fork','번개탑에 갇혀 있었는데, 고맙다! 이제 내 삽 맛을 보여 주지.'],['jun','굴착기 로봇 기가 포크가 우리 편이 됐어! 불을 쓰는 로봇이야.']]},
  {id:7,n:'모래 폭풍 사막',sub:'땅속의 적',th:'desert',el:['rock'],pw:2.2,boss:'B6',dur:360,sw:SW[6],sp:[[.03,['scorp','wrm']],[.22,['wrm','rhino','spi2']],[.48,['wrm','gorilla','whl']],[.75,['gorilla2','wrm','tro4']]],el3:['wrm','spi2','gorilla2'],
   story:[['jun','모래 속에 커다란 지네가 숨어 있어. 불로 몰아내자!'],['@','사막을 되찾자!']],mid:[['B6','모래 속에 묻어 주마!'],['@','묻히는 건 너다!']],end:[['jun','사막을 되찾았어! 화산섬에서 연기가 올라와.']]},
- {id:8,n:'불타는 화산섬',sub:'용암을 건너서',th:'volcano',el:['fire'],pw:2.4,boss:'B8',dur:390,sw:SW[7],sp:[[.03,['scorp2','beetle2','whl']],[.2,['tnk','drone2','tro3']],[.45,['gorilla2','tnk','spi2']],[.7,['gorilla2','rhino2','tro4','tnk']]],el3:['tnk','gorilla2','spi2'],
-  story:[['jun','화산이 터지기 전에 막아야 해! 얼음의 힘이 필요해.'],['@','용암도 식혀 버리겠다!']],mid:[['B8','내 용암 주먹 맛을 봐라!'],['@','뜨거운 건 질색이다!']],end:[['jun','화산이 잠잠해졌어! 이제 메탈곤 요새로 가자.']]},
- {id:9,n:'메탈곤 요새',sub:'두 가지 속성의 적',th:'alien',el:['ice','fire'],pw:2.5,boss:'B7',dur:420,sw:SW[8],sp:[[.03,['tro','tro3']],[.18,['tro2','bat2','tro4']],[.42,['gorilla3','tro2','tnk','drone3']],[.68,['gorilla3','mantis2','tro4','wrm']]],el3:['tro4','mantis2','gorilla2'],
-  story:[['jun','얼음과 불이 섞여 있어! 두목은 불이야. 잘 생각해서 골라!'],['@','어떤 적이든 상대해 주지!']],mid:[['B7','내 칼이 보이느냐?'],['@','보이지 않아도 벤다!']],end:[['jun','요새를 뚫었어! 하늘에 거대한 모선이 있어. 마지막이야!']]},
+ {id:8,n:'불타는 화산섬',sub:'용암을 건너서',th:'volcano',el:['fire','rock'],pw:2.4,boss:'B8',dur:390,sw:SW[7],sp:[[.03,['scorp2','beetle2','whl']],[.2,['tnk','drone2','tro3']],[.45,['gorilla2','tnk','spi2']],[.7,['gorilla2','rhino2','tro4','tnk']]],el3:['tnk','gorilla2','spi2'],
+  story:[['jun','용암 로봇과 바위 로봇이 섞여 있어! 불에 강하고 바위도 녹이는 로봇은?'],['@','용암도 식혀 버리겠다!']],mid:[['B8','내 용암 주먹 맛을 봐라!'],['@','뜨거운 건 질색이다!']],end:[['jun','화산이 잠잠해졌어! 이제 메탈곤 요새로 가자.']]},
+ {id:9,n:'메탈곤 요새',sub:'장군과의 대결',th:'alien',el:['ice','rock'],bel:'ice',pw:2.5,boss:'B5',dur:420,sw:SW[8],sp:[[.03,['tro','tro3']],[.18,['tro2','bat2','tro4']],[.42,['gorilla3','tro2','tnk','drone3']],[.68,['gorilla3','mantis2','tro4','wrm']]],el3:['tro4','mantis2','gorilla2'],join:'spike',
+  story:[['jun','요새에 얼음과 바위가 섞여 있어. 장군 스파이크는 얼음이야. 잘 골라!'],['@','어떤 적이든 상대해 주지!']],mid:[['B5','용케 여기까지 왔구나, 꼬마 대장!'],['@','장군 스파이크! 승부다!']],end:[['B5','내가 졌다... 너희가 진짜 강하구나. 나도 지구를 지키겠다.'],['jun','얼음 로봇 스파이크가 우리 편이 됐어! 이제 모선만 남았어.']]},
  {id:10,n:'메탈곤 모선',sub:'지구의 운명을 건 결전',th:'core',el:['bolt','ice','fire','rock'],pw:2.6,boss:'B10',dur:480,sw:SW[9],sp:[[.02,['tro2','bat2']],[.16,['wrm','tnk','spi2']],[.38,['gorilla3','rhino2','tro4','bat2']],[.64,['gorilla3','gorilla2','tnk','tro2','spi2']]],el3:['tnk','gorilla3','spi2'],
-  story:[['jun','마지막 싸움이야! 황제는 속성을 계속 바꿔. 합체 로봇이 열쇠야!'],['@','지구 방위대, 모두 출동!']],mid:[['B10','작은 별의 꼬마가 감히! 우주는 나의 것이다!'],['jun','지구는 우리가 지킨다! 총공격!']],end:[['B10','이럴 수가... 내가 지다니...'],['jun','이겼다! 지구 방위대, 최고야!']]}];
+  story:[['jun','마지막 싸움이야! 황제는 속성을 계속 바꿔. 합체 로봇이 열쇠야!'],['@','지구 방위대, 모두 출동!']],mid:[['B10','작은 별의 꼬마가 감히! 우주는 나의 것이다!'],['jun','지구는 우리가 지킨다! 총공격!']],end:[['B10','이럴 수가... 하지만 우주에는 내 부하가 가득하다!'],['jun','황제가 우주로 도망쳤어! 쫓아가자, 지구 방위대!']]},
+ {id:11,n:'달 기지',sub:'둥실둥실 달 위에서',th:'moon',el:['rock'],pw:2.9,boss:'B11',dur:330,sw:[[0, ['sB', 'sP']], [0.15, ['sP', 'sR', 'sB']], [0.38, ['sG', 'sR', 'sP']], [0.62, ['sS', 'sG', 'sR']], [0.82, ['sW', 'sS', 'sG']]],sp:[[0.03, ['drone', 'spi']], [0.18, ['spi', 'whl', 'gorilla']], [0.42, ['gorilla', 'rhino2', 'gorilla3']], [0.68, ['gorilla3', 'tnk', 'wrm', 'rhino2']]],el3:['whl', 'gorilla', 'rhino2'],
+  story:[['jun', '여긴 달이야! 바위 로봇이 가득해. 불로 녹여 버리자!'], ['@', '달까지 왔으니 끝까지 간다!']],mid:[['B11', '달은 내 놀이터다! 쿵쿵!'], ['@', '남의 별에서 뛰지 마라!']],end:[['jun', '달을 되찾았어! 우주 정거장에서 구조 신호가 왔어.']]},
+ {id:12,n:'우주 정거장',sub:'갇힌 조종사를 구하라',th:'station',el:['bolt'],pw:3.13,boss:'B12',dur:330,sw:[[0, ['sD', 'sB3']], [0.15, ['sB3', 'sV', 'sD']], [0.38, ['sT', 'sV', 'sB3']], [0.62, ['sW', 'sT', 'sV']], [0.82, ['sM3', 'sW', 'sT']]],sp:[[0.03, ['drone2', 'bat']], [0.18, ['bat', 'bat2', 'drone3']], [0.42, ['drone3', 'tro3', 'mantis2']], [0.68, ['mantis2', 'gorilla3', 'tnk', 'tro3']]],el3:['bat2', 'drone3', 'mantis2'],join:'jet',
+  story:[['jun', '정거장에 전투기 로봇이 갇혀 있어. 번개 적이니까 바위가 좋아!'], ['@', '기다려라, 금방 간다!']],mid:[['B12', '눈, 눈, 모두 내 눈 안에 있다!'], ['jun', '빨간 선이 보이면 옆으로!']],end:[['jet', '구해 줘서 고맙다. 나는 제트 윙! 하늘은 내게 맡겨.'], ['jun', '총을 쏘는 로봇이야! 친구인 메가 탱크는 합체할 때 달려온대.']]},
+ {id:13,n:'소행성 지대',sub:'굴러오는 돌덩이',th:'asteroid',el:['dark'],pw:3.37,boss:'B13',dur:330,sw:[[0, ['sP', 'sW']], [0.15, ['sW', 'sD', 'sP']], [0.38, ['sM3', 'sD', 'sW']], [0.62, ['sT', 'sM3', 'sD']], [0.82, ['sG', 'sT', 'sM3']]],sp:[[0.03, ['spi', 'whl']], [0.18, ['whl', 'beetle3', 'spi2']], [0.42, ['spi2', 'wrm', 'rhino2']], [0.68, ['rhino2', 'gorilla3', 'tro4', 'wrm']]],el3:['whl', 'spi2', 'rhino2'],
+  story:[['jun', '어둠 로봇이 나타났어! 어둠에는 빛, 제트 윙이 최고야.'], ['@', '어둠을 몰아내자!']],mid:[['B13', '데굴데굴! 모두 깔아뭉개 주마!'], ['jun', '벽에 부딪힌 다음이 기회야!']],end:[['jun', '소행성 사이를 빠져나왔어. 저기 꼬리별이 보여!']]},
+ {id:14,n:'꼬리별 위에서',sub:'얼음 꼬리를 따라',th:'comet',el:['ice'],pw:3.6,boss:'B14',dur:360,sw:[[0, ['sB3', 'sD']], [0.15, ['sD', 'sP', 'sB3']], [0.38, ['sM3', 'sP', 'sD']], [0.62, ['sS', 'sM3', 'sP']], [0.82, ['sR', 'sS', 'sM3']]],sp:[[0.03, ['scorp3', 'spi']], [0.18, ['spi', 'mantis3', 'bat2']], [0.42, ['bat2', 'gorilla', 'spi2']], [0.68, ['spi2', 'gorilla3', 'mantis2', 'gorilla']]],el3:['scorp3', 'spi2', 'gorilla3'],
+  story:[['jun', '혜성은 커다란 얼음덩어리래. 얼음에는 번개!'], ['@', '미끄러지지 않게 조심하자!']],mid:[['B14', '여왕의 얼음 궁전에 온 것을 후회하게 해 주마.'], ['@', '궁전째로 부숴 주지!']],end:[['jun', '꼬리별을 지나면 붉은 별, 화성이야!']]},
+ {id:15,n:'붉은 화성',sub:'쌍둥이 전차를 막아라',th:'mars',el:['fire'],bel:'fire',twin:'rock',pw:3.84,boss:'B15',dur:360,sw:[[0, ['sW', 'sB3']], [0.15, ['sB3', 'sT', 'sW']], [0.38, ['sS', 'sT', 'sB3']], [0.62, ['sR', 'sS', 'sT']], [0.82, ['sG', 'sR', 'sS']]],sp:[[0.03, ['beetle2', 'scorp2']], [0.18, ['scorp2', 'tnk', 'tro3']], [0.42, ['tro3', 'rhino2', 'gorilla2']], [0.68, ['gorilla2', 'tnk', 'tro4', 'rhino2']]],el3:['tnk', 'rhino2', 'gorilla2'],join:'panzer',
+  story:[['jun', '화성은 불 로봇이 차지했어. 얼음이 필요해! 두목이 둘이래!'], ['@', '둘이든 셋이든 상대해 주지!']],mid:[['B15', '우리는 쌍둥이 전차! 하나를 부숴도 하나가 남는다!'], ['jun', '하나씩 차례로 쓰러뜨리자!']],end:[['panzer', '나는 메가 탱크. 녀석들에게 붙잡혀 있었다. 이제 내 차례다!'], ['jun', '바주카포 로봇이다! 이제 여섯 대가 모두 모였어!']]},
+ {id:16,n:'토성 고리',sub:'바람을 가르며',th:'ring',el:['wind'],pw:4.07,boss:'B16',dur:360,sw:[[0, ['sV', 'sB3']], [0.15, ['sB3', 'sD', 'sV']], [0.38, ['sM', 'sD', 'sB3']], [0.62, ['sT', 'sM', 'sD']], [0.82, ['sR', 'sT', 'sM']]],sp:[[0.03, ['bat', 'drone2']], [0.18, ['drone2', 'bat2', 'mantis2']], [0.42, ['mantis2', 'bat2', 'tro4']], [0.68, ['tro4', 'gorilla3', 'tnk', 'bat2']]],el3:['bat2', 'mantis2', 'tro4'],
+  story:[['jun', '고리 위에는 바람이 쌩쌩 불어. 무거운 강철, 메가 탱크가 딱이야!'], ['@', '바람에 날아갈 것 같으냐!']],mid:[['B16', '태풍을 맛보여 주마!'], ['@', '꿈쩍도 하지 않는다!']],end:[['jun', '고리를 빠져나왔어. 예쁜 구름이 보이는데... 이상해.']]},
+ {id:17,n:'보랏빛 성운',sub:'거미줄 구름',th:'nebula',el:['dark'],pw:4.31,boss:'B17',dur:360,sw:[[0, ['sP', 'sD']], [0.15, ['sD', 'sM3', 'sP']], [0.38, ['sV', 'sM3', 'sD']], [0.62, ['sS', 'sV', 'sM3']], [0.82, ['sG', 'sS', 'sV']]],sp:[[0.03, ['spi', 'spi']], [0.18, ['spi', 'mantis3', 'spi2']], [0.42, ['spi2', 'bat2', 'wrm']], [0.68, ['wrm', 'gorilla3', 'spi2', 'bat2']]],el3:['spi2', 'mantis3', 'spi2'],
+  story:[['jun', '구름이 전부 거미줄이야! 어둠 로봇이니까 빛으로 비추자.'], ['@', '거미줄에 걸리지 않게 조심!']],mid:[['B17', '내 그물에 잘 왔다, 꼬마 손님들.'], ['@', '손님 대접이 나쁘군!']],end:[['jun', '성운을 지났어! 앞에 버려진 우주선이 잔뜩 있어.']]},
+ {id:18,n:'우주 고물상',sub:'버려진 우주선 더미',th:'junk',el:['rock', 'bolt'],bel:'bolt',pw:4.54,boss:'B18',dur:390,sw:[[0, ['sW', 'sT']], [0.15, ['sT', 'sB3', 'sW']], [0.38, ['sR', 'sB3', 'sT']], [0.62, ['sG', 'sR', 'sB3']], [0.82, ['sS', 'sG', 'sR']]],sp:[[0.03, ['whl', 'tro']], [0.18, ['tro', 'wrm', 'tro2']], [0.42, ['tro2', 'tnk', 'rhino']], [0.68, ['rhino', 'gorilla2', 'tro4', 'tnk']]],el3:['wrm', 'tro2', 'gorilla2'],
+  story:[['jun', '고물 속에 바위와 번개 로봇이 숨어 있어. 두목은 번개야!'], ['@', '고물은 고물답게 치워 주지!']],mid:[['B18', '고물 속이 내 집이다. 나가라!'], ['@', '집을 잘못 골랐군!']],end:[['jun', '길을 찾았어! 그런데 앞이 온통 깜깜해.']]},
+ {id:19,n:'검은 회오리',sub:'빛이 없는 곳',th:'blackhole',el:['wind', 'dark'],bel:'wind',pw:4.78,boss:'B19',dur:390,sw:[[0, ['sV', 'sM3']], [0.15, ['sM3', 'sD', 'sV']], [0.38, ['sT', 'sD', 'sM3']], [0.62, ['sR', 'sT', 'sD']], [0.82, ['sG', 'sR', 'sT']]],sp:[[0.03, ['bat2', 'mantis3']], [0.18, ['mantis3', 'drone3', 'mantis2']], [0.42, ['mantis2', 'tro3', 'spi2']], [0.68, ['spi2', 'gorilla3', 'tro4', 'tro3']]],el3:['mantis2', 'tro4', 'gorilla3'],
+  story:[['jun', '바람과 어둠이 섞여 있어! 두목은 바람이야. 잘 생각해서 골라!'], ['@', '빨려 들어가기 전에 끝내자!']],mid:[['B19', '그림자를 벨 수 있겠느냐?'], ['@', '그림자째 날려 주마!']],end:[['jun', '회오리를 통과했어! 저기 별의 문이 보여!']]},
+ {id:20,n:'별의 문',sub:'문지기 장군',th:'gate',el:['dark', 'bolt'],bel:'dark',pw:5.01,boss:'B20',dur:420,sw:[[0, ['sT', 'sV']], [0.15, ['sV', 'sW', 'sT']], [0.38, ['sM3', 'sW', 'sV']], [0.62, ['sR', 'sM3', 'sW']], [0.82, ['sG', 'sR', 'sM3']]],sp:[[0.03, ['tro', 'tro3']], [0.18, ['tro3', 'bat2', 'tro2']], [0.42, ['tro2', 'tnk', 'mantis2']], [0.68, ['mantis2', 'gorilla3', 'rhino2', 'tnk']]],el3:['tro4', 'gorilla3', 'mantis2'],
+  story:[['jun', '저 문을 지나면 메탈곤 별이야. 문지기는 어둠의 장군이래!'], ['@', '지구 방위대, 문을 연다!']],mid:[['B20', '스파이크를 꺾었다고 들었다. 나는 그보다 열 배는 강하다!'], ['@', '말은 싸움이 끝난 뒤에 해라!']],end:[['B20', '문이... 열리고 말았군...'], ['jun', '문이 열렸어! 드디어 메탈곤 별이다!']]},
+ {id:21,n:'강철 정글',sub:'쇠로 된 나무숲',th:'jungle',el:['wind'],pw:5.25,boss:'B21',dur:360,sw:[[0, ['sP', 'sM']], [0.15, ['sM', 'sV', 'sP']], [0.38, ['sM3', 'sV', 'sM']], [0.62, ['sR', 'sM3', 'sV']], [0.82, ['sG', 'sR', 'sM3']]],sp:[[0.03, ['spi', 'mantis']], [0.18, ['mantis', 'rhino', 'bat2']], [0.42, ['bat2', 'spi2', 'rhino2']], [0.68, ['rhino2', 'gorilla3', 'tro4', 'spi2']]],el3:['rhino', 'spi2', 'rhino2'],
+  story:[['jun', '나무도 풀도 전부 쇠야! 바람 로봇이 숨어 있으니 강철로 밀어붙이자.'], ['@', '숲을 뚫고 나간다!']],mid:[['B21', '숲의 왕 앞에서 무릎을 꿇어라!'], ['jun', '돌진이 끝나면 어지러워해!']],end:[['jun', '정글을 지났어. 으, 앞은 끈적끈적한 늪이야.']]},
+ {id:22,n:'독 안개 늪',sub:'거미 자매의 집',th:'swamp',el:['dark'],bel:'dark',twin:'wind',pw:5.48,boss:'B22',dur:360,sw:[[0, ['sP', 'sP']], [0.15, ['sP', 'sS', 'sP']], [0.38, ['sM3', 'sS', 'sP']], [0.62, ['sV', 'sM3', 'sS']], [0.82, ['sG', 'sV', 'sM3']]],sp:[[0.03, ['spi', 'scorp']], [0.18, ['scorp', 'spi2', 'scorp2']], [0.42, ['scorp2', 'bat2', 'spi2']], [0.68, ['spi2', 'wrm', 'gorilla2', 'bat2']]],el3:['spi2', 'scorp2', 'spi2'],
+  story:[['jun', '늪 속은 어둠 로봇 소굴이야. 빛으로 비춰 줘! 두목은 거미 자매야.'], ['@', '자매 싸움에 끼어들게 됐군!']],mid:[['B22', '언니, 저 로봇 맛있겠다! 그래, 사이좋게 나누자.'], ['@', '사이좋게 날려 주마!']],end:[['jun', '늪을 건넜어! 저기 동굴이 반짝반짝 빛나.']]},
+ {id:23,n:'수정 동굴',sub:'얼음처럼 차가운 빛',th:'crystal',el:['ice'],pw:5.72,boss:'B23',dur:360,sw:[[0, ['sB3', 'sW']], [0.15, ['sW', 'sS', 'sB3']], [0.38, ['sR', 'sS', 'sW']], [0.62, ['sD', 'sR', 'sS']], [0.82, ['sG', 'sD', 'sR']]],sp:[[0.03, ['scorp3', 'whl']], [0.18, ['whl', 'gorilla', 'scorp3']], [0.42, ['scorp3', 'gorilla3', 'mantis3']], [0.68, ['mantis3', 'gorilla3', 'tnk', 'gorilla3']]],el3:['gorilla', 'scorp3', 'gorilla3'],
+  story:[['jun', '수정이 전부 얼음이야. 번개로 깨뜨리자!'], ['@', '반짝이는 건 좋지만 갈 길이 바쁘다!']],mid:[['B23', '수정 주먹은 절대 깨지지 않는다!'], ['@', '깨질 때까지 때리면 된다!']],end:[['jun', '동굴을 나왔더니 톱니 소리가 들려.']]},
+ {id:24,n:'톱니 공장',sub:'쉬지 않는 기계',th:'gearworks',el:['bolt'],pw:5.96,boss:'B24',dur:390,sw:[[0, ['sW', 'sW']], [0.15, ['sW', 'sB3', 'sW']], [0.38, ['sT', 'sB3', 'sW']], [0.62, ['sG', 'sT', 'sB3']], [0.82, ['sR', 'sG', 'sT']]],sp:[[0.03, ['whl', 'whl']], [0.18, ['whl', 'tro3', 'whl']], [0.42, ['whl', 'tnk', 'tro2']], [0.68, ['tro2', 'rhino2', 'tnk', 'tnk']]],el3:['whl', 'tnk', 'rhino2'],
+  story:[['jun', '메탈곤을 만드는 공장이야! 번개로 움직이니까 바위로 멈추자.'], ['@', '공장 문을 닫아 주지!']],mid:[['B24', '빙글빙글, 납작하게 눌러 주마!'], ['@', '멈추는 순간이 네 마지막이다!']],end:[['jun', '공장이 멈췄어! 이제 새 로봇은 못 만들 거야.']]},
+ {id:25,n:'바람 협곡',sub:'창 부대의 매복',th:'canyon',el:['rock', 'wind'],bel:'rock',pw:6.19,boss:'B25',dur:390,sw:[[0, ['sT', 'sT']], [0.15, ['sT', 'sV', 'sT']], [0.38, ['sM3', 'sV', 'sT']], [0.62, ['sR', 'sM3', 'sV']], [0.82, ['sG', 'sR', 'sM3']]],sp:[[0.03, ['tro', 'tro3']], [0.18, ['tro3', 'bat2', 'tro2']], [0.42, ['tro2', 'tro4', 'mantis2']], [0.68, ['mantis2', 'tro2', 'gorilla3', 'tro4']]],el3:['tro2', 'tro4', 'mantis2'],
+  story:[['jun', '창 부대가 숨어 있어! 바위와 바람이 섞였는데 대장은 바위야.'], ['@', '숨어 봐야 다 보인다!']],mid:[['B25', '창 부대, 돌격! 한 발도 물러서지 마라!'], ['@', '물러설 곳도 없을 거다!']],end:[['jun', '협곡을 지났어. 앞이 온통 시뻘개!']]},
+ {id:26,n:'마그마 호수',sub:'펄펄 끓는 별의 배꼽',th:'magma',el:['fire'],pw:6.42,boss:'B26',dur:390,sw:[[0, ['sW', 'sS']], [0.15, ['sS', 'sB3', 'sW']], [0.38, ['sR', 'sB3', 'sS']], [0.62, ['sG', 'sR', 'sB3']], [0.82, ['sT', 'sG', 'sR']]],sp:[[0.03, ['scorp2', 'beetle2']], [0.18, ['beetle2', 'rhino2', 'tnk']], [0.42, ['tnk', 'scorp2', 'gorilla2']], [0.68, ['gorilla2', 'gorilla2', 'tro4', 'scorp2']]],el3:['scorp2', 'gorilla2', 'tnk'],
+  story:[['jun', '별 한가운데가 끓고 있어! 얼음 로봇, 부탁해!'], ['@', '시원하게 식혀 주지!']],mid:[['B26', '꼬리로 한 번, 집게로 두 번! 견딜 수 있겠느냐?'], ['@', '한 번도 안 맞으면 된다!']],end:[['jun', '마그마를 건넜어. 저 얼음 탑은 감옥인가 봐!']]},
+ {id:27,n:'얼음 감옥',sub:'갇힌 친구들을 풀어라',th:'prison',el:['ice', 'dark'],bel:'ice',pw:6.66,boss:'B27',dur:390,sw:[[0, ['sT', 'sD']], [0.15, ['sD', 'sM3', 'sT']], [0.38, ['sS', 'sM3', 'sD']], [0.62, ['sG', 'sS', 'sM3']], [0.82, ['sR', 'sG', 'sS']]],sp:[[0.03, ['tro2', 'drone3']], [0.18, ['drone3', 'scorp3', 'tro2']], [0.42, ['tro2', 'bat2', 'gorilla3']], [0.68, ['gorilla3', 'tnk', 'tro4', 'bat2']]],el3:['tro2', 'scorp3', 'gorilla3'],
+  story:[['jun', '다른 별 친구들이 갇혀 있어! 간수는 얼음 로봇이야.'], ['@', '감옥 문을 부수러 가자!']],mid:[['B27', '탈옥은 없다. 너희도 여기 갇혀라.'], ['@', '갇히는 건 네 쪽이다!']],end:[['jun', '모두 풀려났어! 별나라 친구들이 길을 알려 줬어.']]},
+ {id:28,n:'잠들지 않는 도시',sub:'쌍둥이 검객',th:'nightcity',el:['dark'],bel:'dark',twin:'fire',pw:6.89,boss:'B28',dur:420,sw:[[0, ['sM3', 'sD']], [0.15, ['sD', 'sT', 'sM3']], [0.38, ['sV', 'sT', 'sD']], [0.62, ['sG', 'sV', 'sT']], [0.82, ['sR', 'sG', 'sV']]],sp:[[0.03, ['mantis2', 'drone3']], [0.18, ['drone3', 'mantis3', 'bat2']], [0.42, ['bat2', 'mantis2', 'tro3']], [0.68, ['tro3', 'gorilla3', 'mantis2', 'mantis2']]],el3:['mantis2', 'mantis3', 'mantis2'],
+  story:[['jun', '황제의 도시야. 어둠 속에 쌍둥이 검객이 숨어 있대.'], ['@', '불을 환하게 켜 주지!']],mid:[['B28', '하나를 보면, 하나는 네 뒤에 있다.'], ['jun', '둘이 같이 달려들 때 대시로 빠져나와!']],end:[['jun', '도시를 지났어! 저기 황제의 성이 보여!']]},
+ {id:29,n:'황제의 성',sub:'마지막 문지기',th:'castle',el:['fire', 'wind'],bel:'fire',pw:7.13,boss:'B29',dur:420,sw:[[0, ['sT', 'sS']], [0.15, ['sS', 'sW', 'sT']], [0.38, ['sV', 'sW', 'sS']], [0.62, ['sG', 'sV', 'sW']], [0.82, ['sR', 'sG', 'sV']]],sp:[[0.03, ['tro2', 'tro4']], [0.18, ['tro4', 'rhino2', 'bat2']], [0.42, ['bat2', 'tnk', 'gorilla2']], [0.68, ['gorilla2', 'tro2', 'mantis2', 'tnk']]],el3:['tro4', 'gorilla2', 'tnk'],
+  story:[['jun', '성문 앞이야. 불과 바람이 섞였어. 근위대장은 불이야!'], ['@', '초대장은 없지만 들어간다!']],mid:[['B29', '황제 폐하께는 한 걸음도 못 간다!'], ['@', '그럼 두 걸음 가 주지!']],end:[['jun', '성문이 열렸어. 이제 정말 마지막이야!']]},
+ {id:30,n:'메탈곤의 심장',sub:'우주의 운명을 건 결전',th:'heart',el:['bolt', 'ice', 'fire', 'rock', 'dark', 'wind'],pw:7.37,boss:'B30',dur:480,sw:[[0, ['sT', 'sV']], [0.15, ['sV', 'sM3', 'sT']], [0.38, ['sR', 'sM3', 'sV']], [0.62, ['sG', 'sR', 'sM3']], [0.82, ['sW', 'sG', 'sR']]],sp:[[0.03, ['tro2', 'bat2']], [0.18, ['bat2', 'spi2', 'tnk']], [0.42, ['tnk', 'gorilla3', 'rhino2']], [0.68, ['rhino2', 'tro4', 'gorilla2', 'gorilla3']]],el3:['tnk', 'gorilla3', 'mantis2'],
+  story:[['jun', '황제가 별의 심장과 하나가 됐어! 속성이 계속 바뀌니까 조심해!'], ['@', '지구 방위대, 마지막 출동이다!']],mid:[['B30', '나는 이제 별 그 자체다! 우주를 집어삼켜 주마!'], ['jun', '우리에겐 친구들이 있어! 모두 힘을 합쳐!']],end:[['B30', '작은 힘들이... 모여서... 이렇게 강해지다니...'], ['jun', '이겼다! 우주에 평화가 왔어!'], ['police', '대장, 집에 가자. 모두가 기다린다.']]}];
+// the three maps
+export const MAPS=[{n:'지구',f:1},{n:'우주',f:11},{n:'메탈곤 별',f:21}];
+export const EBOSS=['B1','B2','B7','B4','B3','B9','B6','B8','B5','B10','B11','B12','B13','B14','B16','B17','B18','B19','B20'];
 export const ENDLESS={th:'alien',el:['bolt','ice','fire','rock'],pw:1,dur:1e9,sw:[[0,['sB','sP']],[70,['sB3','sP','sW']],[160,['sM','sV','sW','sD']],[280,['sT','sS','sM3','sP']],[420,['sR','sT','sV','sW']],[560,['sG','sR','sT','sM3']]],sp:[[20,['drone','spi']],[90,['bat','whl','tro','rhino']],[200,['scorp','wrm','tro3','bat2','gorilla']],[340,['mantis2','tnk','tro2','spi2','rhino2']],[500,['gorilla3','tro4','tnk','wrm','mantis2','gorilla2']]]};
 // weapons: d(l) gives the card line for level l
 export const ARM={
- saw:{n:'회전 톱날',ic:'saw',c:'#dfe7f5',pair:'area',evo:'폭풍 톱니',ed:'불타는 톱니 여덟 개가 두 겹으로 돈다',d:l=>['거대한 톱날 2개가 주위를 돈다','톱날 3개로 증가','톱날이 커지고 더 멀리 돈다','톱날 4개로 증가','톱날 5개, 더 빠르게 회전'][l-1]},
- missile:{n:'유도 미사일',ic:'missile',c:'#ff8a4a',pair:'cd',evo:'미사일 비',ed:'열네 발이 쉴 새 없이 쏟아진다',d:l=>['적을 쫓아가 터지는 미사일 2발','미사일 3발로 증가','폭발이 커진다','미사일 5발로 증가','미사일 7발, 발사가 빨라진다'][l-1]},
- thunder:{n:'번개 낙하',ic:'zap',c:'#ffe14a',pair:'crit',evo:'천둥 폭풍',ed:'번개가 적에게서 적으로 번진다',d:l=>['하늘에서 번개 2줄기가 떨어진다','번개 3줄기','폭발 범위 증가','번개 5줄기','번개 6줄기, 더 자주 떨어진다'][l-1]},
- flame:{n:'화염 방사',ic:'fire',c:'#ff6a2a',pair:'atk',evo:'용의 숨결',ed:'푸른 불꽃을 앞뒤로 계속 뿜는다',d:l=>['가까운 적에게 불을 뿜는다','불길이 길어진다','더 오래 뿜는다','피해 크게 증가','불길이 넓어지고 쉬는 시간 감소'][l-1]},
- frost:{n:'냉각 파동',ic:'snow',c:'#7ae4ff',pair:'hp',evo:'빙하 폭발',ed:'화면 가득 얼음이 솟아 적을 얼린다',d:l=>['주변 적을 얼리는 파동','범위 증가','얼리는 시간 증가','피해와 범위 증가','파동이 두 번 퍼진다'][l-1]},
- laser:{n:'위성 레이저',ic:'laser',c:'#ff5ad0',pair:'gauge',evo:'우주 대포',ed:'거대한 빛기둥 세 개가 땅을 쓴다',d:l=>['하늘에서 빛기둥이 적을 쫓는다','더 오래 유지','빛기둥이 굵어진다','빛기둥 2개','피해 크게 증가'][l-1]},
- drill:{n:'드릴 미사일',ic:'drill',c:'#ffc12e',pair:'spd',evo:'거대 드릴',ed:'집채만 한 드릴이 화면을 휘젓는다',d:l=>['화면 끝에서 튕기는 드릴 1개','드릴 2개','더 빨라지고 오래 간다','드릴 3개','드릴 4개, 피해 증가'][l-1]},
- siren:{n:'사이렌 파동',ic:'siren',c:'#5a9aff',pair:'mag',evo:'초음파 사이렌',ed:'파동이 쉬지 않고 적을 날려 버린다',d:l=>['적을 밀어내는 빨강 파랑 파동','범위 증가','피해 증가','더 자주 울린다','범위와 피해 증가'][l-1]},
- drone:{n:'콥터 호위대',ic:'copter',c:'#8affc8',pair:'regen',evo:'번개 편대',ed:'콥터 네 대가 관통 레이저를 쏜다',d:l=>['콥터가 따라다니며 기관총을 쏜다','발사 속도 증가','콥터 2대','총알이 적을 뚫는다','콥터 3대'][l-1]}};
+ saw:{n:'회전 톱날',tr:'총알을 막는다',tc:'#9fe0ff',ic:'saw',c:'#dfe7f5',pair:'area',evo:'폭풍 톱니',ed:'불타는 톱니 여덟 개가 두 겹으로 돈다',d:l=>['거대한 톱날 2개가 주위를 돈다','톱날 3개로 증가','톱날이 커지고 더 멀리 돈다','톱날 4개로 증가','톱날 5개, 더 빠르게 회전'][l-1]},
+ missile:{n:'유도 미사일',tr:'큰 적에게 강하다',tc:'#ffb35a',ic:'missile',c:'#ff8a4a',pair:'cd',evo:'미사일 비',ed:'열네 발이 쉴 새 없이 쏟아진다',d:l=>['적을 쫓아가 터지는 미사일 2발','미사일 3발로 증가','폭발이 커진다','미사일 5발로 증가','미사일 7발, 발사가 빨라진다'][l-1]},
+ thunder:{n:'번개 낙하',tr:'날아다니는 적에게 강하다',tc:'#ffe14a',ic:'zap',c:'#ffe14a',pair:'crit',evo:'천둥 폭풍',ed:'번개가 적에게서 적으로 번진다',d:l=>['하늘에서 번개 2줄기가 떨어진다','번개 3줄기','폭발 범위 증가','번개 5줄기','번개 6줄기, 더 자주 떨어진다'][l-1]},
+ flame:{n:'화염 방사',tr:'계속 맞으면 점점 뜨겁다',tc:'#ff8a5a',ic:'fire',c:'#ff6a2a',pair:'atk',evo:'용의 숨결',ed:'푸른 불꽃을 앞뒤로 계속 뿜는다',d:l=>['가까운 적에게 불을 뿜는다','불길이 길어진다','더 오래 뿜는다','피해 크게 증가','불길이 넓어지고 쉬는 시간 감소'][l-1]},
+ frost:{n:'냉각 파동',tr:'적을 얼린다',tc:'#8aeaff',ic:'snow',c:'#7ae4ff',pair:'hp',evo:'빙하 폭발',ed:'화면 가득 얼음이 솟아 적을 얼린다',d:l=>['주변 적을 얼리는 파동','범위 증가','얼리는 시간 증가','피해와 범위 증가','파동이 두 번 퍼진다'][l-1]},
+ laser:{n:'위성 레이저',tr:'두목에게 강하다',tc:'#ff8ae0',ic:'laser',c:'#ff5ad0',pair:'gauge',evo:'우주 대포',ed:'거대한 빛기둥 세 개가 땅을 쓴다',d:l=>['하늘에서 빛기둥이 적을 쫓는다','더 오래 유지','빛기둥이 굵어진다','빛기둥 2개','피해 크게 증가'][l-1]},
+ drill:{n:'드릴 미사일',tr:'떼로 온 적에게 강하다',tc:'#ffd36a',ic:'drill',c:'#ffc12e',pair:'spd',evo:'거대 드릴',ed:'집채만 한 드릴이 화면을 휘젓는다',d:l=>['화면 끝에서 튕기는 드릴 1개','드릴 2개','더 빨라지고 오래 간다','드릴 3개','드릴 4개, 피해 증가'][l-1]},
+ siren:{n:'사이렌 파동',tr:'적을 밀어내 지켜 준다',tc:'#8ab8ff',ic:'siren',c:'#5a9aff',pair:'mag',evo:'초음파 사이렌',ed:'파동이 쉬지 않고 적을 날려 버린다',d:l=>['적을 밀어내는 빨강 파랑 파동','범위 증가','피해 증가','더 자주 울린다','범위와 피해 증가'][l-1]},
+ drone:{n:'콥터 호위대',tr:'처음엔 약하고 끝엔 가장 강하다',tc:'#8affc8',ic:'copter',c:'#8affc8',pair:'regen',evo:'번개 편대',ed:'콥터 네 대가 엄청난 관통 레이저를 쏜다',d:l=>['콥터 1대가 따라다니며 기관총을 쏜다','발사 속도 증가','콥터 2대','총알이 적을 뚫는다','콥터 3대'][l-1]}};
+// one weapon of each robot is its own: another name, another look, stronger, and a trait of its own
+export const SIG={
+ police:{id:'siren',n:'특공 사이렌',evo:'초특급 사이렌',tr:'맞은 적이 잠깐 멈춘다',m:1.4},
+ dozer:{id:'saw',ic:'rock',n:'바위 회오리',evo:'바위 폭풍',tr:'큰 바위라 멀리 튕겨 낸다',ed:'바위 여덟 개가 두 겹으로 몰아친다',c:'#d8a878',m:1.35,d:['커다란 바위 2개가 주위를 돈다','바위 3개로 증가','바위가 커지고 더 멀리 돈다','바위 4개로 증가','바위 5개, 더 빠르게 회전']},
+ fork:{id:'flame',n:'용암 분사',evo:'용암 숨결',tr:'지나간 자리에 용암이 남는다',m:1.25},
+ spike:{id:'frost',n:'서리 폭풍',evo:'빙하 시대',tr:'얼음이 깨지며 한 번 더 아프다',m:1.35},
+ jet:{id:'drone',ic:'jet',n:'제트 편대',evo:'번개 편대',tr:'처음부터 두 대가 함께 난다',m:1.25,d:['꼬마 전투기 2대가 따라다니며 쏜다','발사 속도 증가','전투기 3대','총알이 적을 뚫는다','전투기 4대'],ed:'전투기 다섯 대가 관통 레이저를 쏜다'},
+ panzer:{id:'missile',n:'지원 포격',evo:'포탄 비',tr:'폭발이 두 배로 넓다',m:1.2}};
+// what a weapon is called for this robot
+export const armOf=(id,k)=>{const a=ARM[id],q=SIG[k];return q&&q.id===id?{...a,...q,ic:q.ic||a.ic,c:q.c||a.c,d:q.d?l=>q.d[l-1]:a.d,ed:q.ed||a.ed,sig:1}:a};
 export const PAS={
  atk:{n:'강력 엔진',ic:'fist',c:'#ff6a4a',d:'모든 피해 +12%'},cd:{n:'빠른 충전',ic:'clock',c:'#b48aff',d:'모든 무기와 기술 대기 -8%'},area:{n:'확대 장치',ic:'range',c:'#ff9ad0',d:'모든 범위 +10%'},spd:{n:'터보 바퀴',ic:'bolt',c:'#4ad0ff',d:'이동 속도 +8%'},hp:{n:'강철 장갑',ic:'shield',c:'#5affea',d:'최대 체력 +15%, 즉시 회복'},
- regen:{n:'자동 수리',ic:'heart',c:'#4ae08a',d:'2초마다 최대 체력의 1% 회복'},crit:{n:'약점 조준',ic:'aim',c:'#ff5a8a',d:'치명타 확률 +8%'},mag:{n:'강력 자석',ic:'magnet',c:'#ff7a7a',d:'경험치 줍는 범위 +35%'},gauge:{n:'합체 충전기',ic:'link',c:'#ffa02e',d:'합체 게이지 +12% 빨리 참'}};
+ regen:{n:'자동 수리',ic:'heart',c:'#4ae08a',d:'3초마다 최대 체력의 1% 회복'},crit:{n:'약점 조준',ic:'aim',c:'#ff5a8a',d:'치명타 확률 +8%'},mag:{n:'강력 자석',ic:'magnet',c:'#ff7a7a',d:'경험치 줍는 범위 +35%'},gauge:{n:'합체 충전기',ic:'link',c:'#ffa02e',d:'합체 게이지 +12% 빨리 참'}};
 export const ITEM={magnet:{n:'자석',c:'255,90,110',ic:'magnet'},bomb:{n:'폭탄',c:'255,150,60',ic:'bomb'},heal:{n:'수리 상자',c:'90,255,150',ic:'heart'},battery:{n:'합체 배터리',c:'255,180,60',ic:'link'},shield:{n:'무적 방패',c:'90,255,234',ic:'shield'},freeze:{n:'시간 정지',c:'130,210,255',ic:'clock'},flare:{n:'지원 신호탄',c:'255,120,220',ic:'siren'},chest:{n:'보물 상자',c:'255,215,90',ic:'star'}};
 // what a part or an item gives at level l; cards show "now → next"
-export const PASV={atk:['모든 피해',l=>`+${12*l}%`],cd:['무기·기술 대기',l=>`-${8*l}%`],area:['모든 범위',l=>`+${10*l}%`],spd:['이동 속도',l=>`+${8*l}%`],hp:['최대 체력',l=>`+${15*l}%`],regen:['2초마다 체력 회복',l=>`${l}%`],crit:['치명타 확률',l=>`+${8*l}%`],mag:['경험치 줍는 범위',l=>`+${35*l}%`],gauge:['합체 게이지 속도',l=>`+${12*l}%`]};
+export const PASV={atk:['모든 피해',l=>`+${12*l}%`],cd:['무기·기술 대기',l=>`-${8*l}%`],area:['모든 범위',l=>`+${10*l}%`],spd:['이동 속도',l=>`+${8*l}%`],hp:['최대 체력',l=>`+${15*l}%`],regen:['3초마다 체력 회복',l=>`${l}%`],crit:['치명타 확률',l=>`+${8*l}%`],mag:['경험치 줍는 범위',l=>`+${35*l}%`],gauge:['합체 게이지 속도',l=>`+${12*l}%`]};
 export const ITUP={heal:['체력 회복',l=>35+7*l+'%'],bomb:['폭탄 피해',l=>100+40*l+'%'],shield:['무적 시간',l=>8+1.5*l+'초'],magnet:['줍는 경험치',l=>`+${15*l}%`],freeze:['멈춤 시간',l=>(5+.8*l).toFixed(1).replace('.0','')+'초'],battery:['합체 게이지',l=>`+${50+10*l}%`],flare:['지원 공격',l=>100+40*l+'%'],chest:['상자마다 톱니',l=>`+${15*l}개`]};
 // "now → next" line of a card; a brand-new part (new=1) only shows what it gives
 export const step3=([t,v],l,mx,nw)=>`${t}<var>${l>=mx?v(l):nw&&!l?`<ins>${v(1)}</ins>`:`${v(l)} → <ins>${v(l+1)}</ins>`}</var>`;
 export const itCost=l=>35+l*35;export const ITMAX=5;
 export const SUP={medi:{n:'메디',v:'medi'},racer:{n:'레이서',v:'racer'},jet:{n:'제트',v:'jet'},copter:{n:'콥터',v:'copter'}};
-export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 대원',0],['fire','파이어','소방차','폴리스와 합체하면 듀얼 킹',1],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['fork','기가 포크','굴착기','도저 콩과 합체하면 기가 콩',2],['jet','제트','전투기','신호탄을 주우면 폭격 지원',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0],['dump','기가 덤프','덤프트럭','정식판에서 합류',99],['mixer','기가 믹서','레미콘','정식판에서 합류',99],['dozer','도저 콩','불도저','기가 포크와 합체하면 기가 콩',1]];
+export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 대원',0],['fire','파이어','소방차','폴리스와 합체하면 듀얼 킹',1],['dozer','도저 콩','불도저','기가 포크와 합체하면 기가 콩',3],['fork','기가 포크','굴착기','도저 콩과 합체하면 기가 콩',6],['jet','제트 윙','전투기','메가 탱크와 합체하면 스카이 캐논',12],['tank','메가 탱크','탱크','제트 윙과 합체하면 스카이 캐논',15],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0]];
 export const needXp=l=>Math.round(4+l*2.4+l*l*.2);
 export const robNeed=l=>150+l*90;
 
-for(const[k,v]of Object.entries({B1:16000,B2:30000,B5:42000,B4:54000,B3:64000,B9:78000,B6:92000,B8:110000,B7:124000,B10:170000}))FOE[k].hp=v;
+for(const[k,v]of Object.entries({B1:16000,B2:30000,B7:42000,B4:54000,B3:64000,B9:78000,B6:92000,B8:110000,B5:124000,B10:170000}))FOE[k].hp=v;for(const S of STAGES)FOE[S.boss].tip=S.id+'판 두목';

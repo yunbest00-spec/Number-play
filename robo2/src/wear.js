@@ -27,7 +27,7 @@ HAND.fork=[...RAMS(1,164,200),...[-46,46].flatMap(x=>[{b:'chest',s:'cyl',p:[x*1.
 HAND.gkong=[...RAMS(1.3,212,258),...[-1,1].flatMap(x=>[{b:'chest',s:'cyl',p:[x*66,130,-140],z:[17,250,17],c:[.14,.14,.18]},{b:'chest',s:'cyl',p:[x*66,372,-140],z:[21,14,21],c:[.75,.78,.85]}])];
 // the black knight's blade: the police sword, longer and with a violet edge
 HAND.nspike=[{b:'sw',s:'cyl',p:[0,52,0],z:[15,-92,15],c:[.08,.09,.16]},{b:'sw',s:'box',p:[0,-44,0],z:[118,24,40],c:[.95,.72,.22]},{b:'sw',s:'box',p:[-30,-62,0],z:[40,26,46],c:[1,.16,.2],e:1},{b:'sw',s:'box',p:[30,-62,0],z:[40,26,46],c:[.2,.5,1],e:1},{b:'sw',s:'box',p:[0,-392,0],z:[66,640,15],c:[.36,.34,1],e:1,bl:1},{b:'sw',s:'box',p:[0,-388,0],z:[30,646,21],c:[.90,.95,1],e:1,bl:1},{b:'sw',s:'cone',p:[0,-708,0],z:[47,-120,11],c:[.66,.74,1],e:1,bl:1},...['R','L'].flatMap(k=>[70,-34].flatMap(z=>[{b:'an'+k,s:'cyl',if:'wd',p:[-30,-158,z],r:[0,0,-90],z:[42,60,42],c:[.07,.08,.12]},{b:'an'+k,s:'cyl',if:'wd',p:[-33,-158,z],r:[0,0,-90],z:[25,66,25],c:[.6,.6,1],e:1}]))];
-export const HUE0={police:224,fork:42,dozer:20,dual:2,spike:214,gkong:20,nspike:224};
+export const HUE0={police:224,fork:42,dozer:20,dual:2,spike:214,gkong:20,nspike:224,jet:356,panzer:76,sky:356};
 export const TIP={police:['sw',[0,-60,0],[0,-660,0]],dual:['sw',[0,-60,0],[0,-560,0]],spike:['elL',[0,-60,0],[0,-230,0]],fork:['wrR',[0,-70,70],[0,-280,150]],gkong:['wrR',[0,-80,80],[0,-320,170]],nspike:['sw',[0,-70,0],[0,-790,0]],dozer:null};
 
 // what the foot soldiers carry (art units, height = 1000)
