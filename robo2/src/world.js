@@ -1,3 +1,4 @@
+import {folk,hpose,icePose} from './people.js';
 import {draw3,ready3} from './p3d.js';
 export const K=.6,H=Math.SQRT1_2;
 export const uv=(u,v)=>[(u-v)*H,(u+v)*H];
@@ -163,8 +164,12 @@ export function propSprite(kind,col){const k=kind+col;if(PC[k])return PC[k];cons
 export const drawProp=(g,k,col,x,y,sh=0)=>g.drawImage(propSprite(k,col),x-95+sh,y-120,190,170);
 
 // ---- people of the story, and the machines around them: baked once, asleep in steel (0) or awake (1)
-const NP={boy:[.205,84,100],girl:[.205,84,100],boy2:[.205,84,100],teach:[.205,84,110],dad:[.205,84,110],hero:[.205,84,100],mkid:[.24,84,84],tower:[.34,190,226],post:[.34,120,130]},NB=Object.keys(NP),NC={};
+const NP={boy:[.205,92,106],girl:[.205,92,106],boy2:[.205,92,106],teach:[.200,92,118],dad:[.196,92,120],hero:[.205,92,106],mkid:[.255,92,92],tower:[.34,190,226],post:[.34,120,130]},NB=['tower','post'],PN=Object.keys(NP).filter(n=>!NB.includes(n)),NC={};
 export const STEEL=new Float32Array([.30,.27,.36,.50,.46,.58,.12,.11,.16]);
 export const townPose=n=>{const h={};for(const q of NB)if(q!==n)h[q]=1;return{$h:h}};
-export function npcPrep(){if(!ready3('v_town'))return;for(const n of NB)for(const on of[0,1])for(const f of[0,1]){const k=n+on+f;if(NC[k]||(n==='tower'||n==='post')&&!(on&&!f))continue;const[s,w,h]=NP[n],c=cv(w*2,h*2),g=c.getContext('2d');g.scale(2,2);g.translate(w/2,h-10);draw3(g,'v_town',townPose(n),f?-.55:.55,s,2,1,0,undefined,.36,{line:1.1,hue:on?undefined:STEEL});c.w=w;c.h=h;NC[k]=c}}
-export function drawNpc(g,n,on,f,x,y,al=1){const c=NC[(n)+(n==='tower'||n==='post'?'10':''+(on?1:0)+(f?1:0))];const a=g.globalAlpha;g.globalAlpha=a*al;if(c)g.drawImage(c,x-c.w/2,y-c.h+10,c.w,c.h);else{g.fillStyle=on?'#ffd0a0':'#7a6a9a';g.beginPath();g.ellipse(x,y-26,13,26,0,0,7);g.fill()}g.globalAlpha=a}
+export function npcPrep(){const bake=(k,n,fn)=>{if(NC[k])return;const[,w,h]=NP[n],c=cv(w*2,h*2),g=c.getContext('2d');g.scale(2,2);g.translate(w/2,h-10);fn(g);c.w=w;c.h=h;NC[k]=c};
+  if(ready3('v_town'))for(const n of NB)bake(n,n,g=>draw3(g,'v_town',townPose(n),.55,NP[n][0],2,1,0,undefined,.36,{line:1.1}));
+  // people: frozen in the middle of a movement, or jumping for joy in two pictures
+  for(const n of PN){const m=folk(n);if(!ready3(m))continue;for(const f of[0,1]){const y=f?-.5:.5;bake(m+'0'+f,n,g=>draw3(g,m,icePose(n,f),y,NP[n][0],2,1,0,undefined,.30,{line:.8,hue:STEEL}));for(const q of[0,1]){const p=hpose(n,'up',[.06,.62][q],{fx:2});p.pelY=0;bake(m+'1'+f+q,n,g=>draw3(g,m,p,y*.7,NP[n][0],2,1,0,undefined,.30,{line:.8}))}bake(m+'2'+f,n,g=>draw3(g,m,hpose(n,'cold',1,{fx:3}),y,NP[n][0],2,1,0,undefined,.30,{line:.8}))}}}
+// on: 0 steel, 1 awake and jumping, 2 awake but in trouble
+export function drawNpc(g,n,on,f,x,y,al=1){const m=NB.includes(n)?n:folk(n),c=NC[NB.includes(n)?n:m+on+(f?1:0)+(on===1?(performance.now()/170+x*.1|0)&1:'')];const a=g.globalAlpha;g.globalAlpha=a*al;if(c)g.drawImage(c,x-c.w/2,y-c.h+10,c.w,c.h);else{g.fillStyle=on?'#ffd0a0':'#7a6a9a';g.beginPath();g.ellipse(x,y-26,13,26,0,0,7);g.fill()}g.globalAlpha=a}
