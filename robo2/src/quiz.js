@@ -5,7 +5,7 @@ const R=Math.random,ri=(a,b)=>a+Math.floor(R()*(b-a+1)),mix=a=>{const b=[...a];f
 const jumble=a=>{let b;do b=mix(a);while(b.every((v,i)=>v===a[i])||b.every((v,i)=>v===a[a.length-1-i]));return b};
 const near=(v,n,min=0)=>{const S=new Set();for(const d of mix([1,-1,2,-2,10,-10,3,-3]))if(S.size<n&&v+d>=min)S.add(v+d);return[...S]};
 const btn=(k,html,ok)=>`<button data-k="${k}"${ok?' data-ok="1"':''}>${html}</button>`;
-const CARS=['police','fire','medi','racer','fork','jet','dump','mixer','dozer','copter'];
+const CARS=['police','fire','medi','racer','fork','jet','dozer','copter','tank'];
 const COL=['#ff5a6e','#4aa8ff','#ffc12e','#3fdc84','#c77aff'],SH={o:'<circle cx="12" cy="12" r="9"/>',t:'<path d="M12 2.500 22 21H2z"/>',s:'<path d="M3.500 3.500h17v17h-17z"/>',x:'<path d="m12 1.500 3.200 6.800 7.300.9-5.400 5.100 1.400 7.400L12 18l-6.500 3.700 1.400-7.400L1.500 9.200l7.300-.9z"/>',d:'<path d="M12 1.500 22 12 12 22.500 2 12z"/>'};
 const shape=([s,c])=>`<svg viewBox="0 0 24 24" style="fill:${COL[c]}">${SH[s]}</svg>`;
 const ARW={U:0,R:90,D:180,L:270},arrow=k=>`<svg viewBox="0 0 24 24" style="transform:rotate(${ARW[k]}deg)"><path d="M12 2 22 13h-6v9H8v-9H2z"/></svg>`;

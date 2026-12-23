@@ -1,3 +1,4 @@
+import {draw3,ready3} from './p3d.js';
 export const K=.6,H=Math.SQRT1_2;
 export const uv=(u,v)=>[(u-v)*H,(u+v)*H];
 export const toUV=(x,y)=>[(x+y)*H,(y-x)*H];
@@ -130,6 +131,11 @@ function hex(g,x,y,r){g.beginPath();for(let i=0;i<6;i++)g.lineTo(x+Math.cos(i*Ma
 function isoBox(g,P,a,b,w,d,z,h,ct,cl,cr){const q=(...p)=>{g.beginPath();p.forEach(e=>g.lineTo(...e));g.closePath();g.fill()};g.fillStyle=cl;q(P(a,b+d,z),P(a+w,b+d,z),P(a+w,b+d,z+h),P(a,b+d,z+h));g.fillStyle=cr;q(P(a+w,b+d,z),P(a+w,b,z),P(a+w,b,z+h),P(a+w,b+d,z+h));g.fillStyle=ct;q(P(a,b,z+h),P(a+w,b,z+h),P(a+w,b+d,z+h),P(a,b+d,z+h))}
 // ---- destructible props, pre-rendered. anchor = ground centre
 const PC={};
+const P3={car:['car',.222,60,19],van:['van',.212,62,19],drum:['drum',.215,17,17],cone:['cone',.225,14,14],crate:['crate',.255,22,22],box:['cont',.272,58,24]};
+// made from the 3D models before a stage starts (never while a frame is being drawn)
+export function propPrep(L){if(!ready3('v_props'))return;for(const[k0,col]of L){const k=k0+col,k1=k0==='car'&&(parseInt(col.slice(1),16)%3===0)?'van':k0,m=P3[k1];if(!m||PC[k]&&PC[k].d3)continue;const c=cv(190*2,170*2),g=c.getContext('2d');g.scale(2,2);g.translate(95,120);const[n,s,a,b]=m,P=(a,b)=>[(a-b)*H,(a+b)*H*K];g.save();g.filter='blur(3px)';g.fillStyle='rgba(0,0,0,.5)';g.beginPath();if(a===b)g.ellipse(2,1,a*1.25,a*.8,0,0,7);else for(const q of[[-a,-b],[a,-b],[a,b+7],[-a,b+7]])g.lineTo(...P(...q));g.fill();g.restore();
+  const h={};for(const q of['car','van','drum','cone','crate','cont'])if(q!==n)h[q]=1;const v=parseInt(col.length===4?col.slice(1).replace(/./g,'$&$&'):col.slice(1),16),t=k1==='cone'?[1,1,1]:[v>>16,v>>8&255,v&255].map(x=>min1(.10+x/255*1.12));draw3(g,'v_props',{$h:h},k1==='crate'||k1==='drum'||k1==='cone'?Math.PI/5:Math.PI/4,s,2,1,0,undefined,.6435,{line:1.1,hue:new Float32Array([t[0],0,0,0,t[1],0,0,0,t[2]])});c.d3=1;PC[k]=c}}
+const min1=x=>Math.min(1.25,x);
 export function propSprite(kind,col){const k=kind+col;if(PC[k])return PC[k];const c=cv(190*2,170*2),g=c.getContext('2d');g.scale(2,2);g.translate(95,120);const P=(a,b,z=0)=>[(a-b)*H,(a+b)*H*K-z];const B=(a,b,w,d,z,h,c2)=>isoBox(g,P,a,b,w,d,z,h,shade(c2,.22),shade(c2,-.12),shade(c2,-.42));
   g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(0,4,kind==='car'?62:kind==='box'?60:30,kind==='car'?30:kind==='box'?30:16,0,0,7);g.fill();
   if(kind==='crate'){B(-20,-20,40,40,0,38,col);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=2;const l=(p,q)=>{g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()};l(P(-17,20,3),P(17,20,35));l(P(17,20,3),P(-17,20,35));l(P(20,17,3),P(20,-17,35));g.fillStyle='rgba(255,220,120,.9)';g.fillRect(-3,-36+12*0-14,6,6)}
