@@ -110,7 +110,7 @@ export class Anim{constructor(){this.lag={};this.k='';this.cur=null;this.from=nu
     for(const n in LAG)if(typeof this.cur[n]==='number'){const v=this.lag[n]??this.cur[n];this.lag[n]=v+(this.cur[n]-v)*Math.min(1,dt*LAG[n])}
     const c=this.lag.head===undefined&&this.lag.cape===undefined?this.cur:{...this.cur,...this.lag},out={_:{}};for(const n in c){const i=n.indexOf('.');if(i<0){if(Array.isArray(out[n]))out[n][0]+=c[n];else out[n]=c[n]}else if(n[0]==='_')out._[n.slice(2)]=c[n];else{const m=n.slice(0,i);if(!Array.isArray(out[m]))out[m]=[out[m]||0,0,0];out[m][+n.slice(i+1)]+=c[n]}}return out}}
 // ---- hero animation: returns [atlas, pose]
-export function heroPose(ch,st,p,t,sp=1,mv=0){
+export function heroPose(ch,st,p,t,sp=1,mv=0){if(ch==='dozer')ch='fork';
   if(ch==='police')return['pol',polPose(st,p,t,sp,mv)];
   if(ch==='spike')return['boss',spikePose(st,p,t,sp,mv)];
   const merge0=(q,run)=>{if(mv>.2)for(const k of['thL','shL','thR','shR'])q[1][k]=run[k];return q};
