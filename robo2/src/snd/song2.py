@@ -55,7 +55,25 @@ def t4(s,n):
     c=[(79,1.5),(76,.5),(72,1),(79,1),(83,1),(79,1),(74,2),(81,1.5),(79,.5),(76,1),(81,1),(84,2),(81,1),(77,1),(77,1),(81,1),(79,1),(77,1),(79,1),(83,1),(81,1),(83,1),(85,4),(81,2),(76,1),(73,1)]
     P=[epic(A,0,0),epic(B,32),epic(C,64)];P[0]['d']+=fill(30)+fill(62)+fill(94);play(s,P,n,None,0,.42);s.add(48,wrap(extra(P,'r'),n),.62,-.35,.3);s.add(42,wrap([(b,l,q-12,v)for b,l,q,v in extra(P,'r')],n),.5,.35,.25);s.add(116,wrap(extra(P,'k'),n),.95,0,.35);s.add(47,wrap([(b,.6,45 if b%16 else 33,114)for b in range(0,n,4)],n),.6,0,.35)
     lead(s,(0,a),n,1.05,0,0,112,((60,1.1),(57,.5)));two(s,b,32,n);two(s,c,64,n);pads(s,A,0,n,104,.6);pads(s,B,32,n,108,.6);pads(s,C,64,n,112,.7)
-T={'2':('m_battle2',170,32,t2,.20),'3':('m_battle3',138,24,t3,.19,1.0,.32),'4':('m_battle4',142,24,t4,.20,1.8,.5)}
+# 5: the story, A minor to C major, slow: the melody of 'save the earth' on a piano, then flute and cello over strings
+def t5(s,n):
+    A=['Am','F','C','G','Am','F','Dm','E'];B=['F','G','C','Am','Dm','G','C','G']
+    a=[(69,3),(71,1),(72,2),(69,2),(67,3),(72,1),(74,2),(71,2),(76,3),(74,1),(72,2),(77,2),(74,2),(77,1),(76,1),(71,4)]
+    b=[(81,1.5),(79,.5),(77,1),(72,1),(79,1.5),(77,.5),(74,1),(71,1),(76,1),(79,1),(84,2),(83,1),(81,1),(76,2),(77,1.5),(76,.5),(74,1),(77,1),(79,2),(74,2),(76,3),(74,1),(74,2),(71,2)]
+    L=[];S=[];C1=[]
+    for i,c in enumerate(A+B):
+        r,t=CH[c];r=r if r<48 else r-12;o=i*4;p=[r,t[0],t[1],t[2],t[1]+12,t[2],t[1],t[0]]
+        for k in range(8):L.append((o+k*.5,1.6,p[k],(74 if k==0 else 56)+(8 if i>7 else 0)+int(6*np.sin(i+k))))
+        S.append((o,4.2,[q+12 for q in t],62 if i<8 else 84));C1.append((o,4.1,r+(12 if r<43 else 0),70 if i<8 else 88))
+    s.add(0,wrap(L,n),.95,-.1,.45);s.add(48,wrap(S,n),.62,.1,.6);s.add(42,wrap(C1,n),.55,.25,.5)
+    def mel(m,st,v,sh=0):
+        q=[];t0=st
+        for z,l in m:
+            if z:q.append((t0,l*1.02,z+sh,v))
+            t0+=l
+        return q
+    s.add(0,wrap(mel(a,0,92,12),n),.9,.05,.5);s.add(0,wrap(mel(a,0,66),n),.7,-.05,.5);s.add(73,wrap(mel(b,32,88),n),.85,-.2,.6);s.add(42,wrap(mel(b,32,86,-12),n),.6,.25,.5);s.add(46,wrap([(i*4+k*.25,1.2,CH[c][1][k%3]+12+12*(k//3),58)for i,c in enumerate(B,8)for k in range(6)],n),.5,.4,.5)
+T={'5':('m_story',76,16,t5,.13,2.2,.5),'2':('m_battle2',170,32,t2,.20),'3':('m_battle3',138,24,t3,.19,1.0,.32),'4':('m_battle4',142,24,t4,.20,1.8,.5)}
 if __name__=='__main__':
     J=json.load(open('../src/loops.json'))
     for k in sys.argv[1:]or T:J[T[k][0]]=bg(*T[k])

@@ -2,7 +2,7 @@ set -e
 cd /home/claude/r2
 npx esbuild src/ui.js --bundle --minify --format=iife --target=es2020 --outfile=dist/game.js --log-level=warning
 cp src/index.html dist/index.html
-cat src/*.js src/index.html > /tmp/all.txt
+cat src/*.js src/index.html ks.txt > /tmp/all.txt
 B=$(ls node_modules/@fontsource/black-han-sans/files/*korean*400*.woff2 | head -1); D=$(ls node_modules/@fontsource/do-hyeon/files/*korean*400*.woff2 | head -1)
 BL=$(ls node_modules/@fontsource/black-han-sans/files/*latin-400*.woff2 | head -1)
 if ! [ -f dist/a/bhs.woff2 ] || [ src/ui.js -nt dist/a/bhs.woff2 ] || [ src/data.js -nt dist/a/bhs.woff2 ]|| [ src/index.html -nt dist/a/bhs.woff2 ]; then

@@ -1,3 +1,4 @@
+import {TALE,PLACE} from './story.js';
 const TAU=Math.PI*2;
 // each element is strong against the next one: fire > ice > rock > bolt > fire
 export const EL={bolt:{n:'번개',ic:'zap',c:'#ffd23c',rgb:'255,215,70',hue:48,sat:1.55,beats:'fire'},ice:{n:'얼음',ic:'snow',c:'#6fdcff',rgb:'120,220,255',hue:200,sat:1.45,beats:'rock'},fire:{n:'불',ic:'fire',c:'#ff6a3a',rgb:'255,78,38',hue:8,sat:1.6,beats:'ice'},rock:{n:'바위',ic:'rock',c:'#c99a62',rgb:'205,160,100',hue:28,sat:.75,beats:'bolt'},
@@ -18,12 +19,12 @@ export const HERO={
   combo2:[{st:'atk5',d:.48,hit:.40,r:152,a:2.1,m:1.15,kb:90,lg:80,up:330},{st:'atk1',d:.42,hit:.40,r:150,a:2.1,m:1.3,kb:110,lg:110},{st:'atk7',d:.64,hit:.47,r:156,a:4.4,m:2,kb:400,lg:90,kick:1}],
   crit:{st:'atk9',n:'번개 일섬',d:1.0,hit:.44,r:150,a:7,m:5.4,kb:260,lg:0,dash:320,ds:[.31,.43],crit:1,big:1},
   sk:[{id:'beam',n:'헤드라이트 빔',cd:7,ic:'beam'},{id:'spin',n:'사이렌 회오리',cd:10,ic:'spin'}]},
- fork:{n:'기가 포크',el:'fire',tag:'굴착기 팔 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[484,60,38],start:'drill',need:6,tr:['크고 단단한 적에게 강하다','수리 효과가 크다'],hv:1.3,hl:1.35,feat:'굴착기 팔로 퍼올리기',st:[5,4,2],
+ fork:{n:'기가 포크',el:'fire',tag:'굴착기 팔 로봇',col:'#ffc12e',rgb:'255,190,60',at:'fork',s:.305,h:174,r:32,hp:210,spd:188,dmg:18,cd:'c_fork',face:[484,60,38],start:'drill',need:6,tr:['대시로 적을 밀쳐 낸다','크고 단단한 적에게 강하다'],hv:1.3,hl:1.35,feat:'굴착기 팔로 퍼올리기',st:[5,4,2],
   combo:[{st:'atk1',d:.58,hit:.40,r:176,a:1.9,m:1.15,kb:150,lg:50,gnd:1},{st:'atk2',d:.60,hit:.42,r:200,a:3.3,m:1.1,kb:250,lg:40,swp:1},{st:'atk3',d:.88,hit:.48,r:192,a:2.2,m:2.2,kb:140,lg:60,up:480,dig:1}],
   combo2:[{st:'atk5',d:.54,hit:.36,r:154,a:1.9,m:1.2,kb:110,lg:60,up:360},{st:'atk6',d:.82,hits:[.40,.56],r:220,a:7,spin:1,m:.95,kb:230,lg:40},{st:'atk7',d:.98,hit:.52,r:196,a:7,m:2.4,kb:300,lg:80,big:1}],
   crit:{st:'atk9',n:'용암 퍼올리기',d:1.08,hit:.42,r:150,a:7,m:3.4,kb:120,lg:40,up:560,crit:1,big:1},
   sk:[{id:'quake',n:'버킷 대지진',cd:9,ic:'quake'},{id:'charge',n:'버킷 돌진',cd:10,ic:'charge'}]},
- dozer:{n:'도저 콩',el:'rock',tag:'불도저 로봇',col:'#ff7a2a',rgb:'255,140,60',at:'fork',s:.33,h:172,r:36,hp:240,spd:196,dmg:20,cd:'c_fork',face:[484,60,38],start:'saw',need:3,tr:['받는 피해가 적다','체력이 가장 높다'],df:.85,feat:'모두 때려 부수는 힘',st:[5,5,2],
+ dozer:{n:'도저 콩',el:'rock',tag:'불도저 로봇',col:'#ff7a2a',rgb:'255,140,60',at:'fork',s:.33,h:172,r:36,hp:240,spd:196,dmg:20,cd:'c_fork',face:[484,60,38],start:'saw',need:3,tr:['대시 대신 점프해서 내리찍는다','받는 피해가 적다'],df:.85,feat:'모두 때려 부수는 힘',st:[5,5,2],
   combo:[{st:'atk1',d:.62,hit:.42,r:158,a:2.1,m:1.1,kb:170,lg:50,gnd:1},{st:'atk2',d:.60,hit:.42,r:176,a:2.7,m:1.15,kb:260,lg:50},{st:'atk3',d:.98,hit:.50,r:205,a:7,m:2.7,kb:360,lg:70,big:1}],
   combo2:[{st:'atk5',d:.62,hit:.42,r:164,a:2.1,m:1.35,kb:120,lg:50,up:430},{st:'atk6',d:.92,hits:[.36,.50,.64],r:192,a:7,spin:1,m:.62,kb:130,lg:40},{st:'atk7',d:1.04,hit:.58,r:140,a:7,m:2.3,kb:300,lg:0,shot:'rock'}],
   crit:{st:'atk9',n:'대지의 박수',d:1.04,hit:.42,r:390,a:1.9,m:4.8,kb:560,lg:0,crit:1,big:1},
@@ -33,12 +34,12 @@ export const HERO={
   combo2:[{st:'atk5',d:.52,hit:.42,r:154,a:2,m:1.2,kb:90,lg:60,up:380},{st:'atk6',d:.64,hits:[.42,.58],r:170,a:7,spin:1,m:.85,kb:170,lg:60},{st:'atk7',d:.80,hits:[.26,.47,.70],r:214,thr:72,m:.68,kb:80,lg:150}],
   crit:{st:'atk9',n:'얼음 용권 드릴',d:1.06,hits:[.36,.46,.56,.66,.76],r:140,a:7,m:1.15,kb:120,lg:0,dash:330,ds:[.30,.70],crit:1,big:1},
   sk:[{id:'drill',n:'드릴 돌격',cd:8,ic:'drill'},{id:'nova',n:'중력 폭발',cd:11,ic:'nova'}]},
- jet:{n:'제트 윙',el:'light',tag:'전투기 로봇',col:'#ff6a5a',rgb:'255,215,130',at:'pol',s:.30,h:148,r:25,hp:140,spd:248,dmg:12,cd:'c_jet',face:[260,40,56],start:'drone',need:12,tr:['바닥 불과 얼음을 밟지 않는다','경험치를 멀리서 모은다'],air:1,pk:1.4,feat:'멀리서 총을 쏜다',st:[3,3,5],aim:470,
+ jet:{n:'제트 윙',el:'light',tag:'전투기 로봇',col:'#ff6a5a',rgb:'255,215,130',at:'pol',s:.30,h:148,r:25,hp:140,spd:248,dmg:12,cd:'c_jet',face:[260,40,56],start:'drone',need:12,tr:['날아올라 폭격한다 (체력 15 사용)','바닥 불과 얼음을 밟지 않는다'],air:1,pk:1.4,feat:'멀리서 총을 쏜다',st:[3,3,5],aim:470,
   combo:[{st:'atk1',d:.62,hits:[.28,.46,.64],r:400,a:.3,m:.62,kb:60,lg:0,gun:{n:1,sp:.05}},{st:'atk2',d:.80,hits:[.28,.41,.54,.67],r:380,a:.3,m:.52,kb:70,lg:0,gun:{n:2,sp:.22,sw:[-.45,.45]}},{st:'atk3',d:1.02,hit:.545,r:400,a:.3,m:2.6,kb:260,lg:0,big:1,gun:{n:1,big:1,boom:92}}],
   combo2:[{st:'atk5',d:.74,hit:.50,r:430,a:.3,m:2.3,kb:240,lg:0,gun:{n:1,big:1,pc:9}},{st:'atk6',d:.90,hits:[.28,.38,.48,.58,.68],r:330,a:7,spin:1,m:.62,kb:120,lg:0,gun:{n:6,sp:TAU,ring:1}},{st:'atk7',d:.96,hits:[.40,.54],r:400,a:.3,m:.95,kb:200,lg:0,big:1,gun:{mis:3}}],
   crit:{st:'atk9',n:'급강하 폭격',d:1.24,hits:[.34,.42,.50,.58,.66,.74],r:150,a:7,m:1.5,kb:320,lg:0,dash:470,ds:[.30,.76],up:300,crit:1,big:1},
   sk:[{id:'swarm',n:'미사일 비행대',cd:8,ic:'missile'},{id:'strafe',n:'제트 폭격',cd:10,ic:'jet'}]},
- panzer:{n:'메가 탱크',el:'steel',tag:'탱크 로봇',col:'#8fae5a',rgb:'255,190,90',at:'fork',s:.305,h:170,r:33,hp:230,spd:184,dmg:21,cd:'c_tank',face:[204,44,56],start:'missile',need:15,tr:['폭발이 더 크게 번진다','두목에게 강하다'],bm:1.2,bs:1.2,feat:'바주카포로 한꺼번에 날린다',st:[5,5,1],aim:440,
+ panzer:{n:'메가 탱크',el:'steel',tag:'탱크 로봇',col:'#8fae5a',rgb:'255,190,90',at:'fork',s:.305,h:170,r:33,hp:230,spd:184,dmg:21,cd:'c_tank',face:[204,44,56],start:'missile',need:15,tr:['대시 대신 특급 방어를 쓴다','폭발이 더 크게 번진다'],bm:1.2,bs:1.2,feat:'바주카포로 한꺼번에 날린다',st:[5,5,1],aim:440,
   combo:[{st:'atk1',d:.76,hit:.36,r:380,a:.3,m:1.5,kb:220,lg:0,shl:{er:84}},{st:'atk2',d:.96,hits:[.30,.58],r:380,a:.3,m:1.1,kb:200,lg:0,shl:{er:76}},{st:'atk3',d:1.10,hit:.44,r:400,a:.3,m:2.9,kb:320,lg:0,up:360,big:1,shl:{er:140,lob:1}}],
   combo2:[{st:'atk5',d:.66,hit:.42,r:172,a:2.6,m:1.5,kb:460,lg:60,big:1},{st:'atk6',d:.98,hits:[.24,.42,.60],r:380,a:.3,m:.95,kb:180,lg:0,shl:{er:72,sp:.22}},{st:'atk7',d:1.12,hit:.52,r:420,a:.3,m:3.2,kb:360,lg:0,big:1,shl:{er:130,big:1}}],
   crit:{st:'atk9',n:'초토화 포격',d:1.36,hits:[.26,.38,.50,.62,.74],r:150,a:7,m:1.9,kb:260,lg:0,up:420,crit:1,big:1},
@@ -66,6 +67,9 @@ export const HERO={
 // who joins whom: f form, p partner (robot or car), fin the finishing blow
 export const COMBO={police:{f:'dual',p:'fire',pn:'파이어'},dozer:{f:'gkong',p:'fork',pn:'기가 포크'},fork:{f:'gkong',p:'dozer',pn:'도저 콩'},spike:{f:'nspike',p:'police',pn:'폴리스'},jet:{f:'sky',p:'panzer',pn:'메가 탱크'},panzer:{f:'sky',p:'jet',pn:'제트 윙'}};
 export const FIN={dual:['사다리 브레이크','#ff9a3a'],gkong:['기가 크러셔','#ffb53a'],nspike:['나이트 브레이크','#9aa8ff'],sky:['스카이 캐논포','#ffd36a']};
+// what the round blue button does for each robot (a giant moves like its leader). cd seconds, ic icon
+export const MOVE={dash:{n:'대시',ic:'dash'},shove:{n:'밀어내기',ic:'charge',cd:1.3},leap:{n:'점프 찍기',ic:'up',cd:3.6},guard:{n:'특급 방어',ic:'shield',cd:9},fly:{n:'비행 폭격',ic:'jet',cd:4.8}};
+export const moveOf=k=>({dozer:'leap',fork:'shove',panzer:'guard',jet:'fly'})[k]||'dash';
 export const isGiant=k=>k==='dual'||k==='gkong'||k==='nspike'||k==='sky';
 export const TEAM=['police','dozer','fork','spike','jet','panzer'];
 const F=(n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,o={})=>({n,spr,hp,spd,s,h,r,dmg,ai,mv,xp,...o});
@@ -148,6 +152,8 @@ Object.assign(FOE,{
  B28:BB('쌍둥이 검객','mantis2',468000,130,1.30,376,62,31,7,['clawrush','sweep','clawrush','homing','summon'],['sM3',6]),
  B29:BB('황제의 근위대장','troop',448000,118,1.08,364,70,33,4.4,['thrust3','slamring','rockets','pounce3','beams','summon'],['tro2',3],{kind:'shield',shp:.12}),
  B30:BB('메탈곤 대황제','boss',559000,118,.66,372,74,34,4,['drill','beams','slamring','claw3','spiral','homing','sweep','rain','summon'],['mantis2',3],{cyc:1})});
+// the machine that keeps people asleep; it stands still and calls for help
+FOE.twr=F('온기 탑','tower',560,0,.34,168,48,11,'twr',0,12,{heavy:1,twr:1,hid:1});
 export const sprOf=k=>FOE[k].spr;
 // pools: [from (0..1), swarm kinds], specials: [from, kinds], elites: kinds at 25/50/75%
 const SW=[
@@ -263,7 +269,7 @@ export const PART={
  atk:{g:'atk',n:'파워 모터',ic:'fist',s:['공격력',pc(10)],m:15,c:1},crt:{g:'atk',n:'조준 렌즈',ic:'aim',s:['치명타 확률',pc(1.5)],m:10,c:.8},crd:{g:'atk',n:'파쇄 톱날',ic:'saw',s:['치명타 피해',pc(10)],m:10,c:.7},rng:{g:'atk',n:'확장 팔',ic:'range',s:['모든 범위',pc(2.5)],m:10,c:.8},els:{g:'atk',n:'속성 코어',ic:'star',s:['약점 속성 피해',l=>(1.5+.04*l).toFixed(2).replace(/0$/,'')+'배'],m:10,c:.8},bos:{g:'atk',n:'대형 망치',ic:'up',s:['두목 피해',pc(5)],m:10,c:.9},
  ult:{g:'ult',n:'필살 엔진',ic:'nova',s:['필살기 피해',pc(8)],m:12,c:.8},sk:{g:'ult',n:'냉각 팬',ic:'clock',s:['필살기 대기',pc(4,'%','-')],m:10,c:1},arm:{g:'ult',n:'스킬 회로',ic:'zap',s:['스킬 피해',pc(8)],m:12,c:.9},acd:{g:'ult',n:'고속 장전기',ic:'spin',s:['스킬 대기',pc(2,'%','-')],m:10,c:.9},sts:{g:'ult',n:'속성 증폭기',ic:'snow',s:['얼림·화상·기절 시간',pc(6)],m:10,c:.6},beg:{g:'ult',n:'예열 장치',ic:'fire',s:['전용 스킬 시작',l=>`${1+l}레벨`],m:3,c:5},
  hp:{g:'def',n:'특수 장갑판',ic:'shield',s:['체력',pc(12)],m:15,c:1},def:{g:'def',n:'충격 흡수판',ic:'pod',s:['받는 피해',pc(2.5,'%','-')],m:10,c:1},rep:{g:'def',n:'수리 드론',ic:'copter',s:['5초마다 회복',pc(.4)],m:10,c:.9},grd:{g:'def',n:'비상 방패',ic:'lock',s:['위험할 때 무적',l=>l?1+.5*l+'초':'없음'],m:8,c:.8},kbk:{g:'def',n:'안전 에어백',ic:'back',s:['맞은 뒤 무적 시간',pc(8)],m:8,c:.7},hea:{g:'def',n:'응급 키트',ic:'heart',s:['모든 회복량',pc(6)],m:10,c:.6},
- spd:{g:'mov',n:'터보 엔진',ic:'bolt',s:['이동 속도',pc(3)],m:10,c:.9},dsh:{g:'mov',n:'대시 부스터',ic:'dash',s:['대시 대기',pc(5,'%','-')],m:10,c:.7},ram:{g:'mov',n:'돌진 범퍼',ic:'car',s:['대시로 부딪힌 피해',pc(40)],m:10,c:.7},mag:{g:'mov',n:'자석 코일',ic:'magnet',s:['줍는 범위',pc(10)],m:10,c:.6},exp:{g:'mov',n:'학습 칩',ic:'book',s:['경험치',pc(3)],m:10,c:.9},ger:{g:'mov',n:'톱니 분류기',ic:'gear',s:['싸워서 얻는 톱니',pc(6)],m:10,c:.9},
+ spd:{g:'mov',n:'터보 엔진',ic:'bolt',s:['이동 속도',pc(3)],m:10,c:.9},dsh:{g:'mov',n:'대시 부스터',ic:'dash',s:['대시·점프·방어·비행 대기',pc(5,'%','-')],m:10,c:.7},ram:{g:'mov',n:'돌진 범퍼',ic:'car',s:['대시·점프·폭격 피해',pc(40)],m:10,c:.7},mag:{g:'mov',n:'자석 코일',ic:'magnet',s:['줍는 범위',pc(10)],m:10,c:.6},exp:{g:'mov',n:'학습 칩',ic:'book',s:['경험치',pc(3)],m:10,c:.9},ger:{g:'mov',n:'톱니 분류기',ic:'gear',s:['싸워서 얻는 톱니',pc(6)],m:10,c:.9},
  gau:{g:'mrg',n:'합체 충전판',ic:'charge',s:['합체 게이지 속도',pc(5)],m:10,c:.9},tim:{g:'mrg',n:'대용량 연료통',ic:'clock',s:['합체 시간',l=>22+l+'초'],m:10,c:.8},gat:{g:'mrg',n:'합체 출력기',ic:'fist',s:['합체 로봇 공격력',pc(6)],m:10,c:.9},gdf:{g:'mrg',n:'합체 장갑',ic:'shield',s:['합체 중 받는 피해',pc(4,'%','-')],m:10,c:.8},gcd:{g:'mrg',n:'합체 냉각기',ic:'spin',s:['합체 로봇 필살기 대기',pc(3,'%','-')],m:10,c:.8},fin:{g:'mrg',n:'초필살 코어',ic:'nova',s:['초필살기 피해',pc(12)],m:10,c:.8}};
 export const partCost=(k,l)=>Math.round(PART[k].c*(30+20*l+12*l*l)/5)*5;
 export const itCost=l=>35+l*35;export const ITMAX=5;
@@ -273,3 +279,6 @@ export const needXp=l=>Math.round(4+l*2.4+l*l*.2);
 export const robNeed=l=>150+l*90;
 
 for(const[k,v]of Object.entries({B1:16000,B2:30000,B7:42000,B4:54000,B3:64000,B9:78000,B6:92000,B8:110000,B5:124000,B10:170000}))FOE[k].hp=v;for(const S of STAGES)FOE[S.boss].tip=S.id+'판 두목';
+
+// the story lives in story.js
+for(const S of STAGES){const t=TALE[S.id],p=PLACE[S.id];Object.assign(S,{story:t.story,mid:t.mid,end:t.end,wk:t.wk});if(p)[S.n,S.sub]=p}STAGES[0].th='school';

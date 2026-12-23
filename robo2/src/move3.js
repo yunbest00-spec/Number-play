@@ -194,7 +194,7 @@ export function plant(k,o){const g=geo(k),a=o.air||0,w=1-ez((a-6)/36);if(!g||w<=
 const DIG={fork:1,gkong:1.3};
 export function dig(k,o){const A=DIG[k],g=A&&geo(k);if(!g||o.bz===undefined)return o;const pl=o.pl||0;let Hp=0;for(const d of['R','L']){const t=((o['l'+d]||0)-pl)/DG,s=t-(o['k'+d]||0)/DG;Hp=Math.max(Hp,g.L1*C(t)+g.L2*C(s)+ankle(g,0,o['n'+d]||0)[1])}
   const p0=pl/DG,p1=p0+(o.sl||0)/2/DG,p2=p0+(o.sl||0)/DG,z0=g.sp*S(p0)+g.ch*S(p1)+g.shy*S(p2),y0=Hp+g.sp*C(p0)+g.ch*C(p1)+g.shy*C(p2);const bd=o.bd===undefined?1:o.bd,far=[g.ua,g.fa,o.bz*A-z0,y0-o.by*A];let[t,b]=reach(...far,1);if(bd<1){const[t2,b2]=reach(...far,-1),w=(1-bd)/2;t=mix(t,t2,w);b=mix(b,b2,w)}o.aR=t+p2*DG;o.eR=b-t;o.cR=(o.bt||0)-b;o.bR=o.bb||0;o.tR=0;o.xR=0;o.vR=(o.bv||0)-(o.py||0)-(o.sy||0);return o}
-const FEET=new Set(['barr','mega','swarm','idle','ready','dash','brake','beam','hold','win','hit','roar','rage','wave','tell','stun']);
+const FEET=new Set(['fly','barr','mega','swarm','idle','ready','dash','brake','beam','hold','win','hit','roar','rage','wave','tell','stun']);
 export function pose3(k,st,p,t,u,v,side){let o=poseRaw(k,st,p,t,u,v);if(st.startsWith('atk')||FEET.has(st))o=plant(k,o);if(o.gw!==undefined)o.g=o.gw+(o.sl||0)+(o.pl||0);if(side<0)o=flipLR(o);if((k==='spike'||k==='nspike')&&DRL.has(st))o.yL=t*1500%360;return DIG[k]?dig(k,o):o}
 // ---------- the shooters: aim - fire - kick back - aim again. TWO.on = a pistol in each hand ----------
 export const TWO={on:0};
@@ -250,6 +250,8 @@ function poseRaw(k,st,p,t,u,v,combo){const G=guard(k,t),A=ATK[k];if(A&&A[st])ret
       if(k==='fork')return{...G,sl:34,pl:22,hl:-46,py:-8,sy:14,hy:-6,lL:70,kL:92,oL:10,lR:-34,kR:34,nR:30,oR:14,aL:-30,eL:60,bL:44,tL:0,bz:292,by:196,bt:46,bv:0,air:8+6*S(t*50),sq:.02};
       return{...G,sl:k==='dozer'?56:42,pl:30,hl:-56,lL:82,kL:98,nL:6,oL:4,lR:-50,kR:28,nR:58,oR:4,aR:k==='dozer'?96:-74,aL:k==='dozer'?96:-66,xR:k==='dozer'?.2:0,xL:k==='dozer'?.2:0,eR:14,eL:14,bR:16,bL:16,tR:0,tL:0,py:-6,sy:8,w:-30,wl:16,air:40,cp:78,my:0,g:-20,sq:.05};
     case'brake':{const e=1-ez(p);return lerpP(G,{...G,lL:62,kL:22,nL:-22,lR:-4,kR:82,nR:24,sl:-26,pl:-16,hl:20,aR:58,aL:-40,eR:50,bR:48,bL:56,w:28,wl:22,cp:-16,my:20,sq:-.05,z:20},e)}
+    case'leap':return seq(p,(ATK[k].atk3||ATK.dozer.atk3)(G));
+    case'fly':{const e=ez(p*7)*(1-ez((p-.86)*8)),f=k==='jet'?ATK.jet.atk9(G)[4][1]:{...G,sl:30,pl:34,hl:-52,py:0,sy:0,hy:0,lL:8,kL:14,lR:-12,kR:10,nR:40,nL:40,aR:-40,aL:-40,eR:20,eL:20,bR:26,bL:26,w:-20,wl:-14,gw:0,sq:.02};return lerpP(G,{...f,air:210+9*S(t*8),pr:9*S(t*4.5)},e)}
     case'beam':return seq(p,[[0,{...G,sl:22,aR:30,aL:30,kR:50,kL:54}],[.15,{...G,py:0,sy:0,hy:0,sl:-22,pl:-6,aR:-62,aL:-62,bR:48,bL:48,eR:24,eL:24,tR:0,tL:0,lL:36,kL:60,lR:-36,kR:30,nR:22,oR:22,oL:22,z:-40,w:34,wl:-14,g:-20}],[.9,{...G,py:0,sy:0,hy:0,sl:-14,pl:-4,aR:-56,aL:-56,bR:44,bL:44,eR:28,eL:28,tR:0,tL:0,lL:36,kL:64,lR:-36,kR:34,nR:22,oR:22,oL:22,z:-64,w:28,wl:-10,g:-20}],[1,G]]);
     case'spin':{const e=S(Math.min(1,p*1.12)*PI)**.6;return{...G,py:0,sy:0,hy:0,sl:4,lR:mix(0,40,e),kR:mix(20,80,e),oR:20,lL:-4,kL:12,nL:26*e,aR:mix(G.aR,88,e),aL:mix(G.aL,88,e),bR:84*e,bL:84*e,eR:2,eL:2,g:mix(G.g,0,e),xR:.2*e,air:96*e,w:-24,yw:ez(Math.min(1,p*1.05))*1800}}
     case'quake':if(DIG[k])return seq(p,leap(G,.5,330,{...CR,bz:180,by:130,bt:20},{sl:-26,pl:-4,lR:40,kR:104,lL:64,kL:116,aL:140,bL:34,eL:40,bz:10,by:640,bt:170,bv:0,sq:.08,hl:12},{sl:54,pl:22,lL:84,kL:104,lR:-14,kR:80,nR:40,aL:-34,bL:56,eL:30,hl:-48,bz:290,by:70,bt:-26,bv:0,z:40,sq:-.17}));return seq(p,JUMP(G,420,{fl:360}));
