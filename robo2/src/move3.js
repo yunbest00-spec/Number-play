@@ -4,61 +4,132 @@
 // Every blow is: coil - hold - snap (2 or 3 pictures) - hang - recover. The hold and the snap are what make it hit hard.
 import {M3,add3,points3} from './p3d.js';
 import {TIP} from './wear.js';
-const S=Math.sin,C=Math.cos,PI=Math.PI,TAU=PI*2,mix=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>v<a?a:v>b?b:v,ez=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+const S=Math.sin,C=Math.cos,PI=Math.PI,TAU=PI*2,mix=(a,b,t)=>a+(b-a)*t,cl=(v,a,b)=>v<a?a:v>b?b:v,ez=t=>t<=0?0:t>=1?1:t*t*(3-2*t);export{ez};
 const wrap=a=>Math.atan2(S(a),C(a)),w180=d=>((d+540)%360+360)%360-180;
-const kf=(p,k)=>{const n=k.length-1;if(p<=k[0][0])return k[0][1];if(p>=k[n][0])return k[n][1];let i=0;while(p>k[i+1][0])i++;const sl=j=>(k[j+1][1]-k[j][1])/(k[j+1][0]-k[j][0]),tn=j=>{if(j===0||j===n)return 0;const a=sl(j-1),b=sl(j);return a*b<=0?0:2*a*b/(a+b)};const w=k[i+1][0]-k[i][0],t=(p-k[i][0])/w,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*k[i][1]+(t3-2*t2+t)*w*tn(i)+(-2*t3+3*t2)*k[i+1][1]+(t3-t2)*w*tn(i+1)};
-const seq=(p,ks)=>{const o={};for(const q of ks)for(const k in q[1])o[k]=0;for(const k in o)o[k]=kf(p,ks.map(q=>[q[0],q[1][k]??0]));return o};
+export const kf=(p,k)=>{const n=k.length-1;if(p<=k[0][0])return k[0][1];if(p>=k[n][0])return k[n][1];let i=0;while(p>k[i+1][0])i++;const sl=j=>(k[j+1][1]-k[j][1])/(k[j+1][0]-k[j][0]),tn=j=>{if(j===0||j===n)return 0;const a=sl(j-1),b=sl(j);return a*b<=0?0:2*a*b/(a+b)};const w=k[i+1][0]-k[i][0],t=(p-k[i][0])/w,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*k[i][1]+(t3-2*t2+t)*w*tn(i)+(-2*t3+3*t2)*k[i+1][1]+(t3-t2)*w*tn(i+1)};
+export const seqP=(p,ks)=>seq(p,ks);const seq=(p,ks)=>{const o={};for(const q of ks)for(const k in q[1])o[k]=0;for(const k in o)o[k]=kf(p,ks.map(q=>[q[0],q[1][k]??0]));return o};
 const lerpP=(a,b,t)=>{const o={};for(const k in a)o[k]=mix(a[k]||0,b[k]||0,t);for(const k in b)if(!(k in a))o[k]=b[k]*t;return o};
 // G guard, h moment of impact, w coil, s strike, f follow-through
-const snap=(G,h,w,s,f,end=1)=>{const W={...G,...w},S1={...G,...s},F={...G,...s,...f};return[[0,lerpP(G,W,.5)],[h*.42,W],[h*.80,lerpP(G,W,1.07)],[h,S1],[h+.10,F],[h+(1-h)*.52,lerpP(G,F,.94)],[end,G]]};
-const leap=(G,h,up,crouch,top,s,o={})=>{const F=o.fl||0;return[[0,lerpP(G,{...G,...crouch},.6)],[h*.22,{...G,...crouch}],[h*.62,{...G,...top,air:up,fl:F*.55}],[h*.86,{...G,...top,air:up*.94,fl:F}],[h,{...G,...s,air:0,fl:F}],[h+.06,{...G,...s,...(o.f||{}),air:0,fl:F}],[h+(1-h)*.55,{...G,...s,...(o.f||{}),sq:0,air:0,fl:F}],[1,{...G,fl:F}]]};
+const ab=o=>{const n=(o.sl||0)+(o.pl||0);if(o.AR!==undefined){o.aR=o.AR+n;delete o.AR}if(o.AL!==undefined){o.aL=o.AL+n;delete o.AL}if(o.MX!==undefined){o.mx=o.MX-n;delete o.MX}return o};
+const snap=(G,h,w,s,f,end=1)=>{const W=ab({...G,...w}),S1=ab({...G,...s}),F=ab({...G,...s,...f});return[[0,lerpP(G,W,.5)],[h*.42,W],[h*.80,lerpP(G,W,1.07)],[h,S1],[h+.10,F],[h+(1-h)*.52,lerpP(G,F,.94)],[end,G]]};
+const leap=(G,h,up,crouch,top,s,o={})=>{const F=o.fl||0,C1=ab({...G,...crouch}),T1=ab({...G,...top}),S1=ab({...G,...s}),S2=ab({...G,...s,...(o.f||{})});return[[0,lerpP(G,C1,.6)],[h*.22,C1],[h*.62,{...T1,air:up,fl:F*.55}],[h*.86,{...T1,air:up*.94,fl:F}],[h,{...S1,air:0,fl:F}],[h+.06,{...S2,air:0,fl:F}],[h+(1-h)*.55,{...S2,sq:0,air:0,fl:F}],[1,{...G,fl:F}]]};
 const cyc=(u,ks)=>{u=((u%1)+1)%1;const n=ks.length;let i=0;while(i<n-1&&u>=ks[i+1][0])i++;const g=j=>{const m=((j%n)+n)%n;return[ks[m][0]+Math.floor(j/n),ks[m][1]]};const a=g(i-1),b=g(i),c=g(i+1),d=g(i+2),h=c[0]-b[0],t=(u-b[0])/h,m1=(c[1]-a[1])/(c[0]-a[0])*h,m2=(d[1]-b[1])/(d[0]-b[0])*h,t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*b[1]+(t3-2*t2+t)*m1+(-2*t3+3*t2)*c[1]+(t3-t2)*m2};
-const TH=[[0,40],[.13,24],[.29,-8],[.43,-38],[.55,-30],[.7,30],[.85,62]],KN=[[0,12],[.12,36],[.28,22],[.42,12],[.55,82],[.68,116],[.85,60]],TO=[[0,-18],[.1,0],[.28,0],[.42,44],[.56,66],[.73,24],[.89,-16]];
-const ST={police:{amp:1.06,lean:26,arm:62,bounce:34,elb:88,out:6,stride:1.38,guard:1},fork:{amp:.84,lean:16,arm:44,bounce:16,elb:54,out:9,stride:1.06,guard:.6},dozer:{amp:.78,lean:44,arm:58,bounce:20,elb:20,out:10,stride:1.12,guard:.2},spike:{amp:.96,lean:24,arm:46,bounce:22,elb:48,out:11,stride:1.2,guard:.5},dual:{amp:.86,lean:19,arm:42,bounce:20,elb:50,out:6,stride:1.1,guard:.4}};
-export function runPose(k,u,v=1){const s=ST[k],A=s.amp*(.5+.5*v),q=TAU*(u+.06),c=C(q),o={};
-  for(const[d,x]of[['R',u],['L',u+.5]]){o['l'+d]=cyc(x,TH)*A+s.lean*.22;o['k'+d]=cyc(x,KN)*A;o['n'+d]=cyc(x,TO)*A;o['o'+d]=s.out*.5;o['u'+d]=3}
-  o.aR=-6-s.arm*c;o.aL=-6+s.arm*c;o.eR=s.elb-26*c;o.eL=s.elb+26*c;o.bR=12+6*c;o.bL=12-6*c;o.tR=16;o.tL=16;
-  o.py=12*c*A;o.sy=-32*c*A;o.hy=20*c*A;o.pl=s.lean*.42;o.sl=s.lean*.78+3*C(q*2);o.hl=-s.lean*.7;o.pr=-5*S(q)*A;o.sr=6*S(q)*A;o.air=s.bounce*Math.max(0,C(2*TAU*(u-.47)))*v;o.w=2+6*S(q*2);o.wl=-14*v;o.cp=34*v+6*S(q*2);o.sq=.035*C(2*TAU*(u-.47));
-  if(k==='police'){o.aR=-58-9*c;o.eR=12;o.bR=30;o.g=-34;o.tR=0}
-  if(k==='dual'){o.aR=-44-8*c;o.eR=14;o.bR=24;o.g=-20;o.tR=0}
-  // the bulldozer gallops on its fists like a great ape
-  if(k==='dozer'){o.aR=52-s.arm*c;o.aL=52+s.arm*c;o.eR=10+14*(c+1);o.eL=10+14*(1-c);o.bR=16;o.bL=16;o.tR=0;o.tL=0;o.hl=-40;o.pr=-7*S(q);o.sr=9*S(q)}
+// style of each robot: lean, arm swing, elbow, leg spread, stride (in body heights), ground contact share, knee softness, bob
+const ST={police:{lean:25,arm:58,elb:88,out:5,stride:1.42,con:.35,soft:.93,bob:.045,lift:.46,guard:1},fork:{lean:15,arm:42,elb:56,out:9,stride:1.12,con:.42,soft:.94,bob:.05,lift:.34,guard:.6},dozer:{lean:46,arm:0,elb:20,out:12,stride:1.62,con:.34,soft:.90,bob:.05,lift:.42,guard:.2},spike:{lean:23,arm:44,elb:50,out:9,stride:1.26,con:.38,soft:.93,bob:.045,lift:.42,guard:.5},dual:{lean:18,arm:40,elb:52,out:6,stride:1.16,con:.42,soft:.94,bob:.045,lift:.36,guard:.4},troop:{lean:14,arm:34,elb:60,out:5,stride:1.1,con:.44,soft:.94,bob:.03,lift:.3,guard:.7}};
+export const strideOf=(k,v)=>ST[k].stride*(.5+.5*v);
+// Running on planted feet: the path of each foot is laid out on the ground first, then hip and knee follow by geometry, so a foot that is down does not slide.
+const GEO={};const geo=k=>{if(GEO[k])return GEO[k];const m=M3[k];if(!m)return null;const b=n=>m.bones[m.ix[n]],h=b('hipR'),f=m.foot;return GEO[k]={H:m.H,hx:Math.abs(h[2]),hy:h[3],L1:-b('knR')[3],L2:-b('anR')[3],hA:-f[3],hz:f[1],tz:f[2],sp:b('spine')[3],ch:b('chest')[3],shy:b('shR')[3],ua:-b('elR')[3],fa:-b('wrR')[3]}};
+const DG=180/PI,cl1=x=>x<-1?-1:x>1?1:x;
+// two-bone reach: z forward, d down; bend>0 knee forward, bend<0 elbow back. returns [upper angle, lower angle] from hanging straight down
+const reach=(a,b,z,d,bend)=>{let r=Math.hypot(z,d);const f=Math.atan2(z,d);r=cl(r,Math.abs(a-b)*1.06+1,(a+b)*.998);return[(f+bend*Math.acos(cl1((a*a+r*r-b*b)/(2*a*r))))*DG,(f-bend*Math.acos(cl1((b*b+r*r-a*a)/(2*b*r))))*DG]};
+const herm=(t,a,b,m)=>{const t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*a+(t3-2*t2+t)*m+(-2*t3+3*t2)*b+(t3-t2)*m};
+// foot on the ground (heel strike, roll, push off), then folded up behind, knee through, reach
+const stepAt=(x,D,con,v,LH)=>{x=((x%1)+1)%1;const h=D*con/2;if(x<con){const t=x/con;return[h-D*x,kf(t,[[0,-15*v],[.2,0],[.52,0],[.78,14],[1,44*v+8]]),0]}const t=(x-con)/(1-con);return[herm(t,-h,h,-D*(1-con)*.55),kf(t,[[0,44*v+8],[.2,72*v+8],[.48,46*v],[.8,-10*v],[1,-15*v]]),LH*kf(t,[[0,0],[.28,1],[.56,.82],[.83,.27],[1,0]])]};
+const ankle=(G,P,n)=>{const r=n/DG,c=C(r),s=S(r),z=n>0?-G.tz:-G.hz;return[P-z+z*c+G.hA*s,G.hA*c-z*s]};
+export function runPose(k,u,v=1){const s=ST[k],G=geo(k),q=TAU*(u+.05),c=C(q),A=.45+.55*v,o={};if(!G)return o;
+  const ape=k==='dozer',D=strideOf(k,v)*G.H/1.14,con=mix(.60,s.con,v),leg=G.L1+G.L2,LH=leg*s.lift*A,B2=C(2*TAU*(u-con/2)),B1=C(TAU*(u-con/2));
+  o.pl=s.lean*.42*A;o.py=(ape?0:9*c)*A;o.pr=(ape?0:-4*S(q))*A;
+  const Hp=G.hA+leg*(s.soft+(1-v)*.03)-leg*s.bob*(ape?B1:B2)*A-G.hy*0;const pr=[0,0];
+  // legs: the ape brings both feet down almost together, everyone else alternates
+  [['R',u,-1],['L',u+(ape?.13:.5),1]].forEach(([d,x,g],i)=>{const[P,n,y]=stepAt(x,D,con,v,LH);pr[i]=y;const a=ankle(G,P,n),hz=-g*G.hx*S(o.py/DG);const[t,b]=reach(G.L1,G.L2,a[0]-hz,Hp+G.hy-a[1]-y,1);o['l'+d]=t+o.pl;o['k'+d]=t-b;o['n'+d]=n;o['o'+d]=s.out*.5;o['u'+d]=2});
+  o.air=Math.min(pr[0],pr[1]);
+  o.sl=s.lean*.78*A+(ape?0:3*C(q*2));o.sy=-28*c*A;o.hy=17*c*A;o.hl=-s.lean*.66*A;o.sr=5*S(q)*A;
+  o.aR=-6-s.arm*c*A;o.aL=-6+s.arm*c*A;o.eR=s.elb-24*c;o.eL=s.elb+24*c;o.bR=13+5*c;o.bL=13-5*c;o.tR=16;o.tL=16;
+  o.w=2+5*S(q*2);o.wl=-12*v;o.cp=32*v+6*S(q*2);o.sq=ape?-.05*B1*v:-.022*B2*v;
+  // sword arm: held low behind, still riding the stride
+  if(k==='police'){o.sy*=.62;o.aR=-22-11*c;o.eR=20-8*c;o.bR=26-6*c;o.g=-38-4*c;o.tR=0}
+  if(k==='dual'){o.sy*=.62;o.aR=-18-9*c;o.eR=20-7*c;o.bR=24-6*c;o.g=-28-4*c;o.tR=0}
+  if(ape){// two fists, then two feet: a bounding gallop. The fists are planted by the same geometry as the feet
+    o.sl=s.lean*.80*A+13*B1*v;o.sy=9*S(q);o.hl=-46*A-10*B1*v;o.hy=-4*S(q);o.sr=4*S(q);const p0=o.pl/DG,p1=p0+o.sl/2/DG,p2=p0+o.sl/DG;const z0=G.sp*S(p0)+G.ch*S(p1)+G.shy*S(p2),y0=Hp+G.sp*C(p0)+G.ch*C(p1)+G.shy*C(p2),hand=104;
+    for(const[d,x]of[['R',u+.56],['L',u+.44]]){const[P,,y]=stepAt(x,D,.30,v,(G.ua+G.fa)*.42*A);const[t,b]=reach(G.ua,G.fa,P*.92+34-z0,y0-hand-y,-1);o['a'+d]=t+p2*DG;o['e'+d]=b-t;o['c'+d]=-b*(y>0?.55:1);o['b'+d]=10;o['t'+d]=0}}
   return o}
-const guard=(k,t)=>{const b=S(t*3),g=ST[k].guard;const o={lR:-20,lL:28,kR:24+3*b,kL:36+3*b,oR:12,oL:10,uR:20,uL:4,nR:4,nL:0,py:-18,pl:5,sl:9+2*b,sy:-10,hy:24,hl:-7-b,aR:mix(6,24,g)+3*b,aL:mix(12,56,g)-3*b,bR:18,bL:14,tR:mix(6,20,g),tL:mix(6,30,g),eR:mix(30,70,g)+4*b,eL:mix(34,88,g)-4*b,xR:0,xL:0,w:4*S(t*1.7),wl:0,cp:6+4*S(t*2),x:0,z:0,air:0,pr:0,sr:0,g:0,j:0,sq:.012*b,yw:0,fl:0,mx:0,my:2*b,mz:3*b};
+const guard=(k,t)=>{const b=S(t*3),g=ST[k].guard;const o={lR:-20,lL:28,kR:24,kL:36,hd:(1+b)*4e-3*(M3[k]?M3[k].H:1000),oR:12,oL:10,uR:20,uL:4,nR:4,nL:0,py:-18,pl:5,sl:9+2*b,sy:-10,hy:24,hl:-7-b,aR:mix(6,24,g)+3*b,aL:mix(12,56,g)-3*b,bR:18,bL:14,tR:mix(6,20,g),tL:mix(6,30,g),eR:mix(30,70,g)+4*b,eL:mix(34,88,g)-4*b,xR:0,xL:0,w:4*S(t*1.7),wl:0,cp:6+4*S(t*2),x:0,z:0,air:0,pr:0,sr:0,g:0,j:0,sq:.012*b,yw:0,fl:0,mx:0,my:2*b,mz:3*b};
   if(k==='police')Object.assign(o,{aR:34+3*b,eR:44,bR:22,tR:0,g:74+4*b,aL:44-3*b,eL:80});
   if(k==='dual')Object.assign(o,{aR:22+2*b,eR:36,g:52,tR:0,bR:20});
   if(k==='spike')Object.assign(o,{sl:16+2*b,bR:26,bL:24,aR:20,eR:46});
-  if(k==='dozer')Object.assign(o,{sl:34+3*b,pl:12,hl:-38-2*b,aR:34+3*b,aL:44-3*b,eR:22+3*b,eL:20-3*b,bR:24,bL:22,tR:0,tL:0,lR:-14,lL:34,kR:30+3*b,kL:52+3*b,oR:16,oL:14});return o};
-const LL={lL:66,kL:66,lR:-48,kR:8,nR:38},LR={lR:66,kR:66,lL:-48,kL:8,nL:38};// deep lunges
+  if(k==='dozer')Object.assign(o,{sl:34+3*b,pl:12,hl:-38-2*b,aR:34+3*b,aL:44-3*b,eR:22+3*b,eL:20-3*b,bR:24,bL:22,tR:0,tL:0,lR:-14,lL:34,kR:30,kL:52,oR:16,oL:14});return o};
+const LL={lL:78,kL:74,lR:-40,kR:8,nR:40},LR={lR:78,kR:74,lL:-40,kL:8,nL:40};// deep lunges
 const CR={sl:32,pl:20,lR:66,kR:118,lL:62,kL:116,aR:-64,aL:-64,eR:30,eL:30,hl:-30,sq:-.10,wl:12};
 const ATK={
  police:{
   // drawn over the shoulder, down across the body
-  atk1:G=>snap(G,.40,{sy:-60,py:-22,aR:152,eR:92,bR:34,g:46,aL:66,eL:40,sl:-12,pl:-4,lL:36,kL:58,lR:4,kR:46,z:-46,sq:-.05,w:14,hy:40},{...LL,sy:46,py:18,aR:52,eR:2,bR:-26,g:6,xR:.26,aL:-46,eL:80,sl:34,pl:12,z:120,sq:.05,hy:-34,w:-20,wl:-10},{sy:60,aR:14,bR:-50,g:-6,z:132,sq:0}),
+  atk1:G=>snap(G,.40,{sy:-60,py:-22,aR:152,eR:92,bR:34,g:46,aL:66,eL:40,sl:-12,pl:-4,lL:36,kL:58,lR:4,kR:46,z:-46,sq:-.05,w:14,hy:40},{...LL,sy:46,py:18,AR:74,eR:2,bR:-26,g:6,xR:.26,aL:-16,eL:80,sl:30,pl:12,z:120,sq:.05,hy:-34,w:-20,wl:-10},{sy:60,AR:26,bR:-46,g:-6,z:132,sq:0}),
   // back-hand sweep
-  atk2:G=>snap(G,.40,{sy:58,py:18,aR:52,eR:76,bR:-62,g:34,aL:-30,sl:18,pl:6,lR:20,kR:52,lL:24,kL:50,z:20,sq:-.05,hy:-30},{...LR,sy:-44,py:-18,aR:90,eR:0,bR:46,g:0,xR:.28,aL:-52,eL:54,sl:22,pl:9,z:128,sq:.04,hy:34,w:-20},{sy:-64,bR:96,z:138,sq:0}),
+  atk2:G=>snap(G,.40,{sy:58,py:18,aR:52,eR:76,bR:-62,g:34,aL:-30,sl:18,pl:6,lR:20,kR:52,lL:24,kL:50,z:20,sq:-.05,hy:-30},{...LR,sy:-44,py:-18,AR:84,eR:0,bR:46,g:0,xR:.28,aL:-22,eL:54,sl:20,pl:9,z:128,sq:.04,hy:34,w:-20},{sy:-64,bR:96,z:138,sq:0}),
   // full turn with the blade held out
   atk3:G=>{const o={aR:86,eR:0,bR:74,g:0,xR:.22,aL:70,eL:14,bL:66,sl:12,py:0,sy:10,hy:0};return[[0,{...G,yw:-30,sl:14}],[.16,{...G,yw:-84,sl:20,pl:10,lR:30,kR:78,lL:40,kL:80,aR:40,bR:-60,eR:40,g:20,aL:30,bL:-20,sq:-.09}],[.28,{...G,yw:-92,sl:22,pl:10,lR:32,kR:82,lL:42,kL:84,aR:42,bR:-62,eR:42,g:20,aL:30,bL:-22,sq:-.10}],[.40,{...G,...o,yw:120,air:70,lL:10,kL:14,nL:30,lR:66,kR:84,z:60}],[.56,{...G,...o,yw:372,air:40,lL:4,kL:20,nL:20,lR:-30,kR:50,z:84}],[.68,{...G,...o,yw:384,bR:98,air:0,...LL,kL:78,sl:24,z:90}],[.82,{...G,yw:368,...LL,sl:20,aR:60,bR:70,z:60}],[1,{...G,yw:360}]]},
   // somersault, both hands, split the ground
-  atk4:G=>leap(G,.53,720,CR,{sl:-26,lR:46,kR:112,lL:60,kL:120,aR:176,aL:168,eR:60,eL:64,bR:-4,bL:-10,g:52,w:20,wl:-20,sq:.06},{sl:52,pl:28,lL:92,kL:98,lR:-22,kR:76,nR:48,aR:54,aL:58,eR:0,eL:8,bR:-8,bL:-12,g:10,xR:.24,hl:-40,z:110,sq:-.13,w:-24,wl:30},{fl:360})},
+  atk4:G=>leap(G,.53,720,CR,{sl:-26,lR:46,kR:112,lL:60,kL:120,aR:176,aL:168,eR:60,eL:64,bR:-4,bL:-10,g:52,w:20,wl:-20,sq:.06},{sl:52,pl:28,lL:92,kL:98,lR:-22,kR:76,nR:48,AR:58,AL:62,eR:0,eL:8,bR:-8,bL:-12,g:4,xR:.24,hl:-40,z:110,sq:-.13,w:-24,wl:30},{fl:360})},
  dozer:{
-  atk1:G=>snap(G,.42,{sy:-46,py:-16,aR:178,eR:58,bR:26,sl:-20,pl:-8,aL:36,hl:4,lL:30,kL:44,lR:-4,kR:26,z:-26,sq:.07},{...LL,sy:34,py:14,aR:50,eR:0,bR:-6,xR:.30,sl:58,pl:22,aL:-30,eL:50,hl:-50,z:60,sq:-.12},{aR:40,sq:-.06}),
-  atk2:G=>snap(G,.42,{sy:62,py:22,aL:14,eL:64,bL:96,sl:14,aR:44,eR:40,lR:14,kR:50,z:-10,sq:-.06},{...LR,sy:-56,py:-22,aL:92,eL:6,bL:-10,xL:.36,sl:32,pl:12,aR:-34,eR:60,z:64,sq:.05},{sy:-78,aL:84,bL:-52,sq:0}),
-  atk3:G=>leap(G,.50,380,{...CR,aR:-20,aL:-20},{sl:-34,pl:-6,lR:34,kR:96,lL:44,kL:100,aR:184,aL:184,eR:50,eL:50,bR:8,bL:8,hl:22,sq:.09},{sl:64,pl:30,lL:88,kL:104,lR:20,kR:100,nR:46,aR:44,aL:44,eR:0,eL:0,bR:2,bL:2,xR:.34,xL:.34,hl:-60,z:40,sq:-.18})},
+  atk1:G=>snap(G,.42,{sy:-46,py:-16,aR:178,eR:58,bR:26,sl:-20,pl:-8,aL:36,hl:4,lL:30,kL:44,lR:-4,kR:26,z:-26,sq:.07},{...LL,sy:34,py:14,AR:50,eR:0,bR:-6,xR:.30,sl:54,pl:20,AL:-6,eL:50,hl:-50,z:60,sq:-.12},{AR:42,sq:-.06}),
+  atk2:G=>snap(G,.42,{sy:62,py:22,aL:14,eL:64,bL:96,sl:14,aR:44,eR:40,lR:14,kR:50,z:-10,sq:-.06},{...LR,sy:-56,py:-22,AL:80,eL:6,bL:-10,xL:.36,sl:30,pl:12,aR:4,eR:60,z:64,sq:.05},{sy:-78,AL:74,bL:-52,sq:0}),
+  atk3:G=>leap(G,.50,380,{...CR,aR:-20,aL:-20},{sl:-34,pl:-6,lR:34,kR:96,lL:44,kL:100,aR:184,aL:184,eR:50,eL:50,bR:8,bL:8,hl:22,sq:.09},{sl:64,pl:30,lL:88,kL:104,lR:20,kR:100,nR:46,AR:44,AL:44,eR:0,eL:0,bR:2,bL:2,xR:.34,xL:.34,hl:-60,z:40,sq:-.18})},
  fork:{
-  atk1:G=>snap(G,.36,{sy:-62,py:-18,aR:-50,eR:98,bR:62,sl:-10,aL:52,eL:40,lL:28,kL:48,lR:2,kR:34,z:-34,my:-44,sq:-.05},{...LL,sy:48,py:16,aR:92,eR:4,bR:0,xR:.30,aL:-38,eL:70,sl:28,pl:10,z:54,my:44,sq:.04},{sy:66,aR:82,bR:-20,my:66,sq:0}),
-  atk2:G=>snap(G,.36,{sy:62,py:18,aL:-46,eL:98,bL:64,sl:4,aR:40,eR:50,lR:24,kR:48,z:-8,my:54,sq:-.05},{...LR,sy:-50,py:-16,aL:94,eL:4,bL:0,xL:.30,aR:-38,eR:70,sl:28,pl:10,z:58,my:-44,sq:.04},{sy:-68,aL:84,bL:-20,my:-64,sq:0}),
-  atk3:G=>snap(G,.48,{sl:-26,pl:-10,my:-90,mz:56,aR:60,aL:60,bR:44,bL:44,eR:60,eL:60,lL:34,kL:52,lR:-6,kR:30,z:-40,hl:18,sq:.07},{sl:50,pl:20,my:-94,mz:-62,aR:-46,aL:-46,bR:40,bL:40,lL:70,kL:84,lR:-40,kR:26,nR:34,z:62,hl:-38,sq:-.13},{mz:-54,sq:-.05})},
+  atk1:G=>snap(G,.36,{sy:-62,py:-18,aR:-50,eR:98,bR:62,sl:-10,aL:52,eL:40,lL:28,kL:48,lR:2,kR:34,z:-34,my:-44,sq:-.05},{...LL,sy:48,py:16,AR:86,eR:4,bR:0,xR:.30,aL:-8,eL:70,sl:26,pl:10,z:54,my:44,sq:.04},{sy:66,AR:80,bR:-20,my:66,sq:0}),
+  atk2:G=>snap(G,.36,{sy:62,py:18,aL:-46,eL:98,bL:64,sl:4,aR:40,eR:50,lR:24,kR:48,z:-8,my:54,sq:-.05},{...LR,sy:-50,py:-16,AL:86,eL:4,bL:0,xL:.30,aR:-8,eR:70,sl:26,pl:10,z:58,my:-44,sq:.04},{sy:-68,AL:80,bL:-20,my:-64,sq:0}),
+  atk3:G=>snap(G,.48,{sl:-26,pl:-10,my:-90,MX:-104,aR:60,aL:60,bR:44,bL:44,eR:60,eL:60,lL:34,kL:52,lR:-6,kR:30,z:-40,hl:18,sq:.07},{sl:46,pl:18,my:-92,MX:44,AR:-24,AL:-24,bR:40,bL:40,lL:78,kL:92,lR:-36,kR:26,nR:34,z:62,hl:-38,sq:-.13},{MX:38,sq:-.05})},
  spike:{
-  atk1:G=>snap(G,.42,{sy:-64,py:-18,aR:150,eR:70,bR:56,aL:-36,sl:-16,z:-30,lL:30,kL:52,lR:0,kR:34,sq:.05,cp:-8},{...LL,sy:54,py:18,aR:54,eR:0,bR:-24,xR:.30,aL:-56,eL:40,sl:38,pl:12,z:62,cp:60,sq:.04},{sy:72,aR:18,bR:-44,cp:40,sq:0}),
-  atk2:G=>snap(G,.42,{sy:64,py:20,aL:-66,eL:116,bL:24,aR:56,sl:-6,z:-36,lR:28,kR:54,sq:-.06},{...LR,sy:-54,py:-18,aL:92,eL:0,bL:-2,xL:.34,aR:-46,eR:60,sl:28,pl:10,z:80,cp:60,sq:.05},{z:90,cp:40,sq:0}),
-  atk3:G=>leap(G,.49,300,{...CR,cp:-6},{sl:-26,lR:26,kR:92,nR:36,lL:60,kL:106,aR:172,aL:176,eR:40,eL:16,bR:26,bL:20,cp:-8,sq:.07},{sl:52,pl:26,lL:88,kL:96,lR:-18,kR:72,nR:44,aR:52,aL:56,eR:6,eL:0,xL:.26,hl:-40,z:56,cp:70,sq:-.14},{fl:360})},
+  atk1:G=>snap(G,.42,{sy:-64,py:-18,aR:150,eR:70,bR:56,aL:-36,sl:-16,z:-30,lL:30,kL:52,lR:0,kR:34,sq:.05,cp:-8},{...LL,sy:54,py:18,AR:74,eR:0,bR:-24,xR:.30,aL:-20,eL:40,sl:34,pl:12,z:62,cp:60,sq:.04},{sy:72,AR:26,bR:-44,cp:40,sq:0}),
+  atk2:G=>snap(G,.42,{sy:64,py:20,aL:-66,eL:116,bL:24,aR:56,sl:-6,z:-36,lR:28,kR:54,sq:-.06},{...LR,sy:-54,py:-18,AL:86,eL:0,bL:-2,xL:.34,aR:-12,eR:60,sl:26,pl:10,z:80,cp:60,sq:.05},{z:90,cp:40,sq:0}),
+  atk3:G=>leap(G,.49,300,{...CR,cp:-6},{sl:-26,lR:26,kR:92,nR:36,lL:60,kL:106,aR:172,aL:176,eR:40,eL:16,bR:26,bL:20,cp:-8,sq:.07},{sl:52,pl:26,lL:88,kL:96,lR:-18,kR:72,nR:44,AR:52,AL:56,eR:6,eL:0,xL:.26,hl:-40,z:56,cp:70,sq:-.14},{fl:360})},
  dual:{
-  atk1:G=>snap(G,.42,{sy:-60,py:-18,aR:166,eR:80,bR:36,g:44,aL:62,eL:36,sl:-16,pl:-6,lL:32,kL:52,lR:0,kR:36,z:-46,sq:.05},{...LL,sy:48,py:18,aR:58,eR:0,bR:-22,g:6,xR:.24,aL:-44,eL:60,sl:36,pl:12,z:96,sq:.03},{sy:66,aR:16,bR:-46,g:-6,sq:0}),
-  atk2:G=>snap(G,.44,{sy:66,py:20,aR:56,eR:62,bR:-60,g:26,aL:-30,sl:16,lR:20,kR:50,z:10,sq:-.05},{...LR,sy:-46,py:-16,aR:90,eR:0,bR:46,g:0,xR:.24,aL:-48,eL:44,sl:22,pl:8,z:98,sq:.03},{sy:-68,bR:92,sq:0}),
-  atk3:G=>leap(G,.50,460,CR,{sl:-32,lR:22,kR:86,nR:40,lL:58,kL:100,aR:184,aL:178,eR:48,eL:54,bR:-6,bL:-12,g:46,hl:16,sq:.07},{sl:54,pl:28,lL:88,kL:94,lR:-18,kR:68,nR:44,aR:56,aL:56,eR:0,eL:14,bR:-8,bL:-14,g:8,xR:.22,hl:-40,z:90,sq:-.13},{fl:360})}};
-const JUMP=(G,h,o)=>leap(G,.5,h,CR,{sl:-28,lR:28,kR:92,nR:38,lL:60,kL:104,nL:30,aR:176,aL:176,eR:30,eL:30,my:-90,mz:56,sq:.08},{sl:54,pl:28,lL:88,kL:100,lR:-18,kR:76,nR:44,aR:46,aL:46,eR:0,eL:0,xR:.2,xL:.2,my:-94,mz:-62,hl:-42,z:40,sq:-.16},o);
-export function pose3(k,st,p,t,u,v,combo){const G=guard(k,t),A=ATK[k];if(A[st])return seq(p,A[st](G));
+  atk1:G=>snap(G,.42,{sy:-60,py:-18,aR:166,eR:80,bR:36,g:44,aL:62,eL:36,sl:-16,pl:-6,lL:32,kL:52,lR:0,kR:36,z:-46,sq:.05},{...LL,sy:48,py:18,AR:74,eR:0,bR:-22,g:6,xR:.24,aL:-12,eL:60,sl:32,pl:12,z:96,sq:.03},{sy:66,AR:26,bR:-44,g:-6,sq:0}),
+  atk2:G=>snap(G,.44,{sy:66,py:20,aR:56,eR:62,bR:-60,g:26,aL:-30,sl:16,lR:20,kR:50,z:10,sq:-.05},{...LR,sy:-46,py:-16,AR:84,eR:0,bR:46,g:0,xR:.24,aL:-18,eL:44,sl:20,pl:8,z:98,sq:.03},{sy:-68,bR:92,sq:0}),
+  atk3:G=>leap(G,.50,460,CR,{sl:-32,lR:22,kR:86,nR:40,lL:58,kL:100,aR:184,aL:178,eR:48,eL:54,bR:-6,bL:-12,g:46,hl:16,sq:.07},{sl:54,pl:28,lL:88,kL:94,lR:-18,kR:68,nR:44,AR:56,AL:56,eR:0,eL:14,bR:-8,bL:-14,g:4,xR:.22,hl:-40,z:90,sq:-.13},{fl:360})}};
+// ---------- second string (atk5-7) and the critical blow (atk9). lk = the legs belong to the blow, not to the run
+const jab=(G,s,hs,hi)=>{const o=s==='R'?'L':'R',q=s==='R'?1:-1,K=[[0,G]];hs.forEach((h,i)=>{const f=[.55,.75,1][i],z=[30,66,140][i],L=s==='R'?LL:LR,lg={};for(const n in L)lg[n]=mix(G[n]||0,L[n],f);
+  const bk={...G,...lg,['a'+s]:-26,['e'+s]:106,['b'+s]:18,['t'+s]:0,g:10,sy:-34*q,py:-12*q,['a'+o]:52,['e'+o]:58,sl:10,z:z-44,sq:-.03,hy:22*q},ot={...G,...lg,['a'+s]:hi[i]+26+11*i,['e'+s]:2,['b'+s]:-6,['t'+s]:0,['x'+s]:.34,g:0,sy:38*q,py:14*q,['a'+o]:-12,['e'+o]:70,sl:20+8*i,pl:6+3*i,z,sq:.04,hy:-26*q,cp:50};
+  K.push([h-.075,bk],[h,ot],[h+.05,{...ot,z:z+8}])});K.push([.86,lerpP(G,K[K.length-1][1],.5)],[1,G]);return K};
+const UP=(G,h,s,o={})=>{const n=s==='R'?'L':'R',q=s==='R'?1:-1;return snap(G,h,{sy:-54*q,py:-18*q,['a'+s]:30,['e'+s]:26,['b'+s]:30,['t'+s]:0,['a'+n]:64,['e'+n]:66,sl:44,pl:18,hl:-34,hy:26*q,lL:56,kL:100,lR:22,kR:98,nR:18,sq:-.12,z:-18,g:-24,...o.w},{sy:38*q,py:14*q,['a'+s]:124,['e'+s]:4,['b'+s]:6,['t'+s]:0,['x'+s]:.30,['a'+n]:-30,['e'+n]:72,sl:-18,pl:-8,hl:18,hy:-22*q,lL:30,kL:22,lR:-26,kR:26,nR:48,air:o.air||110,z:64,sq:.11,g:12,w:22,cp:-10,...o.s},{['a'+s]:162,['b'+s]:18,air:(o.air||110)*1.2,sq:.03,g:30,...o.f})};
+const ORB=(G,a,n,o,h0,h1)=>[[0,{...G,yw:-26*n,sl:14}],[h0*.45,{...G,yw:-70,sl:22,pl:10,lR:32,kR:84,lL:42,kL:84,aR:36,bR:-56,eR:44,g:18,aL:34,bL:-24,eL:40,sq:-.10}],[h0*.8,{...G,yw:-78,sl:22,pl:10,lR:32,kR:84,lL:42,kL:84,aR:36,bR:-58,eR:44,g:18,aL:34,bL:-24,eL:40,sq:-.10}],[h0,{...G,...o,yw:70,lk:1}],[h1,{...G,...o,yw:a-10,lk:1}],[h1+(1-h1)*.4,{...G,...o,yw:a+10,sq:0,air:0,lk:1}],[1,{...G,yw:a}]];
+const SECOND={
+ police:{
+  atk5:G=>UP(G,.40,'R'),
+  atk6:G=>jab(G,'R',[.26,.47,.70],[104,76,90]),
+  // turning back-kick
+  atk7:G=>{const c={sl:26,pl:10,lR:26,kR:86,lL:36,kL:84,aR:20,eR:70,bR:20,g:30,aL:44,eL:80,sq:-.09},k={lR:94,kR:2,nR:-14,oR:24,lL:-8,kL:16,nL:20,fr:1,sl:-34,pl:-20,hl:30,sy:-14,py:0,hy:14,aR:-34,bR:50,eR:26,g:-26,aL:34,bL:62,eL:54,lk:1};return[[0,{...G,yw:-14}],[.17,{...G,...c,yw:-52}],[.27,{...G,...c,yw:-58}],[.385,{...G,...k,kR:70,yw:-214,air:60,z:30}],[.47,{...G,...k,yw:-352,air:46,z:84,sq:.05}],[.60,{...G,...k,yw:-384,air:24,z:90}],[.78,{...G,yw:-366,sl:16,lL:40,kL:60,z:50}],[1,{...G,yw:-360}]]},
+  // hand on the hilt, one step faster than the eye, and a long still finish
+  atk9:G=>{const c={sl:44,pl:22,hl:-46,sy:54,py:20,hy:-40,aR:34,bR:-74,eR:78,g:34,aL:36,bL:-10,eL:86,lL:84,kL:118,lR:-34,kR:70,nR:52,sq:-.09,z:-30,w:20,lk:1},e={sl:34,pl:20,hl:-34,sy:-46,py:-18,hy:28,aR:126,bR:74,eR:0,g:0,xR:.28,aL:-14,eL:30,lL:96,kL:64,lR:-64,kR:4,nR:58,z:60,sq:.05,w:-30,wl:16,lk:1};return[[0,lerpP(G,{...G,...c},.6)],[.12,{...G,...c}],[.30,{...G,...c,sl:48,sq:-.11}],[.36,{...G,...e}],[.44,{...G,...e,bR:90}],[.74,{...G,...e,bR:94,z:52}],[.86,{...G,...lerpP(G,e,.4),lk:0,aR:120,g:40}],[1,G]]}},
+ dozer:{
+  atk5:G=>UP(G,.42,'R',{air:90,w:{sl:58,hl:-48},s:{sl:-24,hl:6}}),
+  // both arms out like a helicopter
+  atk6:G=>ORB(G,720,1,{aR:8,aL:8,bR:86,bL:86,eR:6,eL:6,xR:.28,xL:.28,sl:10,pl:4,hl:-24,sy:0,py:0,hy:0,lL:26,kL:46,lR:8,kR:42,oR:20,oL:20,air:16},.34,.70),
+  // tear a rock out of the ground and throw it
+  atk7:G=>{const d={sl:70,pl:26,hl:-62,aR:96,aL:96,eR:8,eL:8,bR:6,bL:6,lL:46,kL:96,lR:38,kR:96,sq:-.12,sy:0,py:0,hy:0,lk:1},u={sl:-14,pl:-6,hl:10,aR:178,aL:178,eR:18,eL:18,bR:4,bL:4,lL:24,kL:30,lR:-12,kR:24,sq:.07,sy:0,py:0,hy:0,rk:1,lk:1};return[[0,lerpP(G,{...G,...d},.6)],[.15,{...G,...d}],[.24,{...G,...d,rk:1}],[.40,{...G,...u}],[.50,{...G,...u,sl:-24,z:-30}],[.58,{...G,...LL,sl:50,pl:18,hl:-48,aR:148,aL:148,eR:0,eL:0,bR:2,bL:2,xR:.3,xL:.3,sy:0,py:0,hy:0,z:60,sq:-.05,rk:0,lk:1}],[.72,{...G,...LL,sl:50,pl:18,hl:-46,aR:112,aL:112,eR:8,eL:8,sy:0,py:0,z:60,lk:1}],[1,G]]},
+  // thunderclap
+  atk9:G=>{const o={sl:-30,pl:-10,hl:0,sy:0,py:0,hy:0,aR:-34,aL:-34,bR:82,bL:82,eR:16,eL:16,tR:0,tL:0,lL:26,kL:30,lR:-18,kR:34,oR:20,oL:20,sq:.09,z:-40,lk:1},c={...LL,sl:36,pl:14,hl:-34,sy:0,py:0,hy:0,aR:122,aL:122,bR:0,bL:0,tR:78,tL:78,eR:64,eL:64,xR:.2,xL:.2,z:70,sq:-.06,lk:1};return[[0,lerpP(G,{...G,...o},.5)],[.16,{...G,...o}],[.33,{...G,...o,aR:-46,aL:-46,sl:-34}],[.42,{...G,...c}],[.52,{...G,...c,z:78}],[.74,{...G,...c,z:70,sq:0}],[1,G]]}},
+ fork:{
+  // shoulder first
+  atk5:G=>snap(G,.36,{sl:-16,pl:-8,sy:-20,aR:30,eR:80,aL:30,eL:70,lL:30,kL:54,lR:6,kR:50,z:-44,sq:-.05,my:-20,lk:1},{sl:34,pl:26,sy:-62,py:-36,hy:70,hl:-34,aR:20,eR:70,aL:86,eL:112,bL:26,lL:96,kL:74,lR:-24,kR:6,nR:48,z:110,sq:.05,my:20,lk:1},{z:120,sq:0}),
+  // the boom sweeps a full circle
+  atk6:G=>ORB(G,360,1,{my:-90,mx:4,sl:14,pl:6,hl:-20,sy:0,py:0,hy:0,aR:60,aL:60,bR:52,bL:52,eR:70,eL:70,lL:34,kL:56,lR:2,kR:44,oR:18,oL:18},.36,.62),
+  // up, and down on both tracks
+  atk7:G=>leap(G,.52,430,CR,{sl:6,pl:4,lR:78,kR:128,lL:78,kL:128,aR:118,aL:118,bR:54,bL:54,eR:30,eL:30,my:-90,MX:-70,sq:.08,hl:-20,lk:1},{sl:34,pl:10,lR:40,kR:78,lL:40,kL:78,oR:18,oL:18,aR:-34,aL:-34,bR:62,bL:62,eR:16,eL:16,hl:-40,my:-90,MX:-16,sq:-.22,lk:1}),
+  // dig in, rip a wave of lava out of the ground
+  atk9:G=>{const d={my:-91,mx:-6,sl:44,pl:18,hl:-44,sy:0,py:0,hy:0,aR:36,aL:36,bR:36,bL:36,eR:50,eL:50,lL:60,kL:92,lR:-20,kR:60,nR:30,sq:-.12,lk:1},u={my:-89,mx:-62,sl:-30,pl:-12,hl:14,sy:0,py:0,hy:0,aR:-40,aL:-40,bR:60,bL:60,eR:30,eL:30,lL:34,kL:16,lR:-26,kR:14,nR:20,air:50,z:26,sq:.12,lk:1};return[[0,lerpP(G,{...G,...d},.4)],[.18,{...G,...d}],[.32,{...G,...d,mx:0,sq:-.14}],[.42,{...G,...u}],[.54,{...G,...u,mx:-74,air:64}],[.76,{...G,...u,mx:-60,air:0,sq:0}],[1,G]]}},
+ spike:{
+  atk5:G=>UP(G,.42,'L',{air:120}),
+  atk6:G=>ORB(G,360,1,{aR:90,bR:86,eR:4,xR:.25,aL:90,bL:80,eL:0,xL:.2,sl:14,pl:5,hl:-14,sy:0,py:0,hy:0,lL:40,kL:60,lR:-20,kR:40,oR:16,oL:14,cp:62,air:14},.38,.64),
+  atk7:G=>jab(G,'L',[.26,.47,.70],[96,72,88]),
+  // the whole body turns into a drill
+  atk9:G=>{const c={sl:46,pl:22,hl:-40,sy:40,hy:-20,aL:-50,eL:90,bL:20,aR:40,eR:80,lL:66,kL:116,lR:40,kR:110,sq:-.13,z:-40,lk:1},f={pl:80,sl:8,hl:-20,sy:0,hy:0,sr:0,aL:176,eL:0,bL:2,tL:0,xL:.34,aR:6,eR:10,bR:10,lL:4,kL:6,lR:-4,kR:10,nL:70,nR:70,oL:2,oR:2,air:210,cp:20,lk:1};return[[0,lerpP(G,{...G,...c},.6)],[.14,{...G,...c,py:0}],[.26,{...G,...c,py:-30}],[.33,{...G,...f,py:200}],[.68,{...G,...f,py:1700,air:180}],[.76,{...G,sl:40,pl:16,hl:-30,lL:72,kL:92,lR:-30,kR:60,nR:40,aL:116,eL:10,aR:20,bR:40,py:1800,air:0,sq:-.14,lk:1}],[1,{...G,py:1800+(G.py||0)}]]}},
+ dual:{
+  atk5:G=>UP(G,.42,'R',{air:130}),
+  // rocket fist
+  atk6:G=>snap(G,.40,{sy:52,py:16,aL:-46,eL:104,bL:34,aR:30,eR:40,sl:-8,z:-50,lR:28,kR:56,lL:4,kL:44,sq:-.06},{...LR,sy:-52,py:-18,AL:86,eL:0,bL:-4,xL:.34,aR:0,eR:40,g:20,sl:28,pl:10,z:116,sq:.05},{z:126,sq:0}),
+  atk7:G=>ORB(G,720,1,{aR:88,bR:82,eR:0,g:0,xR:.22,aL:80,bL:70,eL:10,sl:14,pl:4,hl:-14,sy:0,py:0,hy:0,lL:34,kL:52,lR:-16,kR:44,oR:16,oL:14,air:10},.32,.66),
+  // high above everything, straight down
+  atk9:G=>{const t={sl:-34,pl:-8,lR:40,kR:118,nR:40,lL:64,kL:112,nL:30,aR:186,aL:182,eR:30,eL:34,bR:-8,bL:-14,g:40,hl:14,sq:.08,w:26,lk:1},s={sl:62,pl:32,lL:92,kL:104,lR:-24,kR:84,nR:50,aR:150,aL:152,eR:0,eL:8,bR:-10,bL:-16,g:4,xR:.24,hl:-46,z:100,sq:-.20,w:-30,lk:1};return[[0,lerpP(G,{...G,...CR},.7)],[.12,{...G,...CR,sq:-.14}],[.34,{...G,...t,air:660}],[.46,{...G,...t,air:690}],[.54,{...G,...s,air:0}],[.60,{...G,...s,air:0,sq:-.16}],[.82,{...G,...s,sq:0}],[1,G]]}}};
+for(const k in SECOND)Object.assign(ATK[k],SECOND[k]);
+const JUMP=(G,h,o)=>leap(G,.5,h,CR,{sl:-28,lR:28,kR:92,nR:38,lL:60,kL:104,nL:30,aR:176,aL:176,eR:30,eL:30,my:-90,MX:-96,sq:.08},{sl:54,pl:28,lL:88,kL:100,lR:-18,kR:76,nR:44,AR:46,AL:46,eR:0,eL:0,xR:.2,xL:.2,my:-92,MX:42,hl:-42,z:40,sq:-.16},o);
+// Whatever the blow, a robot that is not in the air stands on both feet: the hip is set where both legs can reach, then knee and hip follow.
+export function plant(k,o){const g=geo(k),a=o.air||0,w=1-ez((a-6)/36);if(!g||w<=0)return o;const pl=o.pl||0,L=g.L1+g.L2,Q={};let H=0;
+  for(const d of['R','L']){const t=((o['l'+d]||0)-pl)/DG,s=t-(o['k'+d]||0)/DG,z=g.L1*S(t)+g.L2*S(s),h=ankle(g,0,o['n'+d]||0)[1];Q[d]=[z,h];const y=g.L1*C(t)+g.L2*C(s)+h;if(!(d==='R'&&o.fr>.5))H=Math.max(H,y)}
+  H-=o.hd||0;const lim=d=>{const z=Q[d][0];return Math.sqrt(Math.max(1,(L*.996)**2-z*z))+Q[d][1]},H0=H*.80;const fr=o.fr>.5;H=Math.max(H0,Math.min(H,lim('L'),fr?1e9:lim('R')));
+  for(const d of fr?['L']:['R','L']){let[z,h]=Q[d];const y=H-h,m=Math.sqrt(Math.max(0,(L*.996)**2-y*y));z=cl(z,-m,m);const[t,s]=reach(g.L1,g.L2,z,y,1);o['l'+d]=mix(o['l'+d]||0,t+pl,w);o['k'+d]=mix(o['k'+d]||0,t-s,w)}return o}
+const FEET=new Set(['idle','brake','beam','hold','win','hit','roar','rage','wave','tell','stun']);
+export function pose3(k,st,p,t,u,v,combo){const o=poseRaw(k,st,p,t,u,v,combo);return st.startsWith('atk')||FEET.has(st)?plant(k,o):o}
+function poseRaw(k,st,p,t,u,v,combo){const G=guard(k,t),A=ATK[k];if(A&&A[st])return seq(p,A[st](G));
   switch(st){
     case'run':return runPose(k,u,v);
     case'dash':if(k==='police')return{...G,sl:44,pl:32,hl:-58,lL:86,kL:104,oL:4,lR:-56,kR:20,nR:62,oR:4,aR:96,eR:0,bR:4,g:0,xR:.2,tR:0,aL:-74,eL:14,bL:18,tL:0,py:14,sy:22,hy:-20,w:-34,wl:18,air:46,cp:80,sq:.06};
@@ -83,35 +154,40 @@ export function pose3(k,st,p,t,u,v,combo){const G=guard(k,t),A=ATK[k];if(A[st])r
   }
   return G}
 const LOW=['lR','lL','kR','kL','nR','nL','oR','oL','uR','uL','pl','pr'];
-const YAW6=[0,52,128,180,-128,-52];
-const BD=[[-32,32],[28,104],[96,156],[150,210]];
-const sector=(d,cur)=>{const a=Math.abs(d),s=d<0?-1:1;if(cur!==null){const c=cur>3?cur-6:cur,A=Math.abs(c),b=BD[A];if((c===0||A===3||Math.sign(c)===s)&&a>=b[0]-5&&a<=b[1]+5)return cur}const q=a<30?0:a<100?1:a<153?2:3;return((q*s%6)+6)%6};
-export class Ctl{constructor(k){this.k=k;this.cur=null;this.key='';this.b=1;this.u=0;this.yaw=.9;this.sec=1;this.t=0;this.pst='idle';this.brk=9;this.mv=0;this.tw=0;this.sp={w:[0,0],my:[0,0],cp:[0,0]};this.back=0;this.trail=[]}
-  face(a){this.sec=sector(wrap(Math.atan2(C(a),S(a)))*180/PI,this.sec);return YAW6[this.sec]*PI/180}
-  face2(a){return YAW6[sector(wrap(Math.atan2(C(a),S(a)))*180/PI,null)]*PI/180}
-  // m: {st,p,combo,moving speed 0..1.5, move angle, aim angle, attacking while moving}
+const yawOf=a=>Math.atan2(C(a),S(a));
+export class Ctl{constructor(k){this.k=k;this.cur=null;this.key='';this.b=1;this.u=0;this.yaw=.9;this.t=0;this.pst='idle';this.brk=9;this.mv=0;this.tw=0;this.sp={w:[0,0],my:[0,0],cp:[0,0]};this.back=0;this.trail=[];this.side=0;this.va=0;this.acc=0;this.bank=0;this.cheat=0}
+  // o: {st,p,combo,moving speed 0..1.5, move angle, aim angle, scale, place}
   step(dt,o){this.t+=dt;const k=this.k,run=o.v>.12,atk=o.st.startsWith('atk')||o.st==='beam'||o.st==='wave'||o.st==='rage';let st=o.st,p=o.p;
-    if(st==='idle'&&this.pst==='run'&&this.fast>.55)this.brk=0;if(st!=='idle')this.brk=9;this.fast=run&&st==='run'?o.v:(st==='idle'?this.fast:0);if(st==='idle'&&this.brk<.30){st='brake';p=this.brk/.30;this.brk+=dt}
-    let want,tw=0;const mvA=atk&&run;if(o.st==='win'||o.st==='hold'||o.st==='roar'){want=0;this.sec=0;this.back=0}else if(mvA){const f=this.face(o.move);let d=wrap(this.face2(o.aim)-f);const bk=Math.abs(d)>(this.back?1.5:1.95);this.back=bk?1:0;want=bk?wrap(f+PI):f;tw=cl(wrap(this.face2(o.aim)-want),-1.15,1.15)}else{this.back=0;want=o.st==='down'?this.yaw:this.face(run&&!atk&&o.st==='run'?o.move:o.aim)}
-    const y0=this.yaw;let d=wrap(want-this.yaw);const rate=(o.st==='dash'?34:atk?28:18);this.yaw=wrap(this.yaw+cl(d*(1-Math.exp(-rate*dt)),-20*dt,20*dt));const vy=dt>0?wrap(this.yaw-y0)/dt:0;this.tw+=(tw-this.tw)*(1-Math.exp(-22*dt));
-    const H=M3[k]?M3[k].H:1000;this.u+=dt*(o.st==='charge'||o.st==='drill'?2.6:o.pxs/(ST[k].stride*o.h||200))*(this.back?-1:1);
-    let q=pose3(k,st,p,this.t,this.u,Math.min(1,o.v));this.mv+=((mvA&&!(q.air>60)?1:0)-this.mv)*(1-Math.exp(-18*dt));
-    if(this.mv>.01&&st!=='brake'){const r=runPose(k,this.u,Math.min(1,o.v*.8));const w=this.mv;for(const n of LOW)q[n]=mix(q[n]||0,r[n]||0,w);q.py=mix(q.py||0,r.py,w);q.z=(q.z||0)*(1-w);q.sy=(q.sy||0)+this.tw*57.3*w;q.hy=(q.hy||0)*(1-.5*w)}
-    q.yw=w180(q.yw||0);q.fl=w180(q.fl||0);
-    const key=st+(o.combo||0);if(key!==this.key){this.from=this.cur;this.b=this.from?0:1;this.dur=st==='run'?.11:st==='brake'?.06:st==='idle'?.15:st==='hit'||st==='dash'?.045:o.st.startsWith('atk')?.075:.08;this.key=key}
-    if(this.b<1){this.b=Math.min(1,this.b+dt/this.dur);const e=ez(this.b),f=this.from,z={};for(const n in f)if(n==='yw'||n==='fl')z[n]=(q[n]||0)+w180(f[n]-(q[n]||0))*(1-e);else z[n]=mix(f[n],q[n]||0,e);for(const n in q)if(!(n in f))z[n]=q[n]*e;q=z}
+    if(st==='idle'&&this.pst==='run'&&this.fast>.5)this.brk=0;if(st!=='idle')this.brk=9;this.fast=run&&st==='run'?o.v:(st==='idle'?this.fast:0);if(st==='idle'&&this.brk<.34){st='brake';p=this.brk/.34;this.brk+=dt}
+    let want,tw=0;const mvA=atk&&run;if(o.st==='win'||o.st==='hold'||o.st==='roar'){want=0;this.back=0}else if(mvA){const f=yawOf(o.move);let d=wrap(yawOf(o.aim)-f);const bk=Math.abs(d)>(this.back?1.45:1.9);this.back=bk?1:0;want=bk?wrap(f+PI):f;tw=cl(wrap(yawOf(o.aim)-want),-1.2,1.2)}else{this.back=0;want=o.st==='down'?this.yaw:yawOf(run&&!atk&&o.st==='run'?o.move:o.aim)}
+    const y0=this.yaw;let d=wrap(want-this.yaw);const rate=(o.st==='dash'?34:atk?22:14);this.yaw=wrap(this.yaw+cl(d*(1-Math.exp(-rate*dt)),-17*dt,17*dt));const vy=dt>0?wrap(this.yaw-y0)/dt:0;this.tw+=(tw-this.tw)*(1-Math.exp(-18*dt));
+    const H=M3[k]?M3[k].H:1000,vv=Math.min(1,o.v);this.u+=dt*(o.st==='charge'||o.st==='drill'?2.2:o.pxs/(strideOf(k,vv)*o.h||200))*(this.back?-1:1);
+    let q=pose3(k,st,p,this.t,this.u,vv);this.mv+=((mvA&&!(q.air>60)&&!(q.lk>.5)?1:0)-this.mv)*(1-Math.exp(-16*dt));
+    if(this.mv>.01&&st!=='brake'){const r=runPose(k,this.u,vv);const w=this.mv;for(const n of LOW)q[n]=mix(q[n]||0,r[n]||0,w);q.air=mix(q.air||0,r.air||0,w);q.py=mix(q.py||0,r.py,w);q.z=(q.z||0)*(1-w);q.sy=(q.sy||0)+this.tw*57.3*w;q.hy=(q.hy||0)*(1-.5*w)}
+    q.yw=w180(q.yw||0);q.fl=w180(q.fl||0);if(q.py>180||q.py<-180)q.py=w180(q.py);
+    // glide from whatever was on screen into the new motion
+    const key=st+(o.combo||0);if(key!==this.key){this.from=this.cur;this.b=this.from?0:1;this.dur=st==='run'?.13:st==='brake'?.08:st==='idle'?.18:st==='hit'||st==='dash'?.05:o.st.startsWith('atk')?.085:.09;this.key=key}
+    if(this.b<1){this.b=Math.min(1,this.b+dt/this.dur);const e=ez(this.b),f=this.from,z={};for(const n in f)if(n==='yw'||n==='fl'||n==='py')z[n]=(q[n]||0)+w180(f[n]-(q[n]||0))*(1-e);else z[n]=mix(f[n],q[n]||0,e);for(const n in q)if(!(n in f))z[n]=q[n]*e;q=z}
     this.cur=q;this.pst=o.st;
-    const out={...q};const spg=(n,f,s,c)=>{const v=this.sp[n];const h=Math.min(dt,.033);v[1]+=(f-v[0]*s-v[1]*c)*h;v[0]+=v[1]*h;return v[0]};const lift=(q.air||0)-(this.air||0);this.air=q.air||0;
+    const out={...q};
+    // weight: lean into speeding up, sit back when slowing down, bank into a turn
+    const a0=dt>0?(o.v-this.va)/dt:0;this.va=o.v;const free=o.st==='run'||o.st==='idle';this.acc+=(cl(a0*2.6,-13,13)*(free?1:0)-this.acc)*(1-Math.exp(-9*dt));this.bank+=(cl(-vy*2.1,-15,15)*(run?1:.25)*(free||mvA?1:0)-this.bank)*(1-Math.exp(-12*dt));out.pl=(out.pl||0)+this.acc;out.sl=(out.sl||0)+this.acc*.6;out.pr=(out.pr||0)+this.bank;out.sr=(out.sr||0)+this.bank*.5;out.hl=(out.hl||0)-this.acc;
+    const spg=(n,f,s,c)=>{const v=this.sp[n];const h=Math.min(dt,.033);v[1]+=(f-v[0]*s-v[1]*c)*h;v[0]+=v[1]*h;return v[0]};const lift=(q.air||0)-(this.air||0);this.air=q.air||0;
     out.wl=(q.wl||0)+cl(spg('w',-lift/(dt||.016)*.05*(1000/H)-vy*12,200,13),-30,30);out.w=(q.w||0)+cl(this.sp.w[0]*.5,-14,14);out.my=(q.my||0)+cl(spg('my',-vy*520,130,11),-50,50);out.cp=(q.cp||0)+cl(spg('cp',-lift/(dt||.016)*.3,100,9),-30,50);out.cz=cl(-vy*4,-30,30);
     out.cp=cl(out.cp,-8,Math.max(0,64-(out.sl||0)-(out.pl||0)));
-    if(!out.yw){const Y=this.yaw*57.2958,E=((Y+(out.py||0)+(out.sy||0)+540)%360)-180,a=Math.abs(Y);let lim;if(a<90){lim=Math.max(80,a+8);if(Math.abs(E)>lim)out.sy-=(Math.abs(E)-lim)*Math.sign(E)}else{lim=Math.min(100,a-8);if(Math.abs(E)<lim)out.sy+=(lim-Math.abs(E))*(E<0?-1:1)}}
+    // legs keep the true heading; chest and face turn a little to the viewer when seen from the side, and a blow never shows the wrong side
+    if(!out.yw){const Y=this.yaw*57.2958,a=Math.abs(Y),sg=Y<0?-1:1;if(a>104)this.side=1;else if(a<88)this.side=0;const ch=-sg*24*S(this.yaw)**2;this.cheat+=(ch-this.cheat)*(1-Math.exp(-14*dt));out.sy=(out.sy||0)+this.cheat*.8;out.hy=(out.hy||0)+this.cheat*.7;
+      const E=((Y+(out.py||0)+out.sy+540)%360)-180,e=Math.abs(E);if(!this.side){if(e>86)out.sy-=(e-86)*.8*Math.sign(E)}else if(e<94)out.sy+=(94-e)*.8*(E<0?-1:1)}
     const prev=this.out,py=this.dy2;this.out=out;this.dy=(out.yw||0)*PI/180;this.dy2=this.yaw+this.dy;
     // blade path, sampled between pictures so a fast cut stays a clean arc
     const T=TIP[k],fast=atk||o.st==='spin'||o.st==='dash'||o.st==='water';for(const a of this.trail)a.t+=dt;this.trail=this.trail.filter(a=>a.t<.13);
-    if(T&&fast&&prev&&o.s&&M3[k]){const N=10,yy=wrap(this.dy2-py);for(let i=1;i<=N;i++){const e=i/N,z={};for(const n in out)z[n]=n==='yw'||n==='fl'?(prev[n]||0)+w180((out[n]||0)-(prev[n]||0))*e:mix(prev[n]||0,out[n]||0,e);const P=points3(k,z,py+yy*e,o.s,T[0],[T[1],T[2]]);const L=this.trail[this.trail.length-1],d=L?Math.hypot(P[1][0]-L.b[0],P[1][1]-L.b[1]):0;this.trail.push({a:P[0],b:P[1],t:dt*(1-e),v:d/(dt/N||.003),x:o.x,y:o.y})}}
+    if(T&&fast&&o.sw!==false&&prev&&o.s&&M3[k]){const N=10,yy=wrap(this.dy2-py);for(let i=1;i<=N;i++){const e=i/N,z={};for(const n in out)z[n]=n==='yw'||n==='fl'||n==='py'?(prev[n]||0)+w180((out[n]||0)-(prev[n]||0))*e:mix(prev[n]||0,out[n]||0,e);const P=points3(k,z,py+yy*e,o.s,T[0],[T[1],T[2]]);const L=this.trail[this.trail.length-1],d=L?Math.hypot(P[1][0]-L.b[0],P[1][1]-L.b[1]):0;this.trail.push({a:P[0],b:P[1],t:dt*(1-e),v:d/(dt/N||.003),x:o.x,y:o.y})}}
     return this}
   snap(){return{k:this.k,p:this.out,y:this.dy2}}
   add(s,q,o){return this.out?add3(this.k,this.out,this.dy2,s,q,o):null}}
+const YAW6=[0,52,128,180,-128,-52];
+const BD=[[-32,32],[28,104],[96,156],[150,210]];
+const sector=(d,cur)=>{const a=Math.abs(d),s=d<0?-1:1;if(cur!==null){const c=cur>3?cur-6:cur,A=Math.abs(c),b=BD[A];if((c===0||A===3||Math.sign(c)===s)&&a>=b[0]-5&&a<=b[1]+5)return cur}const q=a<30?0:a<100?1:a<153?2:3;return((q*s%6)+6)%6};
 export class Turn{constructor(a){this.sec=0;this.yaw=null;this.want(a);this.yaw=this.t}
   want(a){this.sec=sector(wrap(Math.atan2(C(a),S(a)))*180/PI,this.yaw===null?null:this.sec);this.t=YAW6[this.sec]*PI/180}
   step(dt,rate=11){const d=wrap(this.t-this.yaw);this.yaw=wrap(this.yaw+cl(d*(1-Math.exp(-rate*dt)),-11*dt,11*dt));const y=this.yaw*180/PI,a=Math.abs(y);if(a<90){this.mir=y>0;this.rot=(y-(y>0?52:-52))*.55*PI/180}else{this.mir=y<0;this.rot=(180+(y<0?y+128:y-128)*.55)*PI/180}}}

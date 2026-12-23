@@ -2,13 +2,13 @@ import asyncio,sys,json
 from playwright.async_api import async_playwright
 BOT="""
 (async(id,diff,who,skill)=>{window.__nogl=1;const $=s=>document.querySelector(s);window.__stop=1;document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));T.save.diff=diff;T.save.who=who;T.begin(id);await new Promise(r=>setTimeout(r,700));
-const pd=s=>$(s).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));let merges=0,ff=0,lv=[],nextL=60,peak=0,pt=0,chests=0;const t0=performance.now();let ms=0,fr=0;
+const pd=s=>$(s).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const qz={ok:0,ng:0};let merges=0,ff=0,lv=[],nextL=60,peak=0,pt=0,chests=0;const t0=performance.now();let ms=0,fr=0;
 while(performance.now()-t0<260000){
  if($('#dlg').classList.contains('on')){$('#dlg').click();$('#dlg').click()}
  if($('#offer').classList.contains('on')){if($('#offer').classList.contains('chest')){$('#offer').click()}else{const B=[...document.querySelectorAll('#offer .cd')];const b=B.find(x=>x.classList.contains('ev'))||(Math.random()<.65&&B.find(x=>/무기/.test(x.textContent)))||B[Math.random()*B.length|0];b&&b.click()}}
- if(G.dk==='hard')G.dk='normal';if($('#phone').classList.contains('on')){for(const p of[0,1,2]){const b=$('#pb [data-p="'+p+'"]');b&&b.click()}const o=$('#pb.one button');o&&o.click()}
+ if($('#phone').classList.contains('on')&&!$('#phone').classList.contains('ok')&&!$('#phone').classList.contains('ng')){const o=$('#pb.one button');if(o)o.click();else if(Math.random()<.72){const q=PZ.q,pd1=b=>b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));if(q.want)for(const k of q.want)pd1(PZ.B.find(b=>b.dataset.k===k));else pd1(PZ.B.find(b=>b.dataset.ok));qz.ok++}else{PZ.over(0,'x');qz.ng++}}
  if(G.mode==='cine'){for(let i=0;i<400&&G.mode==='cine';i++)T.cineStep(.05)}
- if($('#res').classList.contains('on'))return{r:$('#res .in').className,time:Math.round(G.time),lv:G.me.lv,kills:G.kills,dmg:G.dmgT,gears:G.gears,merges,ff,peak,lvAtMin:lv,hp:Math.round(G.me.hp)+'/'+G.me.max,arms:G.me.arms,evo:Object.keys(G.me.evo),pas:G.me.pas,dps:Object.fromEntries(Object.entries(G.me.dps).map(([k,v])=>[k,Math.round(v)])),stepMs:+(ms/fr).toFixed(2)};
+ if($('#res').classList.contains('on'))return{r:$('#res .in').className,time:Math.round(G.time),lv:G.me.lv,kills:G.kills,dmg:G.dmgT,gears:G.gears,merges,ff,qz,crits:G.me.crn||0,peak,lvAtMin:lv,hp:Math.round(G.me.hp)+'/'+G.me.max,arms:G.me.arms,evo:Object.keys(G.me.evo),pas:G.me.pas,dps:Object.fromEntries(Object.entries(G.me.dps).map(([k,v])=>[k,Math.round(v)])),stepMs:+(ms/fr).toFixed(2)};
  if(G.mode==='play'){const q0=performance.now();for(let k=0;k<40&&G.mode==='play';k++){const m=G.me;if(G.time>nextL){lv.push(m.lv);nextL+=60}let ax=0,ay=0,n=0;for(const e of G.foes){if(e.dead)continue;n++;const x=m.x-e.x,y=m.y-e.y,d=Math.hypot(x,y)-e.r;if(d<150){const w=(150-d)/150;ax+=x/(d+e.r)*w;ay+=y/(d+e.r)*w}}peak=Math.max(peak,n);
    for(const q of G.marks)if(Math.random()<skill&&q.k==='c'&&Math.hypot(m.x-q.x,m.y-q.y)<q.r+20){ax+=(m.x-q.x)/60;ay+=(m.y-q.y)/60}
    let g=null,bd=1e9;for(const i of G.gems){const d=Math.hypot(i.x-m.x,i.y-m.y);if(d<bd){bd=d;g=i}}for(const i of G.items)if(i.big&&i.k!=='coin'){const d=Math.hypot(i.x-m.x,i.y-m.y)*.5;if(d<bd){bd=d;g=i}}for(const i of G.props)if(i.k==='gift'){const d=Math.hypot(i.x-m.x,i.y-m.y)*.5;if(d<bd){bd=d;g=i}}
@@ -24,7 +24,7 @@ async def main(jobs,skill):
         async def one(i,d,w,o):
             pg=await b.new_page(viewport={'width':844,'height':390});pg.on('pageerror',lambda e:print('ERR',i,d,e,(getattr(e,'stack','') or '')[:300]))
             await pg.goto('http://localhost:8123/dist/index.html');await pg.wait_for_function('window.READY',timeout=60000);await pg.evaluate("(([n,up,it,dz])=>{T.save.clear={};for(let i=1;i<n;i++)T.save.clear[i]=1;for(const k in T.save.up)T.save.up[k]=Math.min(8,up);for(const k of ['heal','bomb','shield','magnet','freeze','battery','flare','chest'])T.save.it[k]=Math.min(5,it);T.save.dz=dz?[n,n]:[0,0];for(const k of ['police','dozer','fork','spike'])T.save.rob[k]={lv:1+Math.round(n*.8),xp:0}})(%s)"%json.dumps([i if isinstance(i,int) else 11,o[0],o[1],o[2]]))
-            r=await pg.evaluate(BOT+f"({json.dumps(i)},'{d}','{w}',{skill})");print(i,d,w,o,{k:r.get(k) for k in('r','time','lv','kills','dmg','gears','merges','hp')},flush=True);await pg.close()
+            r=await pg.evaluate(BOT+f"({json.dumps(i)},'{d}','{w}',{skill})");print(i,d,w,o,{k:r.get(k) for k in('r','time','lv','kills','dmg','gears','merges','qz','crits','hp','stepMs')},flush=True);await pg.close()
         for k in range(0,len(jobs),2): await asyncio.gather(*[one(*j) for j in jobs[k:k+2]])
         await b.close()
 J=[]
