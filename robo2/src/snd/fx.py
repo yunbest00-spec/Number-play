@@ -210,6 +210,30 @@ def _(i):
     m=Mix(1.5)
     for k in range(4):m.put(metal('Ratchet2_Crank*',1.1+.12*k,.09,400),k*.06,.5,0,.4)
     m.put(metal('BrakeDrum1_Hammer_v3*',.8,.5,250),.27,.7,0,.6);m.put(thump(160,55,.2),.27,.8);m.put(gm(9,[88,93],.2,100,.6),.30,.6,0,.6);m.put(gm(61,[69,76,81],.16,100,.3),.28,.5,0,.5);return m.room(1,8000,g=.4).b
+# ---- the arcade machine. slot goes round: the game repeats the middle third (SLP seconds long) for as long as the wheel turns
+SLP=1.6
+@snd('slot',-21)
+def _(i):
+    m=Mix(SLP*3);n=N(SLP*3)
+    for k in range(96):# wooden reel flicking past the stopper, a heavier click on each beat
+        t=k*.05;h=k%4==0;m.put(metal('Ratchet2_Crank*',1.55+(.0,.10,.05,.14)[k%4],.045,700),t,.62 if h else .40,(-.25,.25)[k%2],.15);m.put(crunch(2600,900,.022,1,2),t,.30 if h else .16);h and m.put(thump(190,95,.05),t,.42)
+    f=110*(1+.012*np.sin(2*np.pi*T(n)*5/SLP));pk=np.tile(pink(N(SLP)),3)[:n];m.put(svf(saw(f,n)+.5*saw(f*2.0,n),760,1.,0)*(.8+.2*np.sin(2*np.pi*T(n)*20)),0,.13,0,.1);m.put(bp(pk,900,3800)*(.6+.4*np.sin(2*np.pi*T(n)*20)),0,.05)
+    A1=[72,76,79,84,88,84,79,76,74,77,81,86,89,86,81,77]# bright bells running up and down
+    E=[(r*SLP+k*.1,.09,[q,q+12]if k%4==0 else q,96 if k%4==0 else 74)for r in range(3)for k,q in enumerate(A1)];m.put(part(9,E,SLP*3,hum=0),0,.42,.15,.35);m.put(part(11,E,SLP*3,hum=0),0,.34,-.15,.3)
+    return m.room(.6,8000,g=.3,low=500).b
+@snd('lever',-17)# the arm comes down, a spring, the wheels start
+def _(i):
+    m=Mix(.75)
+    for k in range(5):m.put(metal('Ratchet2_Crank*',.80+.07*k,.08,300),k*.045,.55,0,.3)
+    m.put(metal('BrakeDrum1_Hammer_v3*',.9,.3,200),.24,.7,0,.5);m.put(thump(150,60,.16),.24,.8);n=N(.4);m.put(svf(saw(gl([(0,70),(.4,130)],n),n),900,1,0)*env([(0,.05),(.3,.8),(.4,.001)],n),.26,.3);return m.room(.6,5000,g=.35).b
+@snd('reel',-15)# the wheel locks
+def _(i):m=Mix(.7);m.put(metal('BrakeDrum2_Hammer1_v2*',1.05,.25,260),0,.8,0,.4);m.put(thump(200,70,.13,3),0,.9);m.put(crunch(3400,700,.05),0,.5);m.put(bellt(1568,.45,1,3.3,1.),.03,.45,0,.5);return m.room(.6,8000,g=.35).b
+@snd('coins',-16)# coins tumble into the tray
+def _(i):
+    m=Mix(2.1);r=np.random.default_rng(4);t=0.
+    for k in range(26):
+        f=r.uniform(2300,4300);m.put(bellt(f,r.uniform(.12,.30),1,r.choice([2.76,3.3,5.4]),1.6),t,.34*(1-k/40),r.uniform(-.5,.5),.4);m.put(metal('Anvil_Hit3*',r.uniform(2.4,3.6),.07,1800),t,.30,r.uniform(-.4,.4),.3);t+=r.uniform(.02,.07)*(1+k/22)
+    m.put(gm(9,[84,88,91,96],.5,96,.6),0,.55,0,.5);return m.room(.8,11000,g=.4,low=700).b
 if __name__=='__main__':
     import stings,time
     S.update(stings.S);W=sys.argv[1:]
