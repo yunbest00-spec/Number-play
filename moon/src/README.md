@@ -7,7 +7,7 @@
 원래 작업 위치는 `/home/claude/game`입니다. 도구 일부가 이 경로를 그대로 씁니다.
 
 1. `src/`의 `js css tools index.html manifest.json avatar.html scene.html`을 `/home/claude/game`에 복사
-2. `moon/`의 `img snd js/av js/ch`를 같은 자리에 복사
+2. `moon/`의 `img snd bk js/av js/ch`를 같은 자리에 복사
 3. three.js 0.180의 `three.module.min.js`, `three.core.min.js`, `LICENSE`를 `/home/claude/game/lib`에 넣기
 4. 인물 재료(CC0): `makehumancommunity/makehuman`은 `/home/claude/ext/makehuman`, 머리카락과 속눈썹 프록시는 `/home/claude/ext/mhproxies`
 5. `/tmp/esb`에 `npm install esbuild`
@@ -24,11 +24,27 @@
 | `headb.py` | 남자 주인공 머리, 얼굴 그림, 머리 모양 5종, 앞머리 |
 | `tailor.py` | 교복 조끼, 재킷, 리본, 주름치마, 바지, 책가방 |
 | `wardrobe.py` | 후드티, 패딩, 니트, 야구 점퍼, 청바지, 조거, 치마, 신발, 토끼 가방, 크로스백, 손 |
-| `make_chars.py`, `ghosts2.py`, `chars.py`, `hero2.py` | 톱장승과 귀신 |
-| `tex.py` | 벽, 소품, 표지판 그림 |
-| `bake.mjs`, `bake.c`, `bake_out.py` | 미리 계산한 빛(벽을 바꿨을 때만, 10~20분) |
-| `sound.py` | 음악과 효과음 |
+| `make_chars.py`, `ghosts2.py`, `ghosts3.py`, `chars.py`, `hero2.py` | 톱장승과 귀신(`ghosts3.py`는 배식원과 커튼콜) |
+| `tex.py`, `tex2.py` | 벽, 소품, 표지판 그림(`tex2.py`는 3~5층에서 더한 그림과 방 이름) |
+| `bakez.sh <구역> <표본 수>` | 미리 계산한 빛. 벽이나 가구를 바꾸면 그 구역만 다시(표본 40에 10~25분) |
+| `sound.py`, `sound2.py` | 음악과 효과음 |
+| `voice.py` | 모든 대사의 음성 |
+
+## 학교의 구역
+
+학교는 한 번에 한 구역만 불러온다. 방, 벽, 문, 가구, 숨을 곳, 저장하는 곳, 귀신 자리는 모두 `js/zones.js`에 글자로 적혀 있다.
+
+| 번호 | 구역 | 빛 파일 |
+|---|---|---|
+| 1 | 1층과 2층 | `img/lm.jpg`, `bk/b1.bin` |
+| 2 | 3층과 4층 | `img/lm2.jpg`, `bk/b2.bin` |
+| 3 | 5층 | `img/lm3.jpg`, `bk/b3.bin` |
+| 4 | 운동장(`yard.js` 배경에 `field.js`가 문과 놀이기구를 더함) | 없음 |
+
+- `level.js`의 `use(번호)`가 구역을 바꾸고 `nav.js`의 `build()`가 길을 다시 만든다
+- `plan.js`: 한 판의 귀신 여덟 명을 고른다. `chapter.js`: 승강기, 방송, 쪽지, 교문, 결말
+- `test/zcheck.mjs 1,2,3,4`: 숨을 곳, 서랍, 저장하는 곳, 귀신 자리에 갈 수 있는지 검사
 
 ## 시험
 
-`test/play.py <스크립트> 891x411`은 원본, `test/playd.py`는 묶은 파일로 시험한다. `t8.py`는 자동으로 한 판을 끝까지 하고, `t13.py`는 첫 시작 장면, `t18.py`와 `t19.py`는 주인공과 귀신 모습을 찍는다. `sw.py`는 저장과 인터넷 없는 시작을 본다.
+`test/play.py <스크립트> 891x411`은 원본, `test/playd.py`는 묶은 파일로 시험한다. `t8.py`는 자동으로 한 판을 끝까지 하고, `t13.py`는 첫 시작 장면, `t18.py`와 `t19.py`는 주인공과 귀신 모습을 찍는다. `full.py`와 `bot2.js`는 챕터 1을 처음부터 끝까지 자동으로 한다. `sv3.py`는 구역마다 저장하고 불러온다. `sw.py`는 저장과 인터넷 없는 시작을 본다.

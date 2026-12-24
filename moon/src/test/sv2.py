@@ -5,7 +5,7 @@ await g.evaluate("""()=>{const G=__G;window.err=[];addEventListener('unhandledre
 window.run=(n,dt=1/30)=>{G.nodraw=1;for(let i=0;i<n-1;i++)G.frame(dt);G.nodraw=0;G.frame(dt);G.nodraw=1};
 window.stand=(s,q)=>{const p={x:s.x+Math.sin(s.r)*q,y:s.y,z:s.z+Math.cos(s.r)*q};G.N.collide(p);Object.assign(G.P.p,p);G.P.cy=G.P.yaw=s.r+Math.PI;G.P.cp=-.12;run(24)}}""")
 await g.wait_for_function("__G.mode==='play'",timeout=90000)
-await g.evaluate("import('./js/saves.js').then(m=>{window.SP=m.spots})");await asyncio.sleep(.2)
+await g.evaluate("import('./js/saves.js').then(m=>{window.SP=m.spots()})");await asyncio.sleep(.2)
 async def touch(t,pts): await cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for i,x,y in pts]})
 async def press(sel):
     x,y=await g.evaluate("s=>{const b=document.querySelector(s).getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]}",sel);await touch('touchStart',[(5,x,y)]);await asyncio.sleep(.05);await touch('touchEnd',[]);await asyncio.sleep(.05)

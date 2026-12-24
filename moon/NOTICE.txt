@@ -1,4 +1,4 @@
-달그늘 데모에 쓰인 외부 자료
+달그늘에 쓰인 외부 자료
 
 three.js (https://threejs.org) - MIT License, Copyright 2010-2025 three.js authors
 MakeHuman 기본 인체와 시스템 자산(머리카락, 속눈썹) - CC0 1.0 (https://static.makehumancommunity.org)

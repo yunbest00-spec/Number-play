@@ -62,6 +62,12 @@ export const S={
  whisper(p,v=.5){const o=out(p,4,20,v);if(!o)return;for(let i=0;i<7;i++)hiss(o,1500+Math.random()*2400,5,.04,.09+Math.random()*.08,.7,'bandpass',null,T(i*.16+Math.random()*.05))},
  ding(p){const o=out(p,8,30,.4);if(!o)return;tone(o,1046,.003,.9,.8);tone(o,784,.003,1.2,.8,'sine',null,T(.28))},
  lift(p){const o=out(p,6,24,.5);if(!o)return;tone(o,46,.4,3.2,.9,'sawtooth',62);hiss(o,240,1,.4,3.2,.5)},
+ /** somebody claps, alone in a big room; then it sounds as if others joined in */
+ clap(p){const o=out(p,8,40,.8);if(!o)return;for(let i=0;i<9;i++){const t=T(i*.24+Math.random()*.03);hiss(o,1500,1.1,.002,.05,1,'bandpass',900,t);hiss(o,700,.8,.004,.16,.22,'bandpass',null,t)}for(let i=0;i<46;i++)hiss(o,1100+Math.random()*900,1,.003,.05,.10+.10*(i/46),'bandpass',null,T(1.1+Math.random()*2.3))},
+ /** four notes before an announcement */
+ chime(p){const o=out(p,12,60,.55);if(!o)return;[[660,0],[554,.42],[440,.84],[330,1.26]].forEach(([f,t])=>{for(const[m,v]of[[1,.5],[2.01,.18],[3.02,.07]])tone(o,f*m,.006,.95,v,'sine',null,T(t))})},
+ /** the long iron gate on its rail */
+ gate(p){const o=out(p,9,60,.9);if(!o)return;hiss(o,210,1.2,.25,2.6,.9,'bandpass',150);for(let i=0;i<16;i++)hiss(o,1700+Math.random()*900,9,.004,.09,.5,'bandpass',null,T(.1+i*.16+Math.random()*.04));tone(o,74,.02,.5,1,'sine',44,T(2.55));hiss(o,900,1,.003,.18,.9,'bandpass',300,T(2.55))},
  ring(p){const o=out(p,5,26,.4);if(!o)return;for(let r=0;r<2;r++)for(let i=0;i<10;i++)tone(o,i%2?1320:1056,.004,.055,.5,'triangle',null,T(r*1.1+i*.06))},
  sting(v=1){const o=out(null);for(const f of[92,97.5,138,146.8])tone(o,f,.01,1.7,.22*v,'sawtooth',f*.92);hiss(o,2400,.8,.004,.9,.5*v,'bandpass',500)},
  drip(p){const o=out(p,3,14,.25);if(!o)return;tone(o,1300,.002,.07,.8,'sine',2300)},

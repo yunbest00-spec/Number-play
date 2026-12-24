@@ -104,4 +104,5 @@ def ghost_lock():
     body_part(m,v,(head+neck>.85)&(v[:,1]>H[3][1]+.25),(1,1,1),True);eyes(m,v);c=np.array([0,H[3][1]+.32,H[3][2]+.05]);box(m,c,[.86,.5,.9],bone('head'),(.03,.03,.035),bev=.8)
     hl=strands(v,H,(.26,.27,.29),drop=.55,keep=1,wave=.10)
     f,X,dy=face_tex(sk,(.03,.03,.035),(.28,.12,.15),.3,0,.95);done('g_lock',v,H,[('body',m),('hairL',hl)],f,None,eye_tex((.05,.05,.05),(.90,.89,.86),.22),1.60,y0=v[:13380,1].min())
-for t in todo: globals()['ghost_'+t]()
+if __name__=="__main__":
+  for t in todo: globals()['ghost_'+t]()

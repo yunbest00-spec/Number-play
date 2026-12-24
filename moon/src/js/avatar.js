@@ -1,8 +1,8 @@
 // Dress-up heroes: one skeleton, parts loaded separately, two free colours per garment
-import * as T from 'three';import{V}from'./ver.js';import{Actor,decode,loadTex}from'./chars.js';import{faceMat,Face}from'./face.js';import{wear}from'./extras.js';
+import * as T from 'three';import{V}from'./ver.js';import{Actor,decode,loadTex,mod}from'./chars.js';import{faceMat,Face}from'./face.js';import{wear}from'./extras.js';
 const files={},tex={};
-export const part=n=>files[n]=files[n]||import(V(`./av/${n}.js`)).then(({meta,data})=>({meta,geos:decode(meta,data)}));
-const img=(n,srgb=true)=>tex[n]=tex[n]||loadTex(`./img/${n}`,srgb).then(t=>{t.flipY=false;t.needsUpdate=true;return t});
+export const part=n=>files[n]=files[n]||mod(`./av/${n}.js`).then(({meta,data})=>({meta,geos:decode(meta,data)}),e=>{delete files[n];throw e});
+const img=(n,srgb=true)=>tex[n]=tex[n]||loadTex(`./img/${n}`,srgb).then(t=>{t.flipY=false;t.needsUpdate=true;return t},e=>{delete tex[n];throw e});
 /* garment textures are masks: red = first colour, green = second colour, blue = plain grey */
 export function dye(mat,a,b){mat.userData.a={value:new T.Color(a)};mat.userData.b={value:new T.Color(b)};const u=mat.userData;u.k='D';mat.customProgramCacheKey=()=>u.k;mat.onBeforeCompile=s=>{s.uniforms.dyeA=u.a;s.uniforms.dyeB=u.b;s.fragmentShader='uniform vec3 dyeA,dyeB;\n'+s.fragmentShader.replace('#include <color_fragment>','vec3 mk=diffuseColor.rgb*vColor;diffuseColor.rgb=mk.r*dyeA+mk.g*dyeB+mk.b*vec3(.92);')};return mat}
 export const HAIR={long:'long01',pony:'ponytail01',bob:'bob02',wave:'bob01',braid:'Braid01',mini:'short03',s1:'short01',s2:'short02',s4:'short04'};

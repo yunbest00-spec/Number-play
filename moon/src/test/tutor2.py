@@ -43,7 +43,7 @@ for i in range(70):
     await go(3);await asyncio.sleep(.08)
     if await g.evaluate("!__G.booking&&__G.mode==='play'"): break
 await go(6);await snap('u12');print('10',await g.evaluate("[__G.mode,__G.save.slots.map(s=>[s.k,s.where,s.p.x.toFixed(1),s.p.z.toFixed(1)])]"))
-await g.evaluate("import('./js/saves.js').then(m=>{window.SP=m.spots})");await asyncio.sleep(.2)
+await g.evaluate("import('./js/saves.js').then(m=>{window.SP=m.spots()})");await asyncio.sleep(.2)
 for k in(5,7,2):
     await g.evaluate("k=>{const G=__G,s=SP[k];G.grace=1e9;Object.assign(G.P.p,{x:s.fx,y:s.y,z:s.fz});G.P.cy=G.P.yaw=s.r+Math.PI;run(8)}",k);await press('#bAct')
     for i in range(70):

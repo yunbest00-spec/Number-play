@@ -2,10 +2,10 @@
 import os,sys,re,json,hashlib,shutil,subprocess
 G=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));O=os.path.abspath(sys.argv[1]);ESB='/tmp/esb/node_modules/.bin/esbuild';T='/tmp/bsrc'
 for d in(O,T): shutil.rmtree(d,ignore_errors=True)
-os.makedirs(O+'/js/av');os.makedirs(O+'/js/ch');os.makedirs(O+'/img');os.makedirs(O+'/snd');os.makedirs(O+'/css')
+os.makedirs(O+'/js/av');os.makedirs(O+'/js/ch');os.makedirs(O+'/img');os.makedirs(O+'/snd');os.makedirs(O+'/css');os.makedirs(O+'/bk')
 girl=['long','pony','bob','wave','braid','mini'];boy=['s1','s2','s4','mini','bob']
 av=['h_girl','h_boy']+['hr_girl_'+h for h in girl]+['hr_boy_'+h for h in boy]+[f'bg_{s}_{b}' for s in('girl','boy') for b in('see','full','side')]+[f[:-3] for f in sorted(os.listdir(G+'/js/av')) if f[:2] in('c_','b_')]
-ch=['stalker','g_pool','g_lib','g_plaster','g_face','g_mask','g_lock','g_leg']
+ch=['stalker','g_pool','g_lib','g_plaster','g_face','g_mask','g_lock','g_leg','g_cook','g_curtain']
 img=[f for f in sorted(os.listdir(G+'/img')) if f not in('c_boy.jpg','c_girl.jpg','c_guard.jpg','e_boy.webp','e_girl.webp','e_girl_g.webp','logo_old.webp')]
 mark={}
 def put(src,key,dst):
@@ -14,6 +14,7 @@ for n in av: put(f'{G}/js/av/{n}.js',f'./av/{n}.js',f'{O}/js/av/{n}.js')
 for n in ch: put(f'{G}/js/ch/{n}.js',f'./ch/{n}.js',f'{O}/js/ch/{n}.js')
 for n in img: put(f'{G}/img/{n}',f'./img/{n}',f'{O}/img/{n}')
 for n in sorted(os.listdir(G+'/snd')): put(f'{G}/snd/{n}',f'./snd/{n}',f'{O}/snd/{n}')
+for n in sorted(os.listdir(G+'/bk')): put(f'{G}/bk/{n}',f'./bk/{n}',f'{O}/bk/{n}')
 os.makedirs(T)
 for f in os.listdir(G+'/js'):
     if f.endswith('.js'): shutil.copy(f'{G}/js/{f}',T)
@@ -23,11 +24,11 @@ css=open(G+'/css/style.css').read();open(O+'/css/style.css','w').write(css)
 h=lambda p:hashlib.md5(open(p,'rb').read()).hexdigest()[:8];gj='js/game.js?v='+h(O+'/js/game.js');cs='css/style.css?v='+h(O+'/css/style.css');lg='img/logo.webp?v='+mark['./img/logo.webp']
 x=open(G+'/index.html').read();x=re.sub(r'<script type="importmap">.*?</script>','',x,flags=re.S).replace('href="css/style.css"',f'href="{cs}"').replace('src="js/game.js"',f'src="{gj}"').replace('src="img/logo.webp"',f'src="{lg}"')
 x=x.replace('</body>','<script>addEventListener("load",()=>{if("serviceWorker"in navigator)setTimeout(()=>navigator.serviceWorker.register("sw.js").catch(()=>{}),9000)})</script></body>');open(O+'/index.html','w').write(x)
-m=json.load(open(G+'/manifest.json'));m.update({'id':'./','start_url':'./','scope':'./','description':'밤의 학교에서 휴대폰으로 귀신을 찍는 3D 공포게임 데모'});json.dump(m,open(O+'/manifest.json','w'),ensure_ascii=False,indent=1)
+m=json.load(open(G+'/manifest.json'));m.update({'id':'./','start_url':'./','scope':'./','description':'밤의 학교에서 휴대폰으로 귀신을 찍는 3D 공포게임. 챕터 1'});json.dump(m,open(O+'/manifest.json','w'),ensure_ascii=False,indent=1)
 url=lambda k:('js/'+k[2:] if k[2:5] in('av/','ch/') else k[2:])+'?v='+mark[k]
 lst=[url(k) for k in mark]+[gj,cs]
 # what the very first start needs; everything else is kept as soon as it has been used
-first=['./ch/stalker.js','./av/h_girl.js','./av/hr_girl_pony.js','./av/bg_girl_side.js','./av/c_skin.js','./av/c_uniform.js','./av/c_uskirt.js','./av/c_sneakers.js','./av/b_basic_s.js','./av/h_boy.js','./av/hr_girl_long.js','./av/bg_girl_see.js','./av/hr_girl_bob.js','./av/bg_girl_full.js','./av/hr_boy_s1.js','./av/bg_boy_full.js','./av/c_uniform2.js','./av/c_uniform3.js','./av/c_slacks.js']+['./img/'+n for n in('lm.jpg','atlas.jpg','signs.jpg','c_stalker.jpg','h_girl.webp','h_boy.webp','hr_long.webp','hr_pony.webp','hr_bob.webp','hr_s1.webp','c_uniform2.webp','c_uniform3.webp','c_slacks.webp','hair.png','c_uniform.webp','c_uskirt.webp','logo.webp','icon192.png','brick.jpg','ceil.jpg','paint.jpg','panel.jpg','slat.jpg','terrazzo.jpg','tile.jpg','trim.jpg','vinyl.jpg','wood.jpg','wtile.jpg')]+['./snd/'+n for n in sorted(os.listdir(G+'/snd'))]
+first=['./ch/stalker.js','./av/h_girl.js','./av/hr_girl_pony.js','./av/bg_girl_side.js','./av/c_skin.js','./av/c_uniform.js','./av/c_uskirt.js','./av/c_sneakers.js','./av/b_basic_s.js','./av/h_boy.js','./av/hr_girl_long.js','./av/bg_girl_see.js','./av/hr_girl_bob.js','./av/bg_girl_full.js','./av/hr_boy_s1.js','./av/bg_boy_full.js','./av/c_uniform2.js','./av/c_uniform3.js','./av/c_slacks.js']+['./img/'+n for n in('lm.jpg','atlas.jpg','signs.jpg','c_stalker.jpg','h_girl.webp','h_boy.webp','hr_long.webp','hr_pony.webp','hr_bob.webp','hr_s1.webp','c_uniform2.webp','c_uniform3.webp','c_slacks.webp','hair.png','c_uniform.webp','c_uskirt.webp','logo.webp','icon192.png','brick.jpg','ceil.jpg','paint.jpg','panel.jpg','slat.jpg','terrazzo.jpg','tile.jpg','trim.jpg','vinyl.jpg','wood.jpg','wtile.jpg')]+['./bk/b1.bin']+['./snd/'+n for n in sorted(os.listdir(G+'/snd'))]
 core=['./','manifest.json',gj,cs]+[url(k) for k in first]
 open(O+'/sw.js','w').write('''// 달그늘: keeps the game on the phone. A file is fetched again only when its mark (?v=) changes.
 const NAME='dalgeuneul',CORE=%s,LIST=%s;
@@ -38,7 +39,7 @@ self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.
  if(r.mode==='navigate'){e.respondWith(fetch(r,{cache:'no-cache'}).then(a=>{if(a.ok){const b=a.clone();caches.open(NAME).then(c=>c.put(abs('./'),b))}return a}).catch(()=>caches.open(NAME).then(c=>c.match(abs('./')))));return}
  e.respondWith(caches.open(NAME).then(c=>c.match(r).then(m=>m||fetch(r).then(a=>{if(a.ok&&a.status===200&&r.url.includes('?v='))c.put(r,a.clone());return a}))))});
 '''%(json.dumps(core),json.dumps(lst)))
-open(O+'/NOTICE.txt','w').write('''달그늘 데모에 쓰인 외부 자료
+open(O+'/NOTICE.txt','w').write('''달그늘에 쓰인 외부 자료
 
 three.js (https://threejs.org) - MIT License, Copyright 2010-2025 three.js authors
 MakeHuman 기본 인체와 시스템 자산(머리카락, 속눈썹) - CC0 1.0 (https://static.makehumancommunity.org)

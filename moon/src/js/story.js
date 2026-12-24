@@ -37,12 +37,12 @@ const stain=(kind,w,h,x,y,z,r)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rot
 // ---- one child
 const v1=V(),v2=V(),v3=V(),v4=V(),q1=new T.Quaternion(),q2=new T.Quaternion();
 /** bends shoulder and elbow so that the wrist comes to a point of the world */
-function reach(a,s,t,w,out){const P=a.b[B['arm'+s]],F=a.b[B['fore'+s]],H=a.b[B['hand'+s]],k=a.root.scale.x,l1=F.position.length()*k,l2=H.position.length()*k;
+export function reach(a,s,t,w,out){const P=a.b[B['arm'+s]],F=a.b[B['fore'+s]],H=a.b[B['hand'+s]],k=a.root.scale.x,l1=F.position.length()*k,l2=H.position.length()*k;
  P.parent.updateWorldMatrix(true,false);P.updateMatrixWorld(true);const o=P.getWorldPosition(v1),d=v2.copy(t).sub(o),D=Math.max(.06,Math.min(d.length(),(l1+l2)*.992));d.normalize();const c=(l1*l1+D*D-l2*l2)/(2*l1*D),sn=Math.sqrt(Math.max(0,1-c*c)),p=v3.copy(out).addScaledVector(d,-out.dot(d)).normalize(),e=v4.copy(d).multiplyScalar(c).addScaledVector(p,sn).normalize();
  P.parent.getWorldQuaternion(q1).invert();q2.setFromUnitVectors(v2.copy(F.position).normalize(),e.applyQuaternion(q1));P.quaternion.slerp(q2,w);P.updateMatrixWorld(true);
  F.getWorldPosition(v1);v2.copy(t).sub(v1).normalize();P.getWorldQuaternion(q1).invert();v2.applyQuaternion(q1);q2.setFromUnitVectors(v3.copy(H.position).normalize(),v2);F.quaternion.slerp(q2,w);F.updateMatrixWorld(true)}
 /** turns the hand: fingers point along f, thumb = where the thumb goes */
-const mt4=new T.Matrix4(),hx=V(),hy=V(),hz=V();function grip(a,s,f,thumb,w){const H=a.b[B['hand'+s]];hy.copy(f).normalize().negate();hz.copy(thumb).addScaledVector(hy,-thumb.dot(hy)).normalize();hx.crossVectors(hy,hz);mt4.makeBasis(hx,hy,hz);H.parent.getWorldQuaternion(q1).invert();q2.setFromRotationMatrix(mt4).premultiply(q1);H.quaternion.slerp(q2,w);H.updateMatrixWorld(true)}
+const mt4=new T.Matrix4(),hx=V(),hy=V(),hz=V();export function grip(a,s,f,thumb,w){const H=a.b[B['hand'+s]];hy.copy(f).normalize().negate();hz.copy(thumb).addScaledVector(hy,-thumb.dot(hy)).normalize();hx.crossVectors(hy,hz);mt4.makeBasis(hx,hy,hz);H.parent.getWorldQuaternion(q1).invert();q2.setFromRotationMatrix(mt4).premultiply(q1);H.quaternion.slerp(q2,w);H.updateMatrixWorld(true)}
 class Kid{
  constructor(a,i,name,col,v){this.a=a;this.i=i;this.name=name;this.col=col;this.v=v;this.st='idle';this.sp=0;this.lean=0;this.gl=0;this.hR=null;this.hL=null;this.wR=this.wL=0;this.at=null;this.yaw=this.pit=0;this.y=0;this.k=0;this.jolt=0;this.sway=Math.random()*9;this.bag=null;for(const n in a.part)if(/^b_/.test(n))this.back=a.part[n]}
  put(x,z,r){this.a.root.position.set(x,this.y,z);this.a.root.rotation.y=r;this.probe();return this}

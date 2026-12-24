@@ -1,5 +1,5 @@
 // Save points: a candle on a small desk and the attendance book. Who writes the own name there is not forgotten.
-import*as T from'three';import{SAVES,FH,NAMES}from'./level.js';import{setProbe}from'./world.js';
+import*as T from'three';import*as L from'./level.js';import{setProbe}from'./world.js';
 const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
 const glowT=()=>tex(128,128,g=>{const q=g.createRadialGradient(64,64,1,64,64,64);q.addColorStop(0,'rgba(255,216,150,1)');q.addColorStop(.14,'rgba(255,172,86,.55)');q.addColorStop(.42,'rgba(255,128,46,.19)');q.addColorStop(1,'rgba(255,100,24,0)');g.fillStyle=q;g.fillRect(0,0,128,128)});
 const flameT=()=>tex(64,128,g=>{const q=g.createRadialGradient(32,84,2,32,74,46);q.addColorStop(0,'rgba(255,252,232,1)');q.addColorStop(.25,'rgba(255,214,120,.95)');q.addColorStop(.6,'rgba(255,140,40,.45)');q.addColorStop(1,'rgba(255,100,20,0)');g.fillStyle=q;g.beginPath();g.moveTo(32,6);g.bezierCurveTo(54,58,52,112,32,118);g.bezierCurveTo(12,112,10,58,32,6);g.fill()});
@@ -13,14 +13,14 @@ const desk=e=>{e.box(0,.70,0,.62,.032,.42,WD,'wood');e.box(0,.56,0,.56,.02,.36,D
  e.box(-.07,.732,.035,.37,.010,.262,[.20,.07,.06],'cloth');for(const s of[-1,1])e.box(-.07+s*.088,.742,.035,.172,.010,.244,[.90,.86,.76]);
  e.cyl(.215,.732,-.10,.052,.010,[.56,.50,.40],14,'metal');e.cyl(.215,.742,-.10,.021,.074,IV,14,'white',.019);e.rod([.215,.815,-.10],[.215,.828,-.10],.0014,[.05,.04,.03]);e.rod([.10,.757,.115],[.19,.760,.045],.0045,[.62,.07,.05])};
 /** names and places: i, n (for the player), x y z r, fx fz = where one stands to write */
-export const spots=SAVES.map(([room,f,x,z,r,n],i)=>({i,room,f,n:n||NAMES[room],x,y:f*FH,z,r,fx:x+Math.sin(r)*.74,fz:z+Math.cos(r)*.74}));
-export function buildSaves(scene,mesh,save){
+export const spots=()=>L.SAVES.map(([room,f,x,z,r,n],i)=>({i,room,f,n:n||L.NAMES[room],x,y:f*L.FH,z,r,fx:x+Math.sin(r)*.74,fz:z+Math.cos(r)*.74}));
+export function buildSaves(into,mesh,save){const scene=new T.Group();into.add(scene);
  const pm=new T.MeshBasicMaterial({map:pageT(save),color:0xd09a62}),gt=glowT(),gm=new T.MeshBasicMaterial({map:gt,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),wm=gm.clone(),fm=new T.SpriteMaterial({map:flameT(),toneMapped:false,blending:T.AdditiveBlending,depthWrite:false,transparent:true}),hm=new T.SpriteMaterial({map:gt,toneMapped:false,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.5});
- const pg=new T.PlaneGeometry(.340,.232).rotateX(-Math.PI/2),fg=new T.PlaneGeometry(2.7,2.7).rotateX(-Math.PI/2),list=spots.map(s=>{const o=SAVES[s.i],g=new T.Group();g.position.set(s.x,s.y,s.z);g.rotation.y=s.r;const d=mesh(desk);setProbe(d.material,s.x,s.y+.5,s.z,1.3);
+ const pg=new T.PlaneGeometry(.340,.232).rotateX(-Math.PI/2),fg=new T.PlaneGeometry(2.7,2.7).rotateX(-Math.PI/2),list=spots().map(s=>{const o=L.SAVES[s.i],g=new T.Group();g.position.set(s.x,s.y,s.z);g.rotation.y=s.r;const d=mesh(desk);setProbe(d.material,s.x,s.y+.5,s.z,1.3);
   // the candle warms its own desk: more from above and from the side of the flame
   d.material.userData.P.value.forEach((v,k)=>{const q=k===2?.62:k===3?.03:.16;v.x+=q;v.y+=q*.56;v.z+=q*.22});g.add(d);
   const p=new T.Mesh(pg,pm);p.position.set(-.07,.7535,.035);g.add(p);const a=new T.Mesh(fg,gm);a.position.set(.1,.012,.32);a.renderOrder=1;g.add(a);const w=o[6]||[2.3,.26],b=new T.Mesh(new T.PlaneGeometry(w[0],1.9),wm);if(w[0]<1){const u=b.geometry.attributes.uv,k=w[0]/2.3;for(let i=0;i<4;i++)u.setX(i,.5+.09+(u.getX(i)-.5)*k)}b.position.set(w[0]<1?0:.215,1.02,-w[1]+.014);b.renderOrder=1;if(w[0])g.add(b);
   const f=new T.Sprite(fm);f.position.set(.215,.853,-.10);f.scale.set(.040,.082,1);g.add(f);const h=new T.Sprite(hm);h.position.set(.20,.86,.02);h.scale.set(.80,.80,1);g.add(h);s.g=g;s.fl=f;s.h=h;scene.add(g);return s});
- let flare=0;return{list,flare(){flare=1},names(){pm.map.dispose();pm.map=pageT(save);pm.needsUpdate=true},
+ let flare=0;return{list,flare(){flare=1},dispose(){into.remove(scene);scene.traverse(o=>{if(o.geometry)o.geometry.dispose()});for(const t of[pm.map,gt,fm.map])t.dispose();for(const m of[pm,gm,wm,fm,hm])m.dispose()},names(){pm.map.dispose();pm.map=pageT(save);pm.needsUpdate=true},
   show(v){for(const s of list)s.g.visible=v},
   tick(t,dt,p){flare=Math.max(0,flare-dt*.7);const k=1+.10*Math.sin(t*9)+.07*Math.sin(t*23.7)+.05*Math.sin(t*3.1)+flare*.9;gm.opacity=.46*k;wm.opacity=.52*k;hm.opacity=.60*k;for(const s of list){if(Math.abs(s.y-p.y)>2.6){s.g.visible=false;continue}s.g.visible=true;s.fl.scale.set(.040*(1+flare*.35),.082*(1+.10*Math.sin(t*9+s.i)+.06*Math.sin(t*21+s.i*2)+flare*.5),1)}}}}

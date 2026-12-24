@@ -28,7 +28,7 @@ def room(x,wet=.20):
     for d,g in((.013,.34),(.021,.25),(.034,.20),(.047,.13)): k=int(d*SR);e[k:]+=y[:-k]*g
     return y+e*wet*1.6+fftconvolve(y,IR)[:len(y)]*wet*1.15
 # speaker: voice number, size (raises pitch and mouth together), pace
-WHO=dict(A=(3,1.18,1.0),C=(1,1.15,.97),B=(4,1.25,1.03),G=(0,1.22,1.0),M=(5,1.36,1.0),X=(4,.93,.80),Y=(3,1.0,.78))
+WHO=dict(A=(3,1.18,1.0),C=(1,1.15,.97),B=(4,1.25,1.03),G=(0,1.22,1.0),M=(5,1.36,1.0),V=(3,1.0,.95),X=(4,.93,.80),Y=(3,1.0,.78))
 def line(text,who,wh=.5,speed=1.,wet=.2,seed=1,db=-20.):
     sid,k,sp=WHO[who];x,sr=say(text,sid,speed*sp/k,16);x=trim(x,sr);y=rs(x,sr,sr*k);y=rs(y,SR,sr);y=y/max(1e-6,np.abs(y).max())*.5
     if wh>0:
@@ -57,6 +57,16 @@ L_=dict(a1=('아, 조용히 좀 해! 경비 아저씨한테 들키겠다.','A',1
  b2=('큰 불은 켜지 마. 스탠드만 켜.','B',.5,1.),c2=('초는 내가 가져왔어.','C',.5,1.),a2=('종이랑 빨간 펜. 꼭 빨간색이어야 한대.','A',.5,1.),b3=('그 휴대폰은 뭐야?','B',.5,1.),a3=('분실물 상자에 있던 거. 주인이 없대.','A',.5,1.),a4=('명심해. 끝날 때까지, 절대로 손 놓으면 안 돼.','A',.6,.92),
  c3=('움직인다. 진짜 움직여!','C',.65,1.),b4=('크크크크! 내가 했는데? 표정 봐, 대박!','B',.12,1.05),a6=('야! 심장 떨어지는 줄 알았잖아!','A',.12,1.05),c5=('또 장난치면 죽어, 진짜.','C',.2,1.),b5=('알았어, 알았어. 이번엔 진짜 안 할게.','B',.4,1.),
  c6=('구? 해?','C',.5,.8),b6=('아니야! 이번엔 진짜 나 아니라고! 손에 힘도 안 줬어!','B',.12,1.06),a7=('그럼, 누가 쓴 거야?','A',.85,.85),c7=('불이, 왜 이래?','C',.7,.95),a8=('손 놓지 마! 놓으면 안 돼!','A',.12,1.06))
+def wire(y,lo=420,hi=3300,dr=2.2,hum=.004):
+    """through an old loudspeaker or a telephone"""
+    y=sosfilt(butter(3,[lo/(SR/2),hi/(SR/2)],'band',output='sos'),y);y=np.tanh(y/max(1e-6,np.abs(y).max())*dr)/dr;t=np.arange(len(y))/SR;y=y+hum*np.sign(np.sin(2*np.pi*120*t))+np.random.default_rng(2).normal(size=len(y))*hum*.8;return y
+def hallway(y,k=.55,d=1.6):
+    t=np.arange(int(SR*d))/SR;h=np.random.default_rng(5).normal(size=len(t))*np.exp(-t/(d*.24));h=sosfilt(butter(1,[300/(SR/2),2600/(SR/2)],'band',output='sos'),h);h/=np.sqrt((h**2).sum());y=np.r_[y,np.zeros(int(SR*d*.6))];return y*.8+fftconvolve(y,h)[:len(y)]*k
+# chapter 1 after the first two floors
+NEW=dict(d1=('아, 아. 마이크 테스트.','B',0.,.95,'pa'),d2=('야, 너 아직 학교야? 문이 다 잠겼어. 오 학년 교실로 올라와.','B',0.,.90,'pa'),d3=('근데, 너 뒤에, 누구야?','B',.12,.80,'pa'),
+ e1=('내 이름이, 생각이 안 나.','C',.75,.80,'hall'),e2=('얼굴이 사진에 남아야, 이름이 돌아온대.','A',.70,.85,'hall'),e3=('다 찍었어? 그럼 나가. 뒤돌아보지 말고.','A',.70,.88,'hall'),
+ f1=('나야. 나, 집에 왔는데.','A',.25,.92,'tel'),f2=('우리 아파트 승강기에, 없는 층이, 하나 더 있어.','A',.35,.85,'tel'),f3=('거기서 누가, 자꾸 내 이름을 불러.','A',.55,.80,'tel'))
+HERO=dict(q1=('어? 여기, 삼층인데.',.45,.92),q2=('교문이다! 조금만 더!',.15,1.05),q3=('왜, 안 따라오지?',.45,.85),q4=('여보세요?',.2,.92),q5=('너 괜찮아? 지금 어디야?',.15,1.),q6=('여보세요? 여보세요!',.1,1.))
 if __name__=='__main__':
     from hear import hear
     o={};G='/home/claude/game/'
@@ -67,6 +77,12 @@ if __name__=='__main__':
         for k,t in(('all1',[('분신사바.',1.0),('분신사바.',1.0),('오셨으면.',.80),('동그라미를 그려 주세요.',1.75)]),('all2',[('분신사바.',1.0),('분신사바.',1.0),('누구세요?',.85),('무엇을 원하세요?',1.25)])): o[k+s.lower()]=(all_(t,.5,s),' '.join(q for q,_ in t))
     sc=line('꺄악!','C',0,1.,.3,db=-15.);sc=add(sc,line('꺄아악!','A',0,1.,.3,db=-15.),int(.05*SR),.9);o['yell']=(np.tanh(sc*.9),'꺄악')
     for k,t,w,wh,sp in(('g_mask1','나, 예뻐?','X',.35,.85),('g_mask2','거짓말.','X',.35,.8),('g_mask3','그럼, 너도 똑같이 만들어 줄게.','X',.4,.95),('g_mask4','대답해.','X',.35,.85),('g_leg','내 다리 내놔!','X',.25,1.),('g_tag','무궁화 꽃이, 피었습니다.','Y',.3,1.),('g_help','구해 줘.','X',.9,.7),('g_shoot','찍어 줘.','X',.95,.7)): o[k]=(ghost(t,w,wh,sp),t)
+    for k,(t,w,wh,sp,fx) in NEW.items():
+        y=line(t,w,wh,sp,0. if fx!='hall' else .1);y=hallway(wire(y,360,4200,1.5,.002)*1.1,.34,1.6) if fx=='pa' else wire(y,380,3300,1.8)*1.1 if fx=='tel' else hallway(y,.5);o[k]=(np.tanh(y),t)
+    for k,(t,wh,sp) in HERO.items():
+        for s in 'GM': o[k+s.lower()]=(line(t,s,wh,sp),t)
+    for k,t,sp in(('l_up','올라갑니다.',.92),('l_down','내려갑니다.',.92),('l_over','정원이, 초과되었습니다.',.88),('l_one','한 명은, 내려 주세요.',.80),('l_open','문이 열립니다.',.92)): o[k]=(np.tanh(hallway(wire(line(t,'V',0.,sp,0.),300,5200,1.3,.001),.18,.7)),t)
+    for k,t,w,wh,sp in(('g_cook','많이 먹어야지. 남기면, 안 돼.','X',.3,.88),('g_clap','박수. 박수 쳐 줘.','Y',.45,.80),('g_run','받아! 바통 받아!','Y',.08,1.0),('g_thanks','고마워.','X',.9,.75)): o[k]=(ghost(t,w,wh,sp),t)
     S=[np.zeros(int(SR*.1))];p=len(S[0]);T={}
     for k,(y,t) in o.items():
         y=y[:max(1,np.where(np.abs(y)>.0035)[0][-1]+int(.05*SR))];n=int(SR*.03);y=y.copy();y[:120]*=np.linspace(0,1,120);y[-n:]*=np.linspace(1,0,n);print(k.ljust(8),round(len(y)/SR,2),t,'|',hear(y,SR));T[k]=[round(p/SR,3),round(len(y)/SR,3)];S+=[y,np.zeros(int(SR*.12))];p+=len(y)+int(SR*.12)
