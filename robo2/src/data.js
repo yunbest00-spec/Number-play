@@ -14,7 +14,7 @@ export const armEl=(id,k)=>SIG[k]&&SIG[k].id===id?SIG[k].el:ARM[id]?ARM[id].el:i
 export const strongVs=e=>Object.keys(EL).find(k=>EL[k].beats===e);
 export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'적이 적고 느려요. 합체는 버튼 하나로'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,quiz:4,pen:10,desc:'합체할 때 4초 안에 문제를 풀어요. 틀리면 10초 기다려요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,quiz:3,pen:15,desc:'적이 많고 빨라요. 합체 문제는 3초, 틀리면 15초 기다려요'}};
 export const HERO={
- police:{n:'폴리스',el:'bolt',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:130,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,tr:['치명타가 잘 터진다','대시를 자주 쓴다'],cr:.08,dsh:.5,feat:'빠른 칼솜씨',st:[3,3,5],
+ police:{n:'폴리스',el:'bolt',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:150,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,tr:['치명타가 잘 터진다','대시를 자주 쓴다'],cr:.08,dsh:.5,feat:'빠른 칼솜씨',st:[3,3,5],
   combo:[{st:'atk1',d:.42,hit:.40,r:142,a:2.1,m:1,kb:80,lg:80},{st:'atk2',d:.42,hit:.40,r:150,a:2.5,m:1.1,kb:90,lg:80},{st:'atk3',d:.62,hit:.46,r:158,a:7,m:1.7,kb:210,lg:60,spin:1},{st:'atk4',d:.92,hit:.53,r:176,a:7,m:2.9,kb:330,lg:130,big:1}],
   combo2:[{st:'atk5',d:.48,hit:.40,r:152,a:2.1,m:1.15,kb:90,lg:80,up:330},{st:'atk1',d:.42,hit:.40,r:150,a:2.1,m:1.3,kb:110,lg:110},{st:'atk7',d:.64,hit:.47,r:156,a:4.4,m:2,kb:400,lg:90,kick:1}],
   crit:{st:'atk9',n:'번개 일섬',d:1.0,hit:.44,r:150,a:7,m:5.4,kb:260,lg:0,dash:320,ds:[.31,.43],crit:1,big:1},
@@ -34,7 +34,7 @@ export const HERO={
   combo2:[{st:'atk5',d:.52,hit:.42,r:154,a:2,m:1.2,kb:90,lg:60,up:380},{st:'atk6',d:.64,hits:[.42,.58],r:170,a:7,spin:1,m:.85,kb:170,lg:60},{st:'atk7',d:.80,hits:[.26,.47,.70],r:214,thr:72,m:.68,kb:80,lg:150}],
   crit:{st:'atk9',n:'얼음 용권 드릴',d:1.06,hits:[.36,.46,.56,.66,.76],r:140,a:7,m:1.15,kb:120,lg:0,dash:330,ds:[.30,.70],crit:1,big:1},
   sk:[{id:'drill',n:'드릴 돌격',cd:8,ic:'drill'},{id:'nova',n:'중력 폭발',cd:11,ic:'nova'}]},
- jet:{n:'제트 윙',el:'light',tag:'전투기 로봇',col:'#ff6a5a',rgb:'255,215,130',at:'pol',s:.30,h:148,r:25,hp:140,spd:248,dmg:12,cd:'c_jet',face:[260,40,56],start:'drone',need:12,tr:['날아올라 폭격한다 (체력 15 사용)','바닥 불과 얼음을 밟지 않는다'],air:1,pk:1.4,feat:'멀리서 총을 쏜다',st:[3,3,5],aim:470,
+ jet:{n:'제트 윙',el:'light',tag:'전투기 로봇',col:'#ff6a5a',rgb:'255,215,130',at:'pol',s:.30,h:148,r:25,hp:125,spd:248,dmg:14,df:1.08,cd:'c_jet',face:[260,40,56],start:'drone',need:12,tr:['날아올라 폭격한다 (체력 15 사용)','바닥 불과 얼음을 밟지 않는다'],air:1,pk:1.4,feat:'멀리서 총을 쏜다',st:[3,3,5],aim:470,
   combo:[{st:'atk1',d:.62,hits:[.28,.46,.64],r:400,a:.3,m:.62,kb:60,lg:0,gun:{n:1,sp:.05}},{st:'atk2',d:.80,hits:[.28,.41,.54,.67],r:380,a:.3,m:.52,kb:70,lg:0,gun:{n:2,sp:.22,sw:[-.45,.45]}},{st:'atk3',d:1.02,hit:.545,r:400,a:.3,m:2.6,kb:260,lg:0,big:1,gun:{n:1,big:1,boom:92}}],
   combo2:[{st:'atk5',d:.74,hit:.50,r:430,a:.3,m:2.3,kb:240,lg:0,gun:{n:1,big:1,pc:9}},{st:'atk6',d:.90,hits:[.28,.38,.48,.58,.68],r:330,a:7,spin:1,m:.62,kb:120,lg:0,gun:{n:6,sp:TAU,ring:1}},{st:'atk7',d:.96,hits:[.40,.54],r:400,a:.3,m:.95,kb:200,lg:0,big:1,gun:{mis:3}}],
   crit:{st:'atk9',n:'급강하 폭격',d:1.24,hits:[.34,.42,.50,.58,.66,.74],r:150,a:7,m:1.5,kb:320,lg:0,dash:470,ds:[.30,.76],up:300,crit:1,big:1},
@@ -264,21 +264,34 @@ export const ITUP={heal:['체력 회복',l=>35+7*l+'%'],bomb:['폭탄 피해',l=
 export const step3=([t,v],l,mx,nw)=>`${t}<var>${l>=mx?v(l):nw&&!l?`<ins>${v(1)}</ins>`:`${v(l)} → <ins>${v(l+1)}</ins>`}</var>`;
 // parts of a robot, tuned in the garage: g group, s what it gives at level l, m highest level, c price factor
 const pc=(a,u='%',s='+')=>l=>s+(Math.round(a*l*10)/10)+u;
-export const PARTG=[['atk','공격','fist'],['ult','필살','nova'],['def','방어','shield'],['mov','기동','dash'],['mrg','합체','link']];
+// six stats, 5 weak / 10 middling / 15 strong at the start (sixty in all for everyone). Five parts to a stat, three levels to a part:
+// every level is one point, so a stat ends at 20, 25 or 30. Each part also brings a small extra of its own (level x q goes into the old formulas)
+export const STAT=[['atk','공격력','fist','#ff7a5a'],['spd','스피드','bolt','#4ad0ff'],['def','방어력','shield','#5affea'],['hp','체력','heart','#7dff9a'],['ski','스킬','nova','#c79aff'],['gol','골드','gear','#ffd23c']];
+export const ST0={police:[10,10,10,10,10,10],dozer:[15,5,15,15,5,5],fork:[15,5,10,15,10,5],spike:[15,10,5,10,15,5],jet:[15,15,5,5,15,5],panzer:[10,5,15,15,10,5]};
+export const STD={atk:'공격할 때 주는 피해',spd:'공격 속도와 이동 속도',def:'맞았을 때 덜 아프기',hp:'버틸 수 있는 힘',ski:'스킬 피해와 차는 속도',gol:'싸워서 얻는 톱니의 양'};
+export const PLV=3;
 export const PART={
- atk:{g:'atk',n:'파워 모터',ic:'fist',s:['공격력',pc(10)],m:15,c:1},crt:{g:'atk',n:'조준 렌즈',ic:'aim',s:['치명타 확률',pc(1.5)],m:10,c:.8},crd:{g:'atk',n:'파쇄 톱날',ic:'saw',s:['치명타 피해',pc(10)],m:10,c:.7},rng:{g:'atk',n:'확장 팔',ic:'range',s:['모든 범위',pc(2.5)],m:10,c:.8},els:{g:'atk',n:'속성 코어',ic:'star',s:['약점 속성 피해',l=>(1.5+.04*l).toFixed(2).replace(/0$/,'')+'배'],m:10,c:.8},bos:{g:'atk',n:'대형 망치',ic:'up',s:['두목 피해',pc(5)],m:10,c:.9},
- ult:{g:'ult',n:'필살 엔진',ic:'nova',s:['필살기 피해',pc(8)],m:12,c:.8},sk:{g:'ult',n:'냉각 팬',ic:'clock',s:['필살기 대기',pc(4,'%','-')],m:10,c:1},arm:{g:'ult',n:'스킬 회로',ic:'zap',s:['스킬 피해',pc(8)],m:12,c:.9},acd:{g:'ult',n:'고속 장전기',ic:'spin',s:['스킬 대기',pc(2,'%','-')],m:10,c:.9},sts:{g:'ult',n:'속성 증폭기',ic:'snow',s:['얼림·화상·기절 시간',pc(6)],m:10,c:.6},beg:{g:'ult',n:'예열 장치',ic:'fire',s:['전용 스킬 시작',l=>`${1+l}레벨`],m:3,c:5},
- hp:{g:'def',n:'특수 장갑판',ic:'shield',s:['체력',pc(12)],m:15,c:1},def:{g:'def',n:'충격 흡수판',ic:'pod',s:['받는 피해',pc(2.5,'%','-')],m:10,c:1},rep:{g:'def',n:'수리 드론',ic:'copter',s:['5초마다 회복',pc(.4)],m:10,c:.9},grd:{g:'def',n:'비상 방패',ic:'lock',s:['위험할 때 무적',l=>l?1+.5*l+'초':'없음'],m:8,c:.8},kbk:{g:'def',n:'안전 에어백',ic:'back',s:['맞은 뒤 무적 시간',pc(8)],m:8,c:.7},hea:{g:'def',n:'응급 키트',ic:'heart',s:['모든 회복량',pc(6)],m:10,c:.6},
- spd:{g:'mov',n:'터보 엔진',ic:'bolt',s:['이동 속도',pc(3)],m:10,c:.9},dsh:{g:'mov',n:'대시 부스터',ic:'dash',s:['대시·점프·방어·비행 대기',pc(5,'%','-')],m:10,c:.7},ram:{g:'mov',n:'돌진 범퍼',ic:'car',s:['대시·점프·폭격 피해',pc(40)],m:10,c:.7},mag:{g:'mov',n:'자석 코일',ic:'magnet',s:['줍는 범위',pc(10)],m:10,c:.6},exp:{g:'mov',n:'학습 칩',ic:'book',s:['경험치',pc(3)],m:10,c:.9},ger:{g:'mov',n:'톱니 분류기',ic:'gear',s:['싸워서 얻는 톱니',pc(6)],m:10,c:.9},
- gau:{g:'mrg',n:'합체 충전판',ic:'charge',s:['합체 게이지 속도',pc(5)],m:10,c:.9},tim:{g:'mrg',n:'대용량 연료통',ic:'clock',s:['합체 시간',l=>22+l+'초'],m:10,c:.8},gat:{g:'mrg',n:'합체 출력기',ic:'fist',s:['합체 로봇 공격력',pc(6)],m:10,c:.9},gdf:{g:'mrg',n:'합체 장갑',ic:'shield',s:['합체 중 받는 피해',pc(4,'%','-')],m:10,c:.8},gcd:{g:'mrg',n:'합체 냉각기',ic:'spin',s:['합체 로봇 필살기 대기',pc(3,'%','-')],m:10,c:.8},fin:{g:'mrg',n:'초필살 코어',ic:'nova',s:['초필살기 피해',pc(12)],m:10,c:.8}};
-export const partCost=(k,l)=>Math.round(PART[k].c*(30+20*l+12*l*l)/5)*5;
+ els:{g:'atk',n:'파워 모터',ic:'fist',s:['약점 공격 피해',l=>(1.5+.12*l).toFixed(2).replace(/0$/,'')+'배'],q:3},crt:{g:'atk',n:'조준 렌즈',ic:'aim',s:['치명타 확률',pc(4.5)],q:3},crd:{g:'atk',n:'파쇄 톱날',ic:'saw',s:['치명타 피해',pc(30)],q:3},rng:{g:'atk',n:'확장 팔',ic:'range',s:['모든 범위',pc(7.5)],q:3},bos:{g:'atk',n:'대형 망치',ic:'up',s:['두목 피해',pc(15)],q:3},
+ dsh:{g:'spd',n:'대시 부스터',ic:'dash',s:['대시·점프 대기',pc(15,'%','-')],q:3},ram:{g:'spd',n:'돌진 범퍼',ic:'car',s:['대시·점프 피해',pc(120)],q:3},ddg:{g:'spd',n:'회피 장치',ic:'wind',s:['공격 피할 확률',pc(4)],q:1},gau:{g:'spd',n:'합체 충전판',ic:'charge',s:['합체 게이지 속도',pc(15)],q:3},mag:{g:'spd',n:'자석 코일',ic:'magnet',s:['경험치·톱니 줍는 범위',pc(30)],q:3},
+ grd:{g:'def',n:'비상 방패',ic:'lock',s:['위험할 때 무적',l=>l?1+l+'초':'없음'],q:2},kbk:{g:'def',n:'안전 에어백',ic:'back',s:['맞은 뒤 무적',pc(20)],q:2.5},gdf:{g:'def',n:'합체 장갑',ic:'link',s:['합체 중 받는 피해',pc(12,'%','-')],q:3},bdf:{g:'def',n:'두목 방패',ic:'shield',s:['두목전 받는 피해',pc(6,'%','-')],q:1},thn:{g:'def',n:'가시 장갑',ic:'star',s:['맞으면 반격 피해',pc(60)],q:1},
+ rep:{g:'hp',n:'수리 드론',ic:'copter',s:['5초마다 회복',pc(1.2)],q:3},hea:{g:'hp',n:'응급 키트',ic:'heart',s:['모든 회복량',pc(18)],q:3},lvh:{g:'hp',n:'재생 회로',ic:'zap',s:['레벨 오르면 회복',pc(4)],q:1},tim:{g:'hp',n:'대용량 연료통',ic:'clock',s:['합체 시간',l=>22+3*l+'초'],q:3},mhp:{g:'hp',n:'합체 심장',ic:'link',s:['합체하면 회복',pc(15)],q:1},
+ beg:{g:'ski',n:'예열 장치',ic:'fire',s:['전용 스킬 시작',l=>`${1+l}레벨`],q:1},sts:{g:'ski',n:'속성 증폭기',ic:'snow',s:['얼림·화상 시간',pc(18)],q:3},fin:{g:'ski',n:'초필살 코어',ic:'nova',s:['초필살기 피해',pc(36)],q:3},gcd:{g:'ski',n:'합체 냉각기',ic:'spin',s:['합체 필살기 대기',pc(9,'%','-')],q:3},gat:{g:'ski',n:'합체 출력기',ic:'fist',s:['합체 공격력',pc(18)],q:3},
+ exp:{g:'gol',n:'학습 칩',ic:'book',s:['경험치',pc(9)],q:3},chs:{g:'gol',n:'황금 열쇠',ic:'lock',s:['상자마다 톱니',l=>`+${10*l}개`],q:1},drp:{g:'gol',n:'행운 자석',ic:'magnet',s:['아이템 나올 확률',pc(20)],q:1},pig:{g:'gol',n:'톱니 저금통',ic:'gear',s:['판 보너스 톱니',pc(20)],q:1},glv:{g:'gol',n:'행운 장갑',ic:'coin',s:['가위바위보 코인',l=>`+${3*l}개`],q:1}};
+// the price goes by how many points this stat already has
+export const partCost=n=>Math.round((30+15*n+6*n*n)/5)*5;
+export const ptsOf=(up,g)=>{let n=0;for(const k in PART)if(PART[k].g===g)n+=up[k]||0;return n};
+// what the points do: a added points, v the whole value
+export const STF={atk:a=>1+.10*a,spd:a=>1+.018*a,mv:a=>1+.015*a,def:a=>1-.02*a,hp:a=>1+.09*a,ski:v=>1+.04*(v-10),cd:v=>1-.015*(v-10),gol:v=>1+.05*(v-10)};
+// prices of the parts before version 15, to give every gear back
+const P0={atk:1.0,crt:0.8,crd:0.7,rng:0.8,els:0.8,bos:0.9,ult:0.8,sk:1.0,arm:0.9,acd:0.9,sts:0.6,beg:5.0,hp:1.0,def:1.0,rep:0.9,grd:0.8,kbk:0.7,hea:0.6,spd:0.9,dsh:0.7,ram:0.7,mag:0.6,exp:0.9,ger:0.9,gau:0.9,tim:0.8,gat:0.9,gdf:0.8,gcd:0.8,fin:0.8};
+export const oldSpent=up=>{let r=0;for(const k in up)if(P0[k])for(let l=0;l<up[k];l++)r+=Math.round(P0[k]*(30+20*l+12*l*l)/5)*5;return r};
 export const itCost=l=>35+l*35;export const ITMAX=5;
 export const SUP={medi:{n:'메디',v:'medi'},racer:{n:'레이서',v:'racer'},jet:{n:'제트',v:'jet'},copter:{n:'콥터',v:'copter'}};
 export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 로봇',0],['fire','파이어','소방차','폴리스와 합체하면 듀얼 킹',1],['dozer','도저 콩','불도저','기가 포크와 합체하면 기가 콩',3],['fork','기가 포크','굴착기','도저 콩과 합체하면 기가 콩',6],['jet','제트 윙','전투기','메가 탱크와 합체하면 스카이 캐논',12],['tank','메가 탱크','탱크','제트 윙과 합체하면 스카이 캐논',15],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0]];
 export const needXp=l=>Math.round(4+l*2.4+l*l*.2);
 export const robNeed=l=>150+l*90;
 
-for(const[k,v]of Object.entries({B1:16000,B2:30000,B7:42000,B4:54000,B3:64000,B9:78000,B6:92000,B8:110000,B5:124000,B10:170000}))FOE[k].hp=v;for(const S of STAGES)FOE[S.boss].tip=S.id+'판 두목';
+for(const[k,v]of Object.entries({B1:16000,B2:30000,B7:42000,B4:54000,B3:64000,B9:78000,B6:92000,B8:110000,B5:112000,B10:170000}))FOE[k].hp=v;for(const S of STAGES)FOE[S.boss].tip=S.id+'판 두목';
 
 // the story lives in story.js
 for(const S of STAGES){const t=TALE[S.id],p=PLACE[S.id];Object.assign(S,{story:t.story,mid:t.mid,end:t.end,wk:t.wk});if(p)[S.n,S.sub]=p}STAGES[0].th='school';

@@ -128,13 +128,14 @@ if 'sky' in WHAT:
     K=Kit('sky',690,W=1024);kd=.66;kp=.53;T=.56
     ps=lambda I:hue(hue(I,114,18,177,1.05,.95,90),177,12,177,1.,1.,90)
     for n in('ua','fa','hand','shn','foot'):add(K,'dual',n,k=kd*(1.08 if n in('ua','fa','hand') else 1.04),tk=T,paint=po,**(dict(sy=.84) if n=='shn' else {}))
-    add(K,'dual','sho',k=kd*1.24,tk=T*1.1,paint=po);add(K,'dual','pel',k=kd*1.12,tk=T,paint=po);add(K,'dual','spine',k=kd*1.2,tk=T,paint=po);add(K,'dual','head',k=kd*1.10,tk=T*1.5,paint=ps)
+    add(K,'dual','sho',k=kd*1.24,tk=T*1.1,paint=po);add(K,'dual','pel',k=kd*1.12,tk=T,paint=po);add(K,'dual','spine',k=kd*1.2,tk=T,paint=po);
+    from helms import helm;helm(K,'sky',50,52)
     add(K,'police','th',k=kp*1.10,tk=T*.9,paint=pj);add(K,'police','chest',k=kp*1.12,tk=T,paint=pj);add(K,'police','collar',k=kp*1.12,tk=T,paint=pj)
     r0=57*kd*1.10;t=plate(300,150,SIL,21,1,0,0,[((0,.80),(1,.80))]);cv2.rectangle(t,(126,0),(174,150),RED,-1);cv2.rectangle(t,(116,0),(124,150),GLD,-1);cv2.rectangle(t,(176,0),(184,150),GLD,-1)
     K.lathe('hmd',t,r0*.92,[(0,r0*1.04),(.10,r0*1.06),(.42,r0*1.0),(.70,r0*.80),(.90,r0*.46),(1,r0*.06)],rep=1,seg=24,ell=(.98,1.05));turn(K,'hmd','x',-12,off=(0,62,0))
     K.box('crs',(13,34,58),plate(60,40,RED,17),bv=.3,off=(0,r0*.92+62,-6),taper=(.6,.55))
     for q in(-1,1):f=cutout(plate(110,120,GLD,18,1,0),[(6,112),(16,30),(60,6),(104,8),(76,60),(50,114)]);K.cut(f'ear{q}',f,None,(50,100),k=.42,d=6,r=.2,step=14);turn(K,f'ear{q}','y',-90,off=(q*r0*1.0,58,-4))
-    merge(K,'helm',['hmd','crs','ear-1','ear1'])
+    [K.m.pop(q) for q in('hmd','crs','ear-1','ear1')]
     gl=glass(150,210,(70,190,255),(20,84,190));K.lathe('can',gl,176,[(0,2),(.10,21),(.30,34),(.55,38),(.80,29),(.94,14),(1,2)],rep=1,seg=20,ell=(1,.92));turn(K,'can','x',-14,off=(0,-62,70))
     v=vents(110,150);rd=plate(110,150,RED,5,1,1,22);sl=plate(110,150,SIL,6,1,1,22)
     for q in(-1,1):K.box(f'int{q}',(66,96,86),v,B=sl,S=rd,U=sl,bv=.16,taper=(.92,.90));turn(K,f'int{q}','z',q*7,off=(q*72,14,48))
@@ -152,5 +153,5 @@ if 'sky' in WHAT:
     K.lathe('axl',rings(80,120,[GUN,SIL,GUN]),210,[(0,17),(1,17)],rep=1,seg=14,axis='x',caps=(dome(),dome()));turn(K,'axl','x',0,off=(-105,0,-46));merge(K,'gun',P+['axl'])
     tracks(K,'trk',52,80,204);turn(K,'trk','x',-90,off=(-56,-112,-18));K.box('tb',(32,116,36),plate(40,120,GUN,44),bv=.2,off=(-32,-112,-12));merge(K,'trk',['trk','tb'])
     B=human(dict(hipY=420,hipX=70,hipO=2,spine=34,chest=66,neck=118,neckZ=8,shX=152,shY=82,ua=108,fa=126,th=150,sh=206,wgX=64,wgY=84,wgZ=-92))+[['sw','chest',0,150,-10],['cape','chest',0,118,-110]];K.bones=B
-    for n,b,m in(('wgR','wgR',0),('wgL','wgL',0),('chest','chest',0),('collar','chest',0),('can','chest',0),('back','chest',0),('gun','sw',0),('spine','spine',0),('pel','pel',0),('head','head',0),('helm','head',0),('sho','spR',1),('ua','shR',1),('fa','elR',1),('hand','wrR',1),('th','hipR',1),('shn','knR',1),('trk','knR',1),('foot','anR',1)):K.put(n,n,b,m)
+    for n,b,m in(('wgR','wgR',0),('wgL','wgL',0),('chest','chest',0),('collar','chest',0),('can','chest',0),('back','chest',0),('gun','sw',0),('spine','spine',0),('pel','pel',0),('head','head',0),('sho','spR',1),('ua','shR',1),('fa','elR',1),('hand','wrR',1),('th','hipR',1),('shn','knR',1),('trk','knR',1),('foot','anR',1)):K.put(n,n,b,m)
     K.save(hd=[60*kd*1.1,54*kd*1.1],ch=[118,112,80],J=[['sh',38],['el',30],['hip',30],['kn',30],['an',28]],R=820,foot=[-95*kd*1.04,-90*kd*1.04,150*kd*1.04,-140*kd*1.04])
