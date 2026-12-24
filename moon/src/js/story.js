@@ -52,7 +52,7 @@ class Kid{
  seat(){const s=SEAT[this.i];this.st='sit';this.sp=0;this.path=null;this.put(s.p[0],s.p[1],s.r)}
  look(o){this.at=o;return this}
  mood(n,o){this.a.face&&this.a.face.mood(n,o);return this}
- update(dt,t){const a=this.a,p=a.root.position;if(this.path){const n=this.path[0];if(!n){this.path=null;this.st=this.then||'sit';this.sp=0;const s=SEAT[this.i];S.chair({x:p.x,y:0,z:p.z});this.sitT=0;this.from=[p.x,p.z,a.root.rotation.y]}else{const dx=n[0]-p.x,dz=n[1]-p.z,l=Math.hypot(dx,dz);if(l<.12)this.path.shift();else{const r=Math.atan2(dx,dz);a.root.rotation.y+=wrap(r-a.root.rotation.y)*Math.min(1,dt*7);const k=Math.min(l,this.v0*dt);p.x+=dx/l*k;p.z+=dz/l*k;this.sp=this.v0;this.stp=(this.stp||0)+k;if(this.stp>.62){this.stp=0;S.step({x:p.x,y:0,z:p.z},.34);this.probe()}}}}
+ update(dt,t){const a=this.a,p=a.root.position;if(this.path){const n=this.path[0];if(!n){this.path=null;this.st=this.then||'sit';this.sp=0;const s=SEAT[this.i];S.chair({x:p.x,y:0,z:p.z});this.sitT=0;this.from=[p.x,p.z,a.root.rotation.y]}else{const dx=n[0]-p.x,dz=n[1]-p.z,l=Math.hypot(dx,dz);if(l<(this.path.length>1?.38:.12))this.path.shift();else{const r=Math.atan2(dx,dz),q=a.root.rotation;q.y+=Math.max(-3.2*dt,Math.min(3.2*dt,wrap(r-q.y)*Math.min(1,dt*6)));this.sp+=(this.v0-this.sp)*Math.min(1,dt*4);const k=Math.min(l,this.sp*dt),h=r+wrap(q.y-r)*.75;p.x+=Math.sin(h)*k;p.z+=Math.cos(h)*k;if(a.gait&&a.gait.hit){S.step({x:p.x,y:0,z:p.z},.34);this.probe()}}}}
   if(this.sitT!=null){this.sitT+=dt/.55;const s=SEAT[this.i],k=sm(this.sitT),f=this.from;p.x=mix(f[0],s.p[0],k);p.z=mix(f[1],s.p[1],k);a.root.rotation.y=f[2]+wrap(s.r-f[2])*k;if(this.sitT>=1){this.sitT=null;this.probe()}}
   this.lean+=(this.gl-this.lean)*Math.min(1,dt*3.2);this.jolt=Math.max(0,this.jolt-dt*1.5);
   human(a,dt,this.st,this.sp,{y:-.34,lean:this.lean-this.jolt*.75,k:this.st==='sit'?6:0,aim:this.lit&&this.st!=='sit'?-.10:null});const b=a.b;b[B.chest].rotation.x+=Math.sin(t*1.5+this.sway)*.012;b[B.chest].rotation.y+=(this.tw||0);
@@ -81,9 +81,9 @@ export async function opening(c){const{scene,cam,draw,torch,save,G}=c,sex=save.l
  const shot=async(sec,cf,ev=[],tick)=>{let t=0;const e=[...ev].sort((a,b)=>a[0]-b[0]);while(t<sec&&!skip){while(e.length&&e[0][0]<=t)e.shift()[1]();const dt=await next();t+=dt;T0+=dt;step(dt);tick&&tick(t,dt,Math.min(1,t/sec));const[p,q,f,r]=cf(Math.min(1,t/sec),t);pose(p,q,f,r);view()}};
  const cap=t=>UI.sub(t,0),off=()=>UI.sub(''),say=(k,text,id,o={})=>{const s=len(id);cap(`<i style="color:${k.col}">${k.name}</i>${text}`);A.line(LN[id]?id:id+sex,{g:o.g||1.15,p:o.p||null,ref:14});if(!o.quiet&&k.a.face)k.a.face.say(s*.92)};
  // ================= 1. the school from outside
- A.music('');await A.ready(['voice','creak'],3500);Y=c.yard||buildYard();c.compile&&await c.compile(Y.scene);view=()=>draw(Y.scene,cam);step=dt=>Y.update(dt,cam,1);A.music('explore',.75,2.5);const f0=UI.fade(0,1800);
- await shot(9.4,k=>{const e=sm(k);return[[mix(-2.8,-.9,e),mix(1.55,2.5,e),mix(47,29,e)],[mix(1.2,-9.5,sm((k-.30)/.7)),mix(9.4,4.6,sm((k-.25)/.75)),0],mix(46,38,e)]},[[1.2,()=>S.gust(.9)],[1.6,()=>cap('12월 24일 밤 11시 40분')],[4.6,()=>cap('달그늘 초등학교. 아무도 없어야 할 시간')],[5.4,()=>S.gust(.7)],[8.3,off]]);await f0;
- await UI.fade(1,skip?200:900);
+ A.music('');await A.ready(['voice','creak'],3500);Y=c.yard||buildYard();c.compile&&await c.compile(Y.scene);view=()=>draw(Y.scene,cam);step=dt=>Y.update(dt,cam,1);A.music('explore',.75,2.5);const f0=UI.fade(0,900);
+ await shot(5.0,k=>{const e=sm(.12+k*.80);return[[mix(-2.8,-.9,e),mix(1.55,2.5,e),mix(47,29,e)],[mix(1.2,-9.5,sm((e-.30)/.7)),mix(9.4,4.6,sm((e-.25)/.75)),0],mix(46,38,e)]},[[.4,()=>S.gust(.9)],[.5,()=>cap('12월 24일 밤 11시 40분')],[2.5,()=>cap('달그늘 초등학교. 아무도 없어야 할 시간')]]);await f0;
+ await UI.fade(1,skip?150:350);off();
  // ================= 2. the library is empty, then somebody whispers
  const got=await load,[a,b,d]=got.slice(1),me=c.me();const N_=save.friends,P_=new Kid(me,0,save.name,'#e9dfb8',sex),A_=new Kid(a,1,N_[0],'#f0a9b6','a'),B_=new Kid(b,2,N_[1],'#8fc7e8','b'),C_=new Kid(d,3,N_[2],'#f2c879','c');kids=[P_,A_,B_,C_];
  const mt=V(TB.x,TB.h,TB.z),pen=new T.Group();{pen.add(M(new T.CylinderGeometry(.0052,.0052,.118,12),std(0x9c1713,.35),0,.079,0),M(new T.CylinderGeometry(.0052,.0012,.020,12),std(0xd8d2c4,.4),0,.010,0),M(new T.CylinderGeometry(.0056,.0056,.012,12),std(0x5d0d0a,.4),0,.142,0))}
@@ -91,11 +91,10 @@ export async function opening(c){const{scene,cam,draw,torch,save,G}=c,sex=save.l
  const stools=SEAT.map(s=>{const m=c.mesh(e=>{e.cyl(0,.42,0,.17,.04,[.5,.33,.2],14,'wood');for(const q of[.8,2.4,3.9,5.5])e.rod([Math.sin(q)*.17,0,Math.cos(q)*.17],[Math.sin(q)*.1,.42,Math.cos(q)*.1],.014,[.34,.35,.37])});m.position.set(s.p[0],0,s.p[1]);m.rotation.y=s.r;setProbe(m.material,s.p[0],0,s.p[1],1.4);set.add(m);return m});
  // school bags that can be put down
  kids.forEach((k,i)=>{if(!k.back)return;const g=k.back.geometry;g.computeBoundingBox();const bb=g.boundingBox,m=new T.Mesh(g,k.back.material);m.castShadow=m.receiveShadow=true;m.position.set(-(bb.min.x+bb.max.x)/2,-(bb.min.y+bb.max.y)/2,-(bb.min.z+bb.max.z)/2);const o=new T.Group();o.add(m);o.visible=false;o.hh=(bb.max.y-bb.min.y)/2;o.mid=V((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,(bb.min.z+bb.max.z)/2);set.add(o);k.bag=o});
- const drop=k=>{if(!k.bag||k.dt!=null||k.bag.visible)return;const s=SEAT[k.i],sd=k.i===0||k.i===3?1:-1,ex=at(sd*.80,(k.i<2?1:-1)*.86);k.dt=0;k.to=V(ex[0],k.bag.hh*.94,ex[1]);k.fr=k.a.root.localToWorld(k.bag.mid.clone());k.back.visible=false;k.bag.visible=true;S.zip({x:s.p[0],y:0,z:s.p[1]})};
  kids.forEach(k=>{scene.add(k.a.root);k.a.root.visible=true;k.mood('calm');for(const n in k.a.mats)k.a.mats[n].needsUpdate=false});
  scene.add(spot,spot.target,fill,fire);let lampOn=0,flame=0,flick=()=>1,wind=0,penOn=false,handsOn=false,torchOn=true;const glowS=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,1,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.18,'rgba(226,238,255,.55)');q.addColorStop(1,'rgba(180,205,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));s.scale.set(.55,.55,1);s.visible=false;set.add(s);return s})();const tip=V(),pj={ring:0,go:0,help:0,wet:0};let penF=0;
  const lampP=()=>{const q=lamp.bulb.getWorldPosition(v1);return q};
- step=dt=>{for(const k of kids)if(k.a.root.visible){k.update(dt,T0);if(k.dt!=null){k.dt+=dt/.75;const e=sm(k.dt),o=k.bag;o.position.lerpVectors(k.fr,k.to,e);o.position.y+=Math.sin(e*PI)*.10;o.rotation.set(-.42*e,k.a.root.rotation.y+e*.6,0);if(k.dt>=1){k.dt=null;S.bagdown(k.to)}}}
+ step=dt=>{for(const k of kids)if(k.a.root.visible){k.update(dt,T0);}
   const f=lampOn*flick(T0);lampP();spot.position.copy(v1);spot.target.position.set(mt.x,.55,mt.z);spot.intensity=2.1*f;fill.position.set(v1.x,v1.y+.16,v1.z);fill.intensity=.55*f;lamp.bulb.material.color.setRGB(.10+1.0*f,.10+.86*f,.10+.62*f);
   const w=1+.10*Math.sin(T0*9)+.07*Math.sin(T0*23.7)-wind*.35*Math.abs(Math.sin(T0*17));candle.flame.visible=flame>.02;candle.flame.scale.set(.026*(1+wind*.4),.055*w*flame,1);candle.flame.position.x=Math.sin(T0*7)*.0012+wind*.012*Math.sin(T0*13);candle.getWorldPosition(v2);fire.position.set(v2.x,v2.y+.14,v2.z);fire.intensity=.60*flame*w;
   if(penOn){penF=paper.tip(tip);pen.position.copy(tip);pen.rotation.set(.12+Math.sin(T0*2.1)*.04,TB.r,-.16+Math.cos(T0*1.7)*.05)}
@@ -103,74 +102,75 @@ export async function opening(c){const{scene,cam,draw,torch,save,G}=c,sex=save.l
  view=()=>draw(scene,cam);
  // they come in one behind the other through the hall
  const door=[[11.9,28.4],[11.3,25.0],[9.3,20.7]],way=(k,last)=>[...door.map(([x,z],i)=>[x+(k%2?.30:-.24)*(i<2?1:.5),z+(k%3)*.18]),...last];
- A_.put(12.4,31.0,PI+.15).walk(way(0,[at(-.9,1.75),at(-.30,1.02)]),1.22);C_.put(12.9,31.6,PI+.15).walk(way(1,[at(1.85,.8),at(1.5,-.9),at(.30,-1.02)]),1.26);P_.put(12.2,31.8,PI+.15).walk(way(2,[at(1.0,1.6),at(.30,1.02)]),1.22);B_.put(12.7,32.0,PI+.15).walk(way(3,[at(2.0,.5),at(1.6,-1.15),at(-.30,-1.06)]),1.34);
+ A_.put(12.1,29.7,PI+.15).walk(way(0,[at(-.9,1.75)]),1.30);C_.put(12.7,30.5,PI+.15).walk(way(1,[at(1.85,.8)]),1.30);P_.put(12.0,31.0,PI+.15).walk(way(2,[at(1.0,1.6)]),1.28);B_.put(12.7,31.5,PI+.15).walk(way(3,[at(2.0,.5)]),1.36);
  [A_,C_,P_,B_].forEach(k=>{const p=k.path;k.path=null;k.st='idle';k.a.root.visible=false;k.go=()=>{k.path=p;k.st='walk';k.a.root.visible=true}});for(const k of kids)k.hR=null;A_.lit=1;if(!A_.a.phone){}
- const bg=amb.value.clone();gain.value=1.25;amb.value.multiplyScalar(1.7);for(const k of kids)k.a.root.visible=true;c.compile&&await c.compile(scene);for(const k of kids)k.a.root.visible=false;A.listen({x:7.4,y:1.3,z:19.6},.35);A.music('night',.42,3);UI.fade(0,1500);torchOn=false;
- const T1=5.2,TA=len('a1');
- await shot(T1+TA+.3,(k,t)=>{const e=sm(k);return[[mix(7.0,7.5,e),mix(1.28,1.18,e),mix(18.6,19.7,e)],[mix(11.0,11.5,e),mix(1.35,1.22,e),28],mix(46,38,e)]},[[1.0,()=>S.whisper({x:11,y:1,z:27},.7)],[1.5,()=>cap('어디선가 속삭이는 소리가 들린다')],[2.5,()=>S.whisper({x:12,y:1,z:28},.6)],[4.4,()=>off()],[4.2,()=>{torchOn=true;A_.go()}],[T1,()=>say(A_,'아, 조용히 좀 해! 경비 아저씨한테 들키겠다.','a1',{p:{x:11.6,y:1.2,z:27}})],[T1+1.3,()=>C_.go()],[T1+2.9,()=>P_.go()]]);
- await shot(len('c1')+len('b1')+1.3,(k,t)=>[[mix(7.5,7.35,k),mix(1.18,1.22,k),mix(19.7,19.45,k)],[mix(11.4,10.3,sm(k)),mix(1.18,1.05,k),mix(27.4,24.4,sm(k))],mix(38,41,k)],[[.05,()=>say(C_,'저번에 하영이가 해 봤는데, 엄청 무서웠대.','c1',{p:{x:10.8,y:1.2,z:25}})],[.5,()=>B_.go()],[len('c1')+.45,()=>{B_.mood('smile');say(B_,'ㅋㅋㅋ 지렸다던데?','b1',{p:{x:11.4,y:1.2,z:26}})}]]);
- // ================= 3. they sit down and unpack
- const mid=()=>v4.set(mt.x,.98,mt.z).clone();for(const k of kids)k.look(mid);
- await shot(len('p1')+2.2,k=>[[mix(7.9,7.4,k),1.50,mix(14.6,14.5,k)],[mix(6.6,5.6,k),.92,mix(19.4,18.6,k)],mix(43,40,k)],[[.5,()=>{P_.mood('smile');say(P_,'재밌겠다. 빨리 해 보자!','p1')}]]);
- {let t=0,go=true;const tick=dt=>{for(const k of kids)if(!k.path&&k.sitT==null&&k.st==='sit'){k.w8=(k.w8||0)+dt;if(k.w8>.2)drop(k)}if(kids.every(k=>k.w8>1.1))t+=dt};const cf=q=>[[mix(7.4,6.35,sm(q)),mix(1.50,1.30,q),mix(14.5,14.75,q)],[mix(5.6,4.1,sm(q)),mix(.92,.76,q),mix(18.6,17.1,sm(q))],mix(40,37,q)];off();let q=0;while(go&&!skip&&q<14){const dt=await next();q+=dt;T0+=dt;step(dt);tick(dt);const[p_,q_,f_]=cf(Math.min(1,q/7));pose(p_,q_,f_);view();if(t>.4)go=false}}
+ const bg=amb.value.clone();gain.value=1.25;amb.value.multiplyScalar(1.7);for(const k of kids)k.a.root.visible=true;c.compile&&await c.compile(scene);for(const k of kids)k.a.root.visible=false;A.listen({x:7.4,y:1.3,z:19.6},.35);A.music('night',.42,3);UI.fade(0,600);torchOn=false;
+ const T1=1.9,TA=len('a1');
+ await shot(T1+TA+.1,(k,t)=>{const e=sm(k);return[[mix(7.0,7.5,e),mix(1.28,1.18,e),mix(18.6,19.7,e)],[mix(11.0,11.5,e),mix(1.35,1.22,e),28],mix(44,38,e)]},[[.1,()=>S.whisper({x:11,y:1,z:27},.7)],[.35,()=>cap('어디선가 속삭이는 소리가 들린다')],[.9,()=>{torchOn=true;A_.go()}],[1.2,()=>S.whisper({x:12,y:1,z:28},.6)],[1.5,()=>C_.go()],[T1,()=>say(A_,'아, 조용히 좀 해! 경비 아저씨한테 들키겠다.','a1',{p:{x:11.6,y:1.2,z:27}})],[T1+.4,()=>P_.go()],[T1+1.0,()=>B_.go()]]);
+ await shot(len('c1')+len('b1')+.55,(k,t)=>[[mix(7.5,7.35,k),mix(1.18,1.22,k),mix(19.7,19.45,k)],[mix(11.4,10.3,sm(k)),mix(1.18,1.05,k),mix(27.4,24.4,sm(k))],mix(38,41,k)],[[.05,()=>say(C_,'저번에 하영이가 해 봤는데, 엄청 무서웠대.','c1',{p:{x:10.8,y:1.2,z:25}})],[len('c1')+.15,()=>{B_.mood('smile');say(B_,'ㅋㅋㅋ 지렸다던데?','b1',{p:{x:11.4,y:1.2,z:26}})}]]);
  if(skip)return finish();
- for(const k of kids){if(k.path||k.sitT!=null){k.path=null;k.sitT=null;k.seat()}drop(k);k.gl=-.16;k.bow=.30}
+ // ================= 3. cut: all four already sit at the table, the bags are down
+ const mid=()=>v4.set(mt.x,.98,mt.z).clone();await UI.fade(1,140);off();
+ for(const k of kids){k.path=null;k.sitT=null;k.a.root.visible=true;k.seat();k.gl=k.lean=-.16;k.bow=.30;k.look(mid);if(k.bag){const s=SEAT[k.i],sd=k.i===0||k.i===3?1:-1,q=at(sd*.80,(k.i<2?1:-1)*.86);k.back.visible=false;k.bag.visible=true;k.dt=null;k.bag.position.set(q[0],k.bag.hh*.94,q[1]);k.bag.rotation.set(-.42,s.r+.6,0)}}
+ for(let i=0;i<24;i++)for(const k of kids)k.update(.05,T0+i*.05);A_.lit=0;hold0(A_);UI.fade(0,220);
+ await shot(len('p1')+.45,k=>[[mix(7.0,6.5,k),1.42,mix(14.55,14.65,k)],[mix(4.9,4.5,k),.86,mix(17.4,17.2,k)],mix(40,37,k)],[[.1,()=>S.bagdown(mt)],[.2,()=>{P_.mood('smile');say(P_,'재밌겠다. 빨리 해 보자!','p1')}]]);
+ function hold0(k){const[x,z]=at(-.34,.30),g=V(x,TB.h+.07,z);k.hR=()=>g}
  // cameras: over the table towards one face, or beside the head
  const LS=[[1,1],[-1,1],[-1,-1],[1,-1]],near=(k,back=.12,side=.42,h=.26,f=34,dy=-.055)=>{const[sx,sz]=LS[k.i],[x,z]=at(sx*side,-sz*back),q=k.a.b[B.head].getWorldPosition(V());return[[x,TB.h+h,z],[q.x,q.y+.075+dy,q.z],f]};
  const face=(k,dist,side,up=.02,f=30)=>{const h=k.a.b[B.head].getWorldPosition(V());h.y+=.075;const r=k.a.root.rotation.y+side;return[[h.x+Math.sin(r)*dist,h.y+up,h.z+Math.cos(r)*dist],[h.x,h.y-.02,h.z],f]};
  const hold=(k,s,o,lx,lz,y=.10)=>{const[x,z]=at(lx,lz),g=V(x,TB.h+y,z);k['h'+s]=()=>g},rest=(k,s=1)=>{const[sx,sz]=LS[k.i],q=at(sx*.40,sz*.36),g=V(q[0],TB.h+.022,q[1]);k.hL=s?()=>g:null};
  // the lamp
- hold(C_,'R',0,.74,-.10,.10);A_.lit=0;
- await shot(len('b2')+1.6,k=>{const[x,z]=at(mix(2.05,1.9,k),mix(-1.05,-.95,k));return[[x,1.30,z],[mt.x,.90,mt.z],mix(35,32,k)]},[[.2,()=>{kids.forEach(k=>k.look(B_));B_.look(A_);say(B_,'큰 불은 켜지 마. 스탠드만 켜.','b2')}],[len('b2')+.35,()=>{S.light();lampOn=1;torchOn=false;C_.hR=null;kids.forEach(k=>{k.look(mid);k.probe()})}]]);
+ hold(C_,'R',0,.74,-.10,.10);
+ await shot(len('b2')+1.0,k=>{const[x,z]=at(mix(2.05,1.9,k),mix(-1.05,-.95,k));return[[x,1.30,z],[mt.x,.90,mt.z],mix(35,32,k)]},[[.2,()=>{kids.forEach(k=>k.look(B_));B_.look(A_);say(B_,'큰 불은 켜지 마. 스탠드만 켜.','b2')}],[len('b2')+.1,()=>{S.light();lampOn=1;torchOn=false;A_.hR=null;C_.hR=null;kids.forEach(k=>{k.look(mid);k.probe()})}]]);
  // candle, paper, red pen
  candle.visible=true;hold(C_,'R',candle,-.24,-.16,.12);
- await shot(len('c2')+1.3,(k,t)=>{const[x,z]=at(mix(.02,.0,k),mix(1.62,1.54,k));const q=C_.a.b[B.head].getWorldPosition(V());return[[x,1.34,z],[mix(q.x,mt.x,.55),.98,mix(q.z,mt.z,.55)],mix(33,30,k)]},[[.1,()=>S.zip(mt)],[.35,()=>{C_.look(P_);say(C_,'초는 내가 가져왔어.','c2')}]],(t)=>{const e=sm(t/.9),[x,z]=at(-.36,-.02),w=C_.wrist('R',v3);candle.position.set(mix(w.x,x,e),mix(w.y-.05,TB.h,e),mix(w.z,z,e));if(t>1.0)C_.hR=null});
+ await shot(len('c2')+.75,(k,t)=>{const[x,z]=at(mix(.02,.0,k),mix(1.62,1.54,k));const q=C_.a.b[B.head].getWorldPosition(V());return[[x,1.34,z],[mix(q.x,mt.x,.55),.98,mix(q.z,mt.z,.55)],mix(33,30,k)]},[[.1,()=>S.zip(mt)],[.15,()=>{C_.look(P_);say(C_,'초는 내가 가져왔어.','c2')}]],(t)=>{const e=sm(t/.9),[x,z]=at(-.36,-.02),w=C_.wrist('R',v3);candle.position.set(mix(w.x,x,e),mix(w.y-.05,TB.h,e),mix(w.z,z,e));if(t>1.0)C_.hR=null});
  paper.m.visible=true;pen.visible=true;hold(A_,'R',paper,.08,.17,.06);hold(A_,'L',paper,-.18,.17,.05);
- await shot(len('a2')+1.0,(k)=>{const[x,z]=at(.42,-1.02);const q=A_.a.b[B.head].getWorldPosition(V());return[[x,1.24,z],[mix(mt.x,q.x,.55),.90,mix(mt.z,q.z,.55)],mix(35,31,k)]},[[.1,()=>S.paper(mt)],[.4,()=>{A_.look(P_);say(A_,'종이랑 빨간 펜. 꼭 빨간색이어야 한대.','a2')}]],t=>{const e=sm(t/.8),[x,z]=at(0,mix(.42,0,e));paper.m.position.set(x,TB.h+.002+(1-e)*.05,z);if(t>1.4)A_.hL=A_.hR=null});
+ await shot(len('a2')+.5,(k)=>{const[x,z]=at(.42,-1.02);const q=A_.a.b[B.head].getWorldPosition(V());return[[x,1.24,z],[mix(mt.x,q.x,.55),.90,mix(mt.z,q.z,.55)],mix(35,31,k)]},[[.1,()=>S.paper(mt)],[.15,()=>{A_.look(P_);say(A_,'종이랑 빨간 펜. 꼭 빨간색이어야 한대.','a2')}]],t=>{const e=sm(t/.8),[x,z]=at(0,mix(.42,0,e));paper.m.position.set(x,TB.h+.002+(1-e)*.05,z);if(t>1.4)A_.hL=A_.hR=null});
  phone.visible=true;
- await shot(len('b3')+len('a3')+1.3,k=>{const[x,z]=at(-1.75,.05);return[[x,1.10,z],[mix(mt.x,TB.x-.35,.35),.88,mt.z],mix(38,34,k)]},[[.2,()=>{B_.look(()=>phone.getWorldPosition(v4).clone());B_.mood('doubt');say(B_,'그 휴대폰은 뭐야?','b3')}],[len('b3')+.45,()=>{A_.look(B_);B_.look(A_);say(A_,'분실물 상자에 있던 거. 주인이 없대.','a3')}]]);
+ await shot(len('b3')+len('a3')+.55,k=>{const[x,z]=at(-1.75,.05);return[[x,1.10,z],[mix(mt.x,TB.x-.35,.35),.88,mt.z],mix(38,34,k)]},[[.05,()=>{B_.look(()=>phone.getWorldPosition(v4).clone());B_.mood('doubt');say(B_,'그 휴대폰은 뭐야?','b3')}],[len('b3')+.2,()=>{A_.look(B_);B_.look(A_);say(A_,'분실물 상자에 있던 거. 주인이 없대.','a3')}]]);
  // the match
  kids.forEach(k=>k.look(()=>candle.getWorldPosition(v4).add(v2.set(0,.12,0)).clone()));hold(P_,'R',candle,-.24,.10,.13);
- await shot(len('p2')+2.4,k=>{const[x,z]=at(-.98,.16);return[[x,TB.h+.24,z],[mix(candle.position.x,mt.x,.4),TB.h+.15,mix(candle.position.z,mt.z,.4)],mix(34,29,k)]},[[.2,()=>{say(P_,'불 붙인다.','p2')}],[len('p2')+.35,()=>S.match()],[len('p2')+1.5,()=>P_.hR=null]],(t)=>{flame=sm((t-len('p2')-.6)/.7)});
- await shot(len('a4')+.9,k=>near(A_,mix(.20,.12,k),.12,.27,33),[[.2,()=>{A_.mood('tense');A_.look(P_);say(A_,'명심해. 끝날 때까지, 절대로 손 놓으면 안 돼.','a4')}]]);
+ await shot(len('p2')+1.6,k=>{const[x,z]=at(-.98,.16);return[[x,TB.h+.24,z],[mix(candle.position.x,mt.x,.4),TB.h+.15,mix(candle.position.z,mt.z,.4)],mix(34,29,k)]},[[.05,()=>{say(P_,'불 붙인다.','p2')}],[len('p2')+.05,()=>S.match()],[len('p2')+1.2,()=>P_.hR=null]],(t)=>{flame=sm((t-len('p2')-.3)/.6)});
+ await shot(len('a4')+.45,k=>near(A_,mix(.20,.12,k),.12,.27,33),[[.1,()=>{A_.mood('tense');A_.look(P_);say(A_,'명심해. 끝날 때까지, 절대로 손 놓으면 안 돼.','a4')}]]);
  // ================= 4. the pen game
  A.music('ritual',.95,1.6);off();penOn=true;const around=k=>{const r=k.a.root.rotation.y;k.pen=tip;return()=>v4.set(tip.x-Math.sin(r)*.090+Math.cos(r)*.004,tip.y+.052+(k.i%2)*.030+(k.i>1?.014:0),tip.z-Math.cos(r)*.090-Math.sin(r)*.004).clone()},pens=()=>{kids.forEach(k=>{k.gl=.12;k.hR=around(k);rest(k);k.look(()=>v4.set(tip.x,tip.y+.05,tip.z).clone());k.mood('calm');k.bow=.40;k.dn=0})};
  paper.draw(pj);pens();
  const over=(k,h0=1.60,h1=1.42,f=38,lx=0)=>{const[x,z]=at(lx,.17);return[[x,mix(h0,h1,k),z],[mt.x+lx*.5,TB.h,mt.z-.015],f]},all=(t,id)=>{const s=len(id);cap(t);A.line(id+sex,{g:1.2});for(const k of[P_,A_,C_])k.a.face.say(s*.9)};
- await shot(2.2,k=>{const[x,z]=at(mix(-1.5,-1.4,k),mix(1.25,1.15,k));return[[x,1.24,z],[mt.x,.88,mt.z],mix(37,34,k)]},[[.1,()=>S.paper(mt)]]);
- await shot(len('all1')+.6,k=>over(k,1.72,1.56),[[.3,()=>all('분신사바, 분신사바. 오셨으면 동그라미를 그려 주세요.','all1')]],t=>{pj.ring=Math.max(.001,sm((t-len('all1')*.45)/6)*.30);paper.draw(pj)});
- await shot(3.8,k=>{const[x,z]=at(mix(.60,.50,k),mix(.02,.0,k));return[[x,TB.h+mix(.34,.27,k),z],[mix(mt.x,tip.x,.6),TB.h+.03,mix(mt.z,tip.z,.6)],mix(36,31,k)]},[[0,off],[.1,()=>S.scratch(mt,3.2)]],(t,dt,k)=>{pj.ring=mix(.30,1,sm(k));paper.draw(pj)});
- await shot(len('c3')+.7,k=>near(C_,mix(.16,.06,k),.40,.24,33),[[.05,()=>{C_.mood('scared');C_.bow=-.10;C_.dn=1.1;C_.gl=.0;say(C_,'움직인다. 진짜 움직여!','c3')}]]);
+ S.paper(mt);
+ await shot(len('all1')+.35,k=>over(k,1.72,1.56),[[.15,()=>all('분신사바, 분신사바. 오셨으면 동그라미를 그려 주세요.','all1')]],t=>{pj.ring=Math.max(.001,sm((t-len('all1')*.45)/6)*.30);paper.draw(pj)});
+ await shot(2.6,k=>{const[x,z]=at(mix(.60,.50,k),mix(.02,.0,k));return[[x,TB.h+mix(.34,.27,k),z],[mix(mt.x,tip.x,.6),TB.h+.03,mix(mt.z,tip.z,.6)],mix(36,31,k)]},[[0,off],[.1,()=>S.scratch(mt,2.4)]],(t,dt,k)=>{pj.ring=mix(.30,1,sm(k));paper.draw(pj)});
+ await shot(len('c3')+.2,k=>near(C_,mix(.16,.06,k),.40,.24,33),[[.05,()=>{C_.mood('scared');C_.bow=-.10;C_.dn=1.1;C_.gl=.0;say(C_,'움직인다. 진짜 움직여!','c3')}]]);
  // somebody pushes
- await shot(2.4,k=>over(k,1.18,1.05,36),[[0,off],[.05,()=>S.scratch(mt,1.2)]],(t)=>{pj.go=Math.max(.001,Math.min(1,t/1.15));paper.draw(pj)});
- await shot(1.7,k=>{const[x,z]=at(mix(-.02,.0,k),mix(-.98,-1.06,k));return[[x,1.22,z],[at(0,.5)[0],1.10,at(0,.5)[1]],33,Math.sin(k*30)*.012*(1-k)]},[[0,()=>{cap('꺄악!');A.line('yell',{g:1.1});S.sting(.55);for(const k of kids){if(k===B_)continue;k.mood('scream');k.jolt=1;k.hR=k.hL=null;k.pen=null;k.bow=.2;k.look(()=>v4.set(tip.x,tip.y+.2,tip.z).clone())}for(const k of[P_,A_,C_])k.gl=-.42}]]);
+ await shot(1.6,k=>over(k,1.18,1.05,36),[[0,off],[.05,()=>S.scratch(mt,1.2)]],(t)=>{pj.go=Math.max(.001,Math.min(1,t/1.15));paper.draw(pj)});
+ await shot(1.3,k=>{const[x,z]=at(mix(-.02,.0,k),mix(-.98,-1.06,k));return[[x,1.22,z],[at(0,.5)[0],1.10,at(0,.5)[1]],33,Math.sin(k*30)*.012*(1-k)]},[[0,()=>{cap('꺄악!');A.line('yell',{g:1.1});S.sting(.55);for(const k of kids){if(k===B_)continue;k.mood('scream');k.jolt=1;k.hR=k.hL=null;k.pen=null;k.bow=.2;k.look(()=>v4.set(tip.x,tip.y+.2,tip.z).clone())}for(const k of[P_,A_,C_])k.gl=-.42}]]);
  B_.hR=null;B_.pen=null;
- await shot(len('b4')+.5,k=>near(B_,mix(.20,.06,k),.24,.30,35),[[.05,()=>{B_.mood('laugh');B_.laugh=3.0;B_.gl=-.22;B_.look(A_);say(B_,'ㅋㅋㅋ 내가 했는데? 표정 봐, 대박!','b4')}]]);
- await shot(len('a6')+.45,k=>{const q=A_.a.b[B.head].getWorldPosition(V()),w=P_.a.b[B.head].getWorldPosition(V()),[x,z]=at(-.10,-.62);return[[x,TB.h+.34,z],[mix(q.x,w.x,.24),q.y+.04,mix(q.z,w.z,.24)],35]},[[.05,()=>{A_.mood('angry');A_.look(B_);A_.gl=.04;P_.mood('angry');P_.look(B_);C_.look(B_);hold(A_,'R',0,-.14,.10,.05);say(A_,'야! 심장 떨어지는 줄 알았잖아!','a6')}]]);
+ await shot(len('b4')+.15,k=>near(B_,mix(.20,.06,k),.24,.30,35),[[.05,()=>{B_.mood('laugh');B_.laugh=3.0;B_.gl=-.22;B_.look(A_);say(B_,'ㅋㅋㅋ 내가 했는데? 표정 봐, 대박!','b4')}]]);
+ await shot(len('a6')+.1,k=>{const q=A_.a.b[B.head].getWorldPosition(V()),w=P_.a.b[B.head].getWorldPosition(V()),[x,z]=at(-.10,-.62);return[[x,TB.h+.34,z],[mix(q.x,w.x,.24),q.y+.04,mix(q.z,w.z,.24)],35]},[[.05,()=>{A_.mood('angry');A_.look(B_);A_.gl=.04;P_.mood('angry');P_.look(B_);C_.look(B_);hold(A_,'R',0,-.14,.10,.05);say(A_,'야! 심장 떨어지는 줄 알았잖아!','a6')}]]);
  A_.hR=null;
- await shot(len('c5')+.5,k=>near(C_,mix(.08,.02,k),-.32,.31,36),[[.05,()=>{C_.mood('angry');C_.look(B_);say(C_,'또 장난치면 죽어, 진짜.','c5')}]]);
- await shot(len('b5')+1.0,k=>{const[x,z]=at(.95,.95);const q=B_.a.b[B.head].getWorldPosition(V());return[[x,1.20,z],[mix(mt.x,q.x,.7),1.0,mix(mt.z,q.z,.7)],mix(34,31,k)]},[[.05,()=>{B_.mood('smile');B_.gl=-.12;B_.look(C_);say(B_,'알았어, 알았어. 이번엔 진짜 안 할게.','b5')}],[len('b5')+.1,()=>{off();S.paper(mt);pj.go=0;pj.ring=0;paper.draw(pj)}]]);
+ await shot(len('c5')+.1,k=>near(C_,mix(.08,.02,k),-.32,.31,36),[[.05,()=>{C_.mood('angry');C_.look(B_);say(C_,'또 장난치면 죽어, 진짜.','c5')}]]);
+ await shot(len('b5')+.4,k=>{const[x,z]=at(.95,.95);const q=B_.a.b[B.head].getWorldPosition(V());return[[x,1.20,z],[mix(mt.x,q.x,.7),1.0,mix(mt.z,q.z,.7)],mix(34,31,k)]},[[.05,()=>{B_.mood('smile');B_.gl=-.12;B_.look(C_);say(B_,'알았어, 알았어. 이번엔 진짜 안 할게.','b5')}],[len('b5')-.1,()=>{S.paper(mt);pj.go=0;pj.ring=0;paper.draw(pj)}]]);
  // ================= 5. once more, and now nobody pushes
  A.duck(.55,1.2);pens();
- await shot(len('all2')+.7,k=>{const[x,z]=at(mix(-1.40,-1.15,k),mix(-1.10,-.95,k));return[[x,mix(1.36,1.24,k),z],[mt.x,.86,mt.z],mix(37,33,k)]},[[.5,()=>all('분신사바, 분신사바. 누구세요? 무엇을 원하세요?','all2')]]);
- pj.help=.001;paper.draw(pj);const wr=t=>t<.6?.001:t<2.2?mix(.001,.34,sm((t-.6)/1.6)):t<2.7?.34:t<4.5?mix(.34,.80,sm((t-2.7)/1.8)):t<4.9?.80:mix(.80,1,Math.min(1,(t-4.9)/.7));
- await shot(2.6,k=>{const[x,z]=at(mix(-.62,-.54,k),mix(.13,.11,k));return[[x,TB.h+.30,z],[mix(mt.x,tip.x,.6),TB.h+.03,mix(mt.z,tip.z,.6)],mix(35,31,k)]},[[0,off],[.6,()=>S.scratch(mt,1.6)],[1.8,()=>S.gust(.5)]],t=>{pj.help=wr(t);paper.draw(pj)});
- await shot(4.2,k=>over(k,1.22,1.08,37),[[.1,()=>S.scratch(mt,1.7)],[2.3,()=>S.scratch(mt,.7)]],t=>{pj.help=wr(t+2.6);paper.draw(pj)});
- await shot(len('c6')+1.6,k=>near(C_,mix(.14,.04,k),.40,.24,31),[[.3,()=>{C_.mood('tense');C_.bow=-.08;C_.dn=1.1;C_.gl=.0;say(C_,'구…  해…?','c6')}]]);
- await shot(len('p3')+.5,k=>near(P_,mix(.18,.08,k),.10,.30,34),[[.05,()=>{P_.mood('angry');P_.look(B_);P_.gl=.05;P_.bow=.2;C_.dn=0;say(P_,'야! 또 네가 그랬지!','p3')}]]);
- await shot(len('b6')+.4,k=>near(B_,mix(.20,.04,k),.10,.29,34),[[.05,()=>{B_.mood('scared');B_.look(P_);B_.no=2.2;B_.gl=-.12;B_.up=1;hold(B_,'L',0,-.02,-.36,.12);say(B_,'아니야! 이번엔 진짜 나 아니라고! 손에 힘도 안 줬어!','b6')}],[2.4,()=>B_.look(A_)]]);
+ await shot(len('all2')+.35,k=>{const[x,z]=at(mix(-1.40,-1.15,k),mix(-1.10,-.95,k));return[[x,mix(1.36,1.24,k),z],[mt.x,.86,mt.z],mix(37,33,k)]},[[.15,()=>all('분신사바, 분신사바. 누구세요? 무엇을 원하세요?','all2')]]);
+ pj.help=.001;paper.draw(pj);const wr=t=>t<.3?.001:t<1.6?mix(.001,.34,sm((t-.3)/1.3)):t<1.9?.34:t<3.4?mix(.34,.80,sm((t-1.9)/1.5)):t<3.7?.80:mix(.80,1,Math.min(1,(t-3.7)/.6));
+ await shot(1.9,k=>{const[x,z]=at(mix(-.62,-.54,k),mix(.13,.11,k));return[[x,TB.h+.30,z],[mix(mt.x,tip.x,.6),TB.h+.03,mix(mt.z,tip.z,.6)],mix(35,31,k)]},[[0,off],[.3,()=>S.scratch(mt,1.4)],[1.3,()=>S.gust(.5)]],t=>{pj.help=wr(t);paper.draw(pj)});
+ await shot(2.9,k=>over(k,1.22,1.08,37),[[.05,()=>S.scratch(mt,1.4)],[1.8,()=>S.scratch(mt,.6)]],t=>{pj.help=wr(t+1.9);paper.draw(pj)});
+ await shot(len('c6')+.9,k=>near(C_,mix(.14,.04,k),.40,.24,31),[[.3,()=>{C_.mood('tense');C_.bow=-.08;C_.dn=1.1;C_.gl=.0;say(C_,'구…  해…?','c6')}]]);
+ await shot(len('p3')+.15,k=>near(P_,mix(.18,.08,k),.10,.30,34),[[.05,()=>{P_.mood('angry');P_.look(B_);P_.gl=.05;P_.bow=.2;C_.dn=0;say(P_,'야! 또 네가 그랬지!','p3')}]]);
+ await shot(len('b6')+.1,k=>near(B_,mix(.20,.04,k),.10,.29,34),[[.05,()=>{B_.mood('scared');B_.look(P_);B_.no=2.2;B_.gl=-.12;B_.up=1;hold(B_,'L',0,-.02,-.36,.12);say(B_,'아니야! 이번엔 진짜 나 아니라고! 손에 힘도 안 줬어!','b6')}],[2.4,()=>B_.look(A_)]]);
  B_.up=0;rest(B_);
- await shot(len('a7')+1.6,k=>near(A_,mix(.22,.02,sm(k)),.40,.24,32),[[.7,()=>{A.music('explore',.5,.6);A_.mood('scared');A_.bow=-.10;A_.dn=1.1;A_.gl=-.05;A_.look(()=>v4.set(tip.x,tip.y+.05,tip.z).clone());say(A_,'그럼… 누가 쓴 거야?','a7')}]]);
+ await shot(len('a7')+1.1,k=>near(A_,mix(.22,.02,sm(k)),.40,.24,32),[[.4,()=>{A.music('explore',.5,.6);A_.mood('scared');A_.bow=-.10;A_.dn=1.1;A_.gl=-.05;A_.look(()=>v4.set(tip.x,tip.y+.05,tip.z).clone());say(A_,'그럼… 누가 쓴 거야?','a7')}]]);
  // ================= 6. the light
  big=c.big&&c.big();if(big){big.position.set(9.0,0,15.9);big.rotation.y=Math.atan2(mt.x-9.0,mt.z-15.9);big.visible=false}
  const fr=(t,k)=>{const n=Math.sin(t*37)+Math.sin(t*61.3)*.8+Math.sin(t*17.9)*.7;return n>k?1:.06};let ft=0,fk=9,was=1;flick=t=>{const v=fk>5?1:fr(t,fk);if(v<.5&&was>.5){S.flick(lamp.position)}was=v;return v};
- await shot(3.0,k=>{const[x,z]=at(-1.9,.9);return[[x,1.46,z],[mt.x+.1,.90,mt.z],mix(39,36,k)]},[[.2,()=>{off();fk=-1.3;S.buzz(lamp.position,.9,.3);kids.forEach(k=>{k.look(lamp.position.clone().add(V(-.06,.32,0)));k.bow=.2;k.dn=0;k.mood('tense')})}],[1.2,()=>{fk=9}],[1.9,()=>{fk=-.9;S.buzz(lamp.position,.7,.3)}]]);
- await shot(len('c7')+1.0,k=>near(C_,mix(.16,.08,k),.44,.26,32),[[.1,()=>{C_.mood('scared');C_.look(lamp.position.clone().add(V(0,.35,0)));say(C_,'불이… 왜 이래?','c7')}],[.6,()=>{fk=-.5;wind=.6;S.gust(1)}]]);
- await shot(len('a8')+.9,(k,t)=>{const[x,z]=at(-2.5,-.35);if(big)big.visible=t>1.15&&was<.5?false:t>1.15&&t<1.55;return[[x,1.40,z],[mt.x+.8,.98,mt.z-.1],mix(43,40,k),Math.sin(t*31)*.006]},[[.05,()=>{A_.mood('scream');A_.look(P_);pens();A_.mood('scream');kids.forEach(k=>k.mood(k===A_?'scream':'scared'));say(A_,'손 놓지 마! 놓으면 안 돼!','a8');wind=1.3;fk=-.2;S.buzz(lamp.position,1.8,.35)}],[1.2,()=>S.heavy({x:9,y:0,z:15.9})]]);
+ await shot(2.0,k=>{const[x,z]=at(-1.9,.9);return[[x,1.46,z],[mt.x+.1,.90,mt.z],mix(39,36,k)]},[[.2,()=>{off();fk=-1.3;S.buzz(lamp.position,.9,.3);kids.forEach(k=>{k.look(lamp.position.clone().add(V(-.06,.32,0)));k.bow=.2;k.dn=0;k.mood('tense')})}],[.9,()=>{fk=9}],[1.3,()=>{fk=-.9;S.buzz(lamp.position,.7,.3)}]]);
+ await shot(len('c7')+.5,k=>near(C_,mix(.16,.08,k),.44,.26,32),[[.1,()=>{C_.mood('scared');C_.look(lamp.position.clone().add(V(0,.35,0)));say(C_,'불이… 왜 이래?','c7')}],[.6,()=>{fk=-.5;wind=.6;S.gust(1)}]]);
+ await shot(len('a8')+.6,(k,t)=>{const[x,z]=at(-2.5,-.35);if(big)big.visible=t>1.15&&was<.5?false:t>1.15&&t<1.55;return[[x,1.40,z],[mt.x+.8,.98,mt.z-.1],mix(43,40,k),Math.sin(t*31)*.006]},[[.05,()=>{A_.mood('scream');A_.look(P_);pens();A_.mood('scream');kids.forEach(k=>k.mood(k===A_?'scream':'scared'));say(A_,'손 놓지 마! 놓으면 안 돼!','a8');wind=1.3;fk=-.2;S.buzz(lamp.position,1.8,.35)}],[1.2,()=>S.heavy({x:9,y:0,z:15.9})]]);
  // it goes out
  off();if(big)big.visible=false;S.puff();flame=0;fk=9;lampOn=0;S.snuff();S.flick(null);
  if(!skip)await UI.fade(1,60,'#000');A.music('');if(!skip){A.line('yell',{g:1.3});A.play('scream',null,{g:.75});}
- const D=[[.35,()=>S.chair(mt)],[.55,()=>S.broom(mt)],[.8,()=>S.thud(mt)],[1.05,()=>S.chair(mt)],[1.3,()=>S.thud(mt)]];await shot(3.4,()=>[[4,1.2,14],[4,1,17],40],D);
+ const D=[[.25,()=>S.chair(mt)],[.45,()=>S.broom(mt)],[.65,()=>S.thud(mt)],[.9,()=>S.chair(mt)],[1.1,()=>S.thud(mt)]];await shot(2.3,()=>[[4,1.2,14],[4,1,17],40],D);
  // ================= 7. alone
  return finish();
  async function finish(){const cut=skip;for(const k of[A_,B_,C_])k.a.root.visible=false;if(big)big.visible=false;pj.ring=0;pj.go=0;pj.help=1;pj.wet=1;for(const o of[paper.m,pen,candle,phone])o.visible=true;kids.forEach(k=>{if(k.back)k.back.visible=k===P_;if(k.bag){const sd=k.i===0||k.i===3?1:-1,q=at(sd*.80,(k.i<2?1:-1)*.86);k.bag.visible=k!==P_;k.bag.position.set(q[0],k.bag.hh*.94,q[1]);k.bag.rotation.set(-.42,k.i*1.3,0);k.dt=null}});
@@ -181,17 +181,17 @@ export async function opening(c){const{scene,cam,draw,torch,save,G}=c,sex=save.l
   torchOn=false;torch.intensity=0;wind=0;flame=0;P_.seat();P_.hR=P_.hL=null;P_.gl=.1;P_.mood('scared');P_.look(null);P_.w8=0;
   if(!cut){skip=false;UI.skip(()=>skip=true);lampOn=.52;fk=9;flick=t=>Math.sin(t*29)+Math.sin(t*13.3)>1.55?.15:1;S.flick(null);S.buzz(lamp.position,1.6,.16);UI.fade(0,900);A.music('explore',.55,4);
    P_.look(()=>v4.set(tip.x,TB.h,tip.z).clone());
-   P_.a.root.visible=false;await shot(2.5,k=>{const[x,z]=at(mix(.03,-.03,k),mix(.33,.40,k));return[[x,TB.h+mix(.46,.60,k),z],[mt.x,TB.h,mt.z-.01],38,.05]});P_.a.root.visible=true;
-   await shot(4.0,k=>{const[x,z]=at(mix(-.9,-1.25,k),mix(-2.4,-2.7,k));return[[x,mix(1.60,1.85,k),z],[mt.x+.1,.66,mt.z+.10],mix(40,44,k)]},[[1.9,()=>P_.look(()=>v4.set(...pt(-1.6,.6,1)).clone())],[2.9,()=>P_.look(()=>v4.set(...pt(1.8,-.8,1)).clone())]]);
-   await shot(len('p4')+1.5,k=>face(P_,mix(1.0,.88,k),mix(.34,.22,k),-.04,30),[[.5,()=>say(P_,'…얘들아?','p4')]]);
-   await shot(3.6,k=>{const e=sm(k);return[[mix(4.75,5.05,e),mix(1.20,1.26,e),mix(16.55,16.45,e)],[mix(6.4,9.6,e),mix(.0,.75,e),mix(16.1,16.0,e)],mix(47,43,e)]},[[0,()=>{off();S.gust(.8)}],[1.5,()=>S.heavy({x:13,y:0,z:15.8})]]);
+   P_.a.root.visible=false;await shot(2.0,k=>{const[x,z]=at(mix(.03,-.03,k),mix(.33,.40,k));return[[x,TB.h+mix(.46,.60,k),z],[mt.x,TB.h,mt.z-.01],38,.05]});P_.a.root.visible=true;
+   await shot(2.7,k=>{const[x,z]=at(mix(-.9,-1.25,k),mix(-2.4,-2.7,k));return[[x,mix(1.60,1.85,k),z],[mt.x+.1,.66,mt.z+.10],mix(40,44,k)]},[[.8,()=>P_.look(()=>v4.set(...pt(-1.6,.6,1)).clone())],[1.7,()=>P_.look(()=>v4.set(...pt(1.8,-.8,1)).clone())]]);
+   await shot(len('p4')+.9,k=>face(P_,mix(1.0,.88,k),mix(.34,.22,k),-.04,30),[[.25,()=>say(P_,'…얘들아?','p4')]]);
+   await shot(2.3,k=>{const e=sm(k);return[[mix(4.75,5.05,e),mix(1.20,1.26,e),mix(16.55,16.45,e)],[mix(6.4,9.6,e),mix(.0,.75,e),mix(16.1,16.0,e)],mix(47,43,e)]},[[0,()=>{off();S.gust(.8)}],[1.0,()=>S.heavy({x:13,y:0,z:15.8})]]);
    P_.st='idle';P_.gl=0;S.chair(mt);{const[x,z]=at(.46,1.16);P_.put(x,z,SEAT[0].r)}
-   await shot(len('p5')+2.0,k=>{const[x,z]=at(mix(-2.5,-2.2,k),mix(2.4,2.1,k));return[[x,.62,z],[mix(mt.x,P_.a.root.position.x,.5),mix(.70,.86,k),mt.z+.3],mix(46,42,k)]},[[.7,()=>{P_.look(()=>v4.set(...pt(-2.4,1.2,1.2)).clone());say(P_,'다들… 어디 있어?','p5')}]]);
-   await shot(len('p6')+1.0,k=>face(P_,mix(1.18,.92,k),mix(-.44,-.26,k),.0,31),[[.4,()=>{P_.look(()=>v4.set(...pt(2.2,.5,1.1)).clone());say(P_,'장난치지 마. 하나도 안 웃겨…','p6')}]]);
+   await shot(len('p5')+.9,k=>{const[x,z]=at(mix(-2.5,-2.2,k),mix(2.4,2.1,k));return[[x,.62,z],[mix(mt.x,P_.a.root.position.x,.5),mix(.70,.86,k),mt.z+.3],mix(46,42,k)]},[[.25,()=>{P_.look(()=>v4.set(...pt(-2.4,1.2,1.2)).clone());say(P_,'다들… 어디 있어?','p5')}]]);
+   await shot(len('p6')+.4,k=>face(P_,mix(1.18,.92,k),mix(-.44,-.26,k),.0,31),[[.1,()=>{P_.look(()=>v4.set(...pt(2.2,.5,1.1)).clone());say(P_,'장난치지 마. 하나도 안 웃겨…','p6')}]]);
    // the phone that belongs to nobody
    const{c:pc,g:pg,t:ptx}=screen();phone.scr.material.map=ptx;phone.scr.material.color.set(0xffffff);phone.scr.material.needsUpdate=true;const gl=new T.PointLight(0x9fd8ff,0,1.6,1.6);
    P_.look(()=>phone.getWorldPosition(v4).clone());
-   await shot(4.6,k=>{const[x,z]=at(-.62+.02,.62);const q=phone.position;return[[mix(x,q.x,.35*sm(k)),mix(1.10,.98,k),mix(z,q.z,.35*sm(k))],[q.x,TB.h,q.z-.01],mix(32,26,k)]},[[.3,()=>{off();S.buzzphone(phone.position)}],[1.5,()=>{A.line('g_shoot',{g:1.1});cap('주인 없는 휴대폰이 저절로 켜졌다. <b>찍어 줘</b>')}]],(t)=>{phone.position.x+=Math.sin(t*160)*.0004*(t>.3&&t<1.6)});
+   await shot(3.9,k=>{const[x,z]=at(-.62+.02,.62);const q=phone.position;return[[mix(x,q.x,.35*sm(k)),mix(1.10,.98,k),mix(z,q.z,.35*sm(k))],[q.x,TB.h,q.z-.01],mix(32,26,k)]},[[.3,()=>{off();S.buzzphone(phone.position)}],[1.1,()=>{A.line('g_shoot',{g:1.1});cap('주인 없는 휴대폰이 저절로 켜졌다. <b>찍어 줘</b>')}]],(t)=>{phone.position.x+=Math.sin(t*160)*.0004*(t>.3&&t<1.6)});
    await UI.fade(1,500)}
   // the table stays as it is; lights and actors go
   scene.remove(spot,spot.target,fill,fire);for(const k of[A_,B_,C_])scene.remove(k.a.root);if(c.big&&big)c.bigOff();if(P_.back)P_.back.visible=true;lamp.bulb.material.color.set(0x16130f);phone.visible=false;paper.draw(pj);me.root.visible=false;if(me.face)me.face.mood('calm').look(0,0);gain.value=1;amb.value.copy(bg);A.duck(1,.3);UI.skip(null);off();UI.bars(0);if(Y&&!c.yard)Y.dispose();cam.up.set(0,1,0)}

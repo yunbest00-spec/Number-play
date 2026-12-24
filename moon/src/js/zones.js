@@ -146,7 +146,7 @@ const LABELS=[[['도서관',9.5,17],['강당',33,13.5],['2-4',4,45],['상담실'
 const HOOK={ground({flat,Q}){const n=Q.length;flat([18.4,40.2,30.4,80],-7.83,'terrazzo',1);Q[n].d=.3;well(arguments[0],SKYL,7.8,Q)},late(K){const{vert,Q}=K;vert(false,1,11.2,27.1,35.6,CH,FH,'panel');vert(true,-1,35.6,11.2,28,CH,FH,'panel');vert(false,-1,28,27.1,35.6,CH,FH,'panel');shaft(K,FH+CH,TOP,2);
  const n=Q.length;for(const[s,c,a,b]of[[-1,30.4,49.2,80],[1,18.4,52.2,80]])vert(false,s,c,a,b,-7.8,7.8,'brick');for(const[s,c,a,b]of[[-1,30.4,40.2,49.2],[1,18.4,40.2,52.2]])vert(false,s,c,a,b,-7.8,0,'brick');for(let i=n;i<Q.length;i++)Q[i].d=.3}};
 return{BASE:7.8,TOP,FL0:3,RECTS,HOLES,HOLES0,TALL:{gym:10.6},ATR:SKYL,YARD:[[18.4,40.2,30.4,60]],USTAIR,DOORS,DUMMY,SHUT,OPEN,WINS,WALLS,PROPS,SIGNS,SAVES,LAMPS,CEIL,GLOWS:[['floor3',.26,.26,13,2.42,40.0,N,0xffffff]],SPOTS,LABELS,HOOK,
- SURFX:[[0,[43.4,5.1,48.7,21.9],()=>.9],[0,[42.2,5.15,43.4,6.65],x=>.9*Math.min(1,Math.max(0,(x-42.2)/1.15))],[0,[42.2,20.35,43.4,21.85],x=>.9*Math.min(1,Math.max(0,(x-42.2)/1.15))]],
+ SURFX:[[0,[43.4,5.1,48.7,21.9],()=>.9],[0,[42.2,5.15,43.4,6.65],x=>.9*Math.min(1,Math.max(0,(x-42.2)/1.15)),.18],[0,[42.2,20.35,43.4,21.85],x=>.9*Math.min(1,Math.max(0,(x-42.2)/1.15)),.18]],
  BOXES:[[0,43.4,6.7,43.6,20.3,.88,'prop'],[0,42.25,6.65,43.4,6.75,.7,'prop'],[0,42.25,20.25,43.4,20.35,.7,'prop'],[0,44.25,5.1,44.45,9.2,3,'wall',.9],[0,44.25,17.8,44.45,21.9,3,'wall',.9]],
  START:[13,0,38.6],LIFT:{x:13,z:40.2},GRID:{x0:0,z0:0,w:122,h:132},PROBE:{nx:50,nz:54,z0:-.5},TRAPS:['br3','cl3','cr3','lib3','gym','br4','cn4','cl4','cr4'],
  WAKE:[[13,0,38.4],[33,0,33.4],[9.6,0,42.4],[40,0,42.4],[8,FH,31],[24.4,FH,37.8],[36,FH,37.4],[9.6,FH,24],[9.6,FH,42.6]]}}

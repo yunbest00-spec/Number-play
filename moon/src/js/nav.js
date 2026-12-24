@@ -42,5 +42,5 @@ export const reach=(a,b)=>{const p=path(a,b);if(!p)return Infinity;let d=0,q=a;f
 /** a free standing place near p */
 export const snap=p=>{const n=cell(p);return n<0?null:pos(n)};
 export function randomSpot(rnd,ok2){for(let t=0;t<400;t++){const l=rnd()<.5?0:1,k=rnd()*N|0,h=HT[l][k];if(h!==h)continue;const p=pos(l*N+k);if(!ok2||ok2(p))return p}return null}
-export{ground,floorOf};
+export{ground,floorOf};export const tread=L.tread;
 build();

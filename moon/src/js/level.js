@@ -10,9 +10,9 @@ export function use(id){const z=made[id]=made[id]||ZONES[id]();ZID=id;
  SURF=[];const sf=(l,r,f)=>SURF.push([l,r,f]);let C0=HOLES0;
  for(const r of RECTS)if(r[0]===0&&r[1]!=='sa'&&r[1]!=='sc'){let L=WOOD?cut(r.slice(2),WOOD):[r.slice(2)];for(const h of C0)L=L.flatMap(a=>cut(a,h));for(const a of L)sf(0,a,()=>0)}
  for(const r of RECTS)if(r[0]===1&&r[1]!=='sa'&&r[1]!=='sc'){let L=[r.slice(2)];for(const h of HOLES)L=L.flatMap(a=>cut(a,h));for(const a of L)sf(1,a,()=>FH)}
- if(WOOD)sf(0,WOOD,(x,z)=>FH*Math.min(1,Math.max(0,(35.6-z)/8.6)));
+ if(WOOD)SURF.push([0,WOOD,(x,z)=>FH*Math.min(1,Math.max(0,(35.6-z)/8.6)),FH/24]);
  for(const t of USTAIR){const w=t.w/2,H=FH/2,k=(b)=>Math.min(1,Math.max(0,(b-1)/(t.e-1)));
-  SURF.push([0,uRect(t,-w,0,w,1),()=>0],[0,uRect(t,0,1,w,t.e),(x,z)=>H*k(loc(t,x,z)[1])],[0,uRect(t,-w,t.e,w,t.d),()=>H],[1,uRect(t,-w,1,0,t.e),(x,z)=>FH-H*k(loc(t,x,z)[1])],[1,uRect(t,-w,0,w,1),()=>FH])}
+  SURF.push([0,uRect(t,-w,0,w,1),()=>0],[0,uRect(t,0,1,w,t.e),(x,z)=>H*k(loc(t,x,z)[1]),H/12],[0,uRect(t,-w,t.e,w,t.d),()=>H],[1,uRect(t,-w,1,0,t.e),(x,z)=>FH-H*k(loc(t,x,z)[1]),H/12],[1,uRect(t,-w,0,w,1),()=>FH])}
  for(const s of z.SURFX||[])SURF.push(s);return z}
 export const roomAt=(f,x,z)=>{for(const r of RECTS)if(r[0]===f&&x>=r[2]&&x<r[4]&&z>=r[3]&&z<r[5])return r[1];return null};
 export const floorOf=y=>!SOLO&&y>FH*.55?1:0;
@@ -25,6 +25,10 @@ const uRect=(t,a0,b0,a1,b1)=>{const p=wor(t,a0,b0),q=wor(t,a1,b1);return[Math.mi
 export function cut(a,h){const[x0,z0,x1,z1]=a,[p,q,r,s]=h;if(p>=x1-1e-6||r<=x0+1e-6||q>=z1-1e-6||s<=z0+1e-6)return[a];const o=[];if(q>z0)o.push([x0,z0,x1,q]);if(s<z1)o.push([x0,s,x1,z1]);const c=Math.max(z0,q),d=Math.min(z1,s);if(p>x0)o.push([x0,c,p,d]);if(r<x1)o.push([r,c,x1,d]);return o}
 /** highest ground not more than a step above y; -1 when there is none */
 export function ground(x,z,y,up=.5){let b=-1;for(const[,r,f]of SURF)if(inR(r,x,z,.001)){const h=f(x,z);if(h<=y+up&&h>b)b=h}return b}
+/** where a sole comes to rest: like ground, but on stairs it is the top of the step and not the slope the body follows.
+ *  o gets: d = depth of the step (0 = no stairs here), x,z = its middle, ux,uz = the way up */
+export function tread(x,z,y,o){let b=-1,q=null;for(const s of SURF)if(inR(s[1],x,z,.001)){const h=s[2](x,z);if(h<=y+.5&&h>b){b=h;q=s}}if(o)o.d=0;if(b<y-.62)return y;if(!q||!q[3])return b;
+ const f=q[2],st=q[3],e=.04,gx=(f(x+e,z)-f(x-e,z))/(2*e),gz=(f(x,z+e)-f(x,z-e))/(2*e),m=Math.hypot(gx,gz),i=Math.max(1,Math.ceil(b/st-.04));if(o&&m>.2){o.d=st/m;const k=((i-.5)*st-b)/(m*m);o.x=x+gx*k;o.z=z+gz*k;o.ux=gx/m;o.uz=gz/m}return i*st}
 const holesOf=w=>[...DOORS.filter(d=>d.f===w.f&&d.ax===w.ax&&Math.abs(d.c-w.c)<.01).map(d=>({a:d.p-d.w/2,b:d.p+d.w/2,y0:0,y1:2.25,k:'door'})),...OPEN.filter(o=>o[0]===w.f&&o[1]===w.ax&&Math.abs(o[2]-w.c)<.01).map(o=>({a:o[3]-o[4]/2,b:o[3]+o[4]/2,y0:0,y1:o[5],k:'open'})),...WINS.filter(o=>o[0]===w.f&&o[1]===w.ax&&Math.abs(o[2]-w.c)<.01&&o[7]!=='dark').map(o=>({a:o[3],b:o[4],y0:o[5],y1:o[6],k:o[7]}))].filter(g=>g.b>w.a&&g.a<w.b).sort((a,b)=>a.a-b.a);
 // ---- collision boxes {x0,z0,x1,z1,y0,y1,k}
 export const FOOT={desk:[.68,.48,.74],chair:[.4,.4,.8],podium:[.7,.5,1.1],cubby:[.8,.42,1],locker:[.62,.56,1.95],sinks:[4.2,.62,.85],bucket:[.32,.32,.3],bed:[1,2.05,.6],curtain:[.08,2.1,2.1],cabinet:[1.1,.45,1.9],scale:[.4,.4,1.4],table:[1.7,.9,.76],stool:[.34,.34,.48],easel:[.6,.5,1.5],bust:[.4,.4,1.5],shelf:[3,.4,1.9],wbook:[4,.62,1.75],low:[4,.42,.95],rtable:[1.1,1.1,.45],otable:[1.9,1,.72],counter:[2.6,.7,1],trophy:[1.6,.45,1.9],sofa:[1.9,.8,.8],plant:[.45,.45,1.3],vend:[1,.8,1.85],lunch:[3.2,1.5,.76],servery:[4,.8,1],bin:[.5,.5,.8],ext:[.26,.26,.6],bench:[1.7,.42,.45],fount:[1.8,.5,.95],pillar:[.62,.62,3.9],rail:[4,.1,1.15],trays:[1.5,.5,1.2],cart:[.9,.5,1],cseat:[1.2,.9,1.2],stall:[0,0,0],

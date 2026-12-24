@@ -83,11 +83,13 @@ export class Ghost{
   // walking into one without the phone wakes it up as well
   if(this.G.mode==='play'&&!(this.cool>0)&&d<.85&&!P.hide&&k!=='g_lock'&&k!=='g_lib'){this.G.shake=.6;this.attack()}}
  /** round and round the track */
- lap(dt,v){const c=this.s.c,a=17.4,b=7.3;if(this.ph0==null)this.ph0=Math.random()*6.28;const s=Math.sin(this.ph0),q=Math.cos(this.ph0);this.ph0+=v*dt/Math.hypot(a*q,b*s);this.p.x=c[0]+a*Math.sin(this.ph0);this.p.z=c[1]-b*Math.cos(this.ph0);this.p.y=0;this.r=Math.atan2(a*Math.cos(this.ph0),b*Math.sin(this.ph0));this.hop=(this.hop||0)-dt;if(this.hop<0){this.hop=.27;S.step(this.p,.9)}}
+ lap(dt,v){const c=this.s.c,a=17.4,b=7.3;if(this.ph0==null)this.ph0=Math.random()*6.28;const s=Math.sin(this.ph0),q=Math.cos(this.ph0);this.ph0+=v*dt/Math.hypot(a*q,b*s);this.p.x=c[0]+a*Math.sin(this.ph0);this.p.z=c[1]-b*Math.cos(this.ph0);this.p.y=0;this.r=Math.atan2(a*Math.cos(this.ph0),b*Math.sin(this.ph0));this.foot(dt,.27,.9)}
+ /** steps are heard when the feet really come down; while nobody sees her a clock beats them */
+ foot(dt,per,v){const g=this.a.gait;if(this.a.root.visible&&g&&!g.new){if(g.hit){g.hit=0;S.step(this.p,v)}return}this.hop=(this.hop||0)-dt;if(this.hop<0){this.hop=per;S.step(this.p,v)}}
  aware(dt,d,cam){const G=this.G,P=G.P,k=this.id,to=Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z);
   if(k==='g_lift')return;if(this.still>0)this.still-=dt;
   // she comes off the track, circles and holds out the baton
-  if(k==='g_runner'){this.wt-=dt;this.hop=(this.hop||0)-dt;if(this.hop<0){this.hop=.25;S.step(this.p,1.1)}if(d>3.4){this.r+=wrap(to-this.r)*Math.min(1,dt*6);this.p.x+=Math.sin(this.r)*5.2*dt;this.p.z+=Math.cos(this.r)*5.2*dt}else{const q=Math.atan2(this.p.x-P.p.x,this.p.z-P.p.z)+dt*1.05,D=Math.max(2.5,d-dt*.2);this.p.x=P.p.x+Math.sin(q)*D;this.p.z=P.p.z+Math.cos(q)*D;this.r+=wrap(q+PI/2+.75-this.r)*Math.min(1,dt*8)}if(this.wt<=0)this.attack();if(!this.inside(P.p,2.5)){this.put(this.s);this.cool=2}return}
+  if(k==='g_runner'){this.wt-=dt;this.foot(dt,.25,1.1);if(d>3.4){this.r+=wrap(to-this.r)*Math.min(1,dt*6);this.p.x+=Math.sin(this.r)*5.2*dt;this.p.z+=Math.cos(this.r)*5.2*dt}else{const q=Math.atan2(this.p.x-P.p.x,this.p.z-P.p.z)+dt*1.05,D=Math.max(2.5,d-dt*.2);this.p.x=P.p.x+Math.sin(q)*D;this.p.z=P.p.z+Math.cos(q)*D;this.r+=wrap(q+PI/2+.75-this.r)*Math.min(1,dt*8)}if(this.wt<=0)this.attack();if(!this.inside(P.p,2.5)){this.put(this.s);this.cool=2}return}
   if(k==='g_curtain'&&!this.asking&&!(this.still>0)&&this.wt<2.2&&this.asked<3&&this.asked>0&&cam)this.askClap();
   if(k==='g_tag')return this.tag(dt,d);
   if(k==='g_face'){this.r+=dt*1.0;this.wt-=dt}
