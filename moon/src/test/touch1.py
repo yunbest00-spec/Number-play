@@ -1,0 +1,23 @@
+import time
+await g.wait_for_function("window.__G&&__G.mode==='title'",timeout=120000)
+cdp=await g.context.new_cdp_session(g)
+print('top element at joystick / right side:',await g.evaluate("[document.elementFromPoint(90,300)?.id,document.elementFromPoint(560,200)?.id]"))
+await g.evaluate("()=>{__G.nodraw=1;__G.save.intro=1;__G.save.tut=1;__G.pick=['g_pool','g_face','g_blink'];__G.begin(false)}")
+await g.wait_for_function("__G.mode==='play'",timeout=90000)
+await asyncio.sleep(1.2)
+print('in play, element at joystick / right side:',await g.evaluate("[document.elementFromPoint(90,300)?.id,document.elementFromPoint(560,200)?.id]"))
+async def touch(t,pts): await cdp.send('Input.dispatchTouchEvent',{'type':t,'touchPoints':[{'x':x,'y':y,'id':i} for i,x,y in pts]})
+a=await g.evaluate("({...__G.P.p})")
+await touch('touchStart',[(1,90,300)])
+for i in range(1,9):
+    await touch('touchMove',[(1,90,300-8*i)]);await asyncio.sleep(.03)
+print('stick value while holding',await g.evaluate("[__G.In.x,__G.In.y]"))
+await asyncio.sleep(1.5)
+b=await g.evaluate("({...__G.P.p})");print('moved',a,b)
+await touch('touchEnd',[])
+cy=await g.evaluate("__G.P.cy")
+await touch('touchStart',[(2,560,200)])
+for i in range(1,9):
+    await touch('touchMove',[(2,560+10*i,200)]);await asyncio.sleep(.03)
+await touch('touchEnd',[])
+print('turned',cy,await g.evaluate("__G.P.cy"))
