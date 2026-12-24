@@ -1,0 +1,25 @@
+{
+ "name": "달그늘",
+ "short_name": "달그늘",
+ "start_url": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#06090b",
+ "theme_color": "#0a0e12",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "img/icon192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ],
+ "id": "./",
+ "scope": "./",
+ "description": "밤의 학교에서 휴대폰으로 귀신을 찍는 3D 공포게임 데모"
+}
