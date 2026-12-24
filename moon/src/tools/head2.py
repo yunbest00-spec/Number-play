@@ -139,7 +139,7 @@ def make():
     if (nr[len(p)//2-n//2*0]@(p[len(p)//2]-[0,4,.4]))<0: t=t[:,::-1];nr=-nr
     # the seam at the back is hidden by hair, close its normals anyway
     N=nr.reshape(NR,n,3);a=N[:,0]+N[:,-1];a/=np.linalg.norm(a,axis=1,keepdims=True);N[:,0]=N[:,-1]=a;nr=N.reshape(-1,3)
-    yv=p[:,1];hw=np.repeat(ATTR[:,1],n);sd=np.repeat(ATTR[:,0],n);cw=np.clip((2.80-yv)/.22,0,1)*.45;w=hw[:,None]*bone('head')+(1-hw)[:,None]*((1-cw)[:,None]*bone('neck')+cw[:,None]*bone('chest'));col=1-sd[:,None]*np.array([.17,.24,.24])
+    yv=p[:,1];hw=np.repeat(ATTR[:,1],n);sd=np.repeat(ATTR[:,0],n);cw=np.clip((2.80-yv)/.22,0,1)*.45;w=hw[:,None]*bone('head')+(1-hw)[:,None]*((1-cw)[:,None]*bone('neck')+cw[:,None]*bone('chest'));col=1-sd[:,None]*np.array([.11,.145,.15])
     # the scalp behind the hairline is dark, so nothing shines through the strands
     TH=np.array([[np.arctan2(abs(a),c-.38),b] for a,b,c in LINE]);ang=np.arctan2(np.abs(p[:,0]),p[:,2]-.38);lim=np.interp(ang,np.maximum.accumulate(TH[:,0]),TH[:,1]);dk=np.clip((yv-lim-.05)/.06,0,1)*(hw>.9);col=col*(1-dk[:,None])+np.array([.26,.19,.16])*dk[:,None]
     m.add(p,U.reshape(-1,2),w,col,t,nr);em=Mesh();H=ears(em,LOOK['skin'],P);v,_=build(GIRL);cp=Mesh();cap(cp,NH(P,v));return m,H,cp,em

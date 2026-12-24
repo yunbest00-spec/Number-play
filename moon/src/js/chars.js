@@ -49,23 +49,27 @@ export class Actor{
 }
 /** human locomotion. st: idle|sneak|walk|run|crouch|crouchwalk|jump|sit|fear */
 export function human(a,dt,st,speed,o={}){
-  a.t+=dt;const t=a.t,br=Math.sin(t*1.7);a.clear();
-  const stride=a.h*.82;a.ph+=dt*speed/stride*Math.PI*(st==='run'?.78:st==='crouch'?1.35:1.05);const ph=a.ph,s=Math.sin(ph),c2=Math.cos(ph*2);
+  a.t+=dt;if(a.face)a.face.update(dt);const t=a.t,br=Math.sin(t*1.7);a.clear();
+  const stride=a.h*.82;a.ph+=(o.back?-1:1)*dt*speed/stride*Math.PI*(st==='run'?.78:st==='crouch'?1.35:1.05);const ph=a.ph,s=Math.sin(ph),c2=Math.cos(ph*2);
   const mv=speed>.15;
   if(st==='run'){a.legs(ph,.82,1.05,.12);a.add('thighL',0,0,-.07);a.add('thighR',0,0,.07);a.thy=-.045+.035*c2;a.set('hips',.12,s*.12,0);a.set('spine',.1,-s*.1);a.set('chest',.08,-s*.2,0);a.set('neck',-.12,s*.1);a.set('head',-.12,s*.06);
     a.set('armL',s*.85+.1,0,.14);a.set('foreL',-1.55-s*.25);a.set('armR',-s*.85+.1,0,-.14);a.set('foreR',-1.55+s*.25)}
   else if(st==='crouch'){a.thy=-a.legLen*.44;a.thz=-.03;const am=mv?.34:0;a.legs(ph,am,mv?.3:0,0);a.add('thighL',-1.38,0,.1);a.add('thighR',-1.38,0,-.1);a.add('shinL',2.0);a.add('shinR',2.0);a.add('footL',-.62);a.add('footR',-.62);a.set('hips',.0);a.set('spine',.42);a.set('chest',.25,mv?-s*.08:0);a.set('neck',-.3);a.set('head',-.35);
     a.set('armL',-.55,0,.12);a.set('foreL',-.9);a.set('armR',-.55,0,-.12);a.set('foreR',-.9)}
   else if(st==='jump'){a.set('thighL',-.9);a.set('shinL',1.1);a.set('thighR',-.25);a.set('shinR',.7);a.set('armL',-.6,0,.7);a.set('armR',-.6,0,-.7);a.set('foreL',-.5);a.set('foreR',-.5);a.set('spine',.1)}
-  else if(st==='sit'){a.thy=o.y??-.38;a.set('thighL',-1.5,0,.08);a.set('thighR',-1.5,0,-.08);a.set('shinL',1.5);a.set('shinR',1.5);a.set('spine',.18);a.set('chest',.12+br*.01);a.set('head',.1);a.set('armL',-.75,0,-.1);a.set('armR',-.75,0,.1);a.set('foreL',-.95,0,0);a.set('foreR',-.95)}
+  else if(st==='sit'){a.thy=o.y??-.38;a.set('thighL',-1.5,0,.08);a.set('thighR',-1.5,0,-.08);a.set('shinL',1.5);a.set('shinR',1.5);const le=o.lean||0;a.set('spine',.18+le*.55);a.set('chest',.12+br*.01+le*.45);a.set('head',.1);a.set('armL',-.75,0,-.1);a.set('armR',-.75,0,.1);a.set('foreL',-.95,0,0);a.set('foreR',-.95)}
   else{const sn=st==='sneak',am=mv?(sn?.36:.46):0;a.legs(ph,am,mv?(sn?.42:.4):0,sn?.24:.015);a.add('thighL',0,0,-.104);a.add('thighR',0,0,.104);a.add('footL',0,0,.098);a.add('footR',0,0,-.098);a.thy=(sn?-.045:-.004)+(mv?.012*c2:0);
-    a.set('hips',sn?.06:.01,mv?s*.09:0,0);a.set('spine',sn?.16:.02+br*.008,mv?-s*.05:0);a.set('chest',sn?.1:.02+br*.012,mv?-s*.11:0,0);a.set('neck',sn?-.1:0,0);a.set('head',(sn?-.14:0),mv?s*.05:Math.sin(t*.41)*.18+(o.look||0));
-    const ar=mv?(sn?.14:.42):0;a.set('armL',s*ar+(sn?-.32:.02),0,.09+(mv?0:br*.006));a.set('armR',-s*ar+(sn?-.32:.02),0,-.09-(mv?0:br*.006));a.set('foreL',sn?-.8:-.22-Math.max(0,-s)*ar*.8);a.set('foreR',sn?-.8:-.22-Math.max(0,s)*ar*.8);
+    a.set('hips',sn?.06:.01,mv?s*.09:0,0);a.set('spine',sn?.16:.02+br*.008,mv?-s*.05:0);a.set('chest',sn?.1:.02+br*.012,mv?-s*.11:0,0);a.set('neck',sn?-.1:0,0);a.set('head',(sn?-.14:0),mv?s*.05:Math.sin(t*.41)*(o.look||o.aim!=null?.03:.14));
+    const ar=mv?(sn?.14:.42):0;const az=mv?.02:-.035+br*.006;a.set('armL',s*ar+(sn?-.32:.02),0,az);a.set('armR',-s*ar+(sn?-.32:.02),0,-az);a.set('foreL',sn?-.8:-.22-Math.max(0,-s)*ar*.8);a.set('foreR',sn?-.8:-.22-Math.max(0,s)*ar*.8);
     if(st==='fear'){a.set('armL',-1.0,0,-.35);a.set('foreL',-1.7);a.set('armR',-1.0,0,.35);a.set('foreR',-1.7);a.set('spine',-.1);a.set('head',.0)}}
   if(o.torch&&st!=='run'){a.set('armR',-.75,0,-.08);a.set('foreR',-.75,0,0)}
   if(o.act){const k=Math.sin(Math.min(1,o.act)*Math.PI);a.set('armR',-1.35*k,0,-.05);a.set('foreR',-.35)}
   if(o.throwT!=null){const k=o.throwT;a.set('armR',k<.45?-2.6:-1.0,0,-.3);a.set('foreR',k<.45?-1.4:-.1);a.set('chest',.0,k<.45?-.5:.35)}
-  a.apply(dt,st==='jump'?16:13)
+  // light in the hand: chest, head and arm keep to the view, the legs may go another way
+  if(o.aim!=null){const c=o.aim;a.set('armR',-.50-c*.40+(st==='run'?s*.10:0),0,-.05);a.set('foreR',-1.06-c*.60);a.set('handR',-.06);a.add('chest',-c*.10);a.add('head',-c*.42);a.add('neck',-c*.22)}
+  if(o.look){a.add('neck',0,o.look*.38);a.add('head',0,o.look*.62)}
+  if(o.twist){a.add('spine',0,o.twist*.45);a.add('chest',0,o.twist*.55)}
+  a.apply(dt,o.k||(st==='jump'?16:13))
 }
 export function stalkerAnim(a,dt,st,speed){a.t+=dt;const t=a.t;a.clear();const run=st==='chase';a.ph+=dt*speed/1.62*Math.PI*(run?.85:1);const ph=a.ph,s=Math.sin(ph),mv=speed>.1,am=mv?(run?.62:.4):0;
   a.legs(ph,am,mv?(run?.65:.26):0,.05);a.thy=-.03+(mv?.022*Math.cos(ph*2):0);a.set('hips',run?.12:.03,s*(mv?.1:0),mv?Math.cos(ph)*.045:0);a.set('spine',run?.22:.1,-s*.05);a.set('chest',.12+Math.sin(t*1.1)*.02,mv?-s*.08:0);

@@ -1,0 +1,22 @@
+import time
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+cdp=await g.context.new_cdp_session(g)
+await g.evaluate("""()=>{const G=__G;window.err=[];addEventListener('unhandledrejection',e=>err.push(String(e.reason&&e.reason.stack||e.reason)));addEventListener('error',e=>err.push(e.message));
+G.UI.first(0);G.hist=1;history.pushState({g:1},'');G.manual=1;G.nodraw=1;G.save.named=1;G.save.intro=1;G.save.tut=1;G.pick=['g_pool','g_face','g_blink'];G.begin(true);
+window.run=(n,dt=1/30)=>{G.nodraw=1;for(let i=0;i<n;i++)G.frame(dt)};window.shoot1=()=>{G.nodraw=0;G.frame(1/60);G.nodraw=1}}""")
+await g.wait_for_function("__G.mode==='play'",timeout=90000)
+await g.evaluate("()=>{const G=__G;G.grace=1e9;Object.assign(G.P.p,{x:22,y:0,z:38});G.P.cy=1.2;G.batt=64;run(300);const q=G.ghosts[0];q.done=1;q.st='gone';q.img='img/logo.webp';run(400)}")
+print('slots',await g.evaluate("__G.save.slots.map(s=>[s.p.x.toFixed(1),s.p.z.toFixed(1),s.batt.toFixed(0),s.bag,s.g.map(g=>g.id+':'+g.room+':'+g.done),Object.keys(s.locks)])"))
+before=await g.evaluate("[__G.P.p.x.toFixed(2),__G.P.p.z.toFixed(2),__G.batt.toFixed(0),__G.ghosts.map(q=>q.id+':'+(q.key||q.room)+':'+q.done),Object.entries(__G.locks)]");print('before',before)
+await g.evaluate("()=>{__G.api.pause();shoot1()}");await asyncio.sleep(.3);await snap('w0')
+await g.evaluate("[...document.querySelectorAll('#dlg .btn')].find(b=>b.textContent==='저장하고 메뉴로').click()")
+await g.wait_for_function("__G.mode==='title'",timeout=30000);await g.evaluate("run(20);shoot1()");await asyncio.sleep(1);await snap('w1')
+await g.evaluate("document.querySelector('#title .mb[data-k=load]').click()");await asyncio.sleep(.4);await snap('w2')
+await g.evaluate("history.back()");await asyncio.sleep(.5);print('back closes list',await g.evaluate("[document.querySelector('#slots').classList.contains('s'),__G.mode]"))
+await g.evaluate("document.querySelector('#title .mb[data-k=load]').click()");await asyncio.sleep(.3)
+await g.evaluate("[...document.querySelectorAll('#slots .btn')].find(b=>b.textContent==='이어하기').click()")
+for i in range(8): await asyncio.sleep(.45);await g.evaluate("run(6)")
+await g.evaluate("shoot1()")
+await g.wait_for_function("__G.mode==='play'",timeout=90000);await g.evaluate("run(2);shoot1()");await asyncio.sleep(1.2);await snap('w3')
+after=await g.evaluate("[__G.P.p.x.toFixed(2),__G.P.p.z.toFixed(2),__G.batt.toFixed(0),__G.ghosts.map(q=>q.id+':'+(q.key||q.room)+':'+q.done),Object.entries(__G.locks)]");print('after ',after)
+print('err',await g.evaluate("err"),await g.evaluate("[__G.save.coin,__G.save.slots.length]"))

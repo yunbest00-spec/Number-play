@@ -27,7 +27,7 @@ m=json.load(open(G+'/manifest.json'));m.update({'id':'./','start_url':'./','scop
 url=lambda k:('js/'+k[2:] if k[2:5] in('av/','ch/') else k[2:])+'?v='+mark[k]
 lst=[url(k) for k in mark]+[gj,cs]
 # what the very first start needs; everything else is kept as soon as it has been used
-first=['./ch/stalker.js','./av/h_girl.js','./av/hr_girl_pony.js','./av/bg_girl_side.js','./av/c_skin.js','./av/c_uniform.js','./av/c_uskirt.js','./av/c_sneakers.js','./av/b_basic_s.js']+['./img/'+n for n in('lm.jpg','atlas.jpg','signs.jpg','c_stalker.jpg','h_girl.webp','hr_long.webp','hr_pony.webp','hair.png','c_uniform.webp','c_uskirt.webp','logo.webp','icon192.png','brick.jpg','ceil.jpg','paint.jpg','panel.jpg','slat.jpg','terrazzo.jpg','tile.jpg','trim.jpg','vinyl.jpg','wood.jpg','wtile.jpg')]+['./snd/'+n for n in sorted(os.listdir(G+'/snd'))]
+first=['./ch/stalker.js','./av/h_girl.js','./av/hr_girl_pony.js','./av/bg_girl_side.js','./av/c_skin.js','./av/c_uniform.js','./av/c_uskirt.js','./av/c_sneakers.js','./av/b_basic_s.js','./av/h_boy.js','./av/hr_girl_long.js','./av/bg_girl_see.js','./av/hr_girl_bob.js','./av/bg_girl_full.js','./av/hr_boy_s1.js','./av/bg_boy_full.js','./av/c_uniform2.js','./av/c_uniform3.js','./av/c_slacks.js']+['./img/'+n for n in('lm.jpg','atlas.jpg','signs.jpg','c_stalker.jpg','h_girl.webp','h_boy.webp','hr_long.webp','hr_pony.webp','hr_bob.webp','hr_s1.webp','c_uniform2.webp','c_uniform3.webp','c_slacks.webp','hair.png','c_uniform.webp','c_uskirt.webp','logo.webp','icon192.png','brick.jpg','ceil.jpg','paint.jpg','panel.jpg','slat.jpg','terrazzo.jpg','tile.jpg','trim.jpg','vinyl.jpg','wood.jpg','wtile.jpg')]+['./snd/'+n for n in sorted(os.listdir(G+'/snd'))]
 core=['./','manifest.json',gj,cs]+[url(k) for k in first]
 open(O+'/sw.js','w').write('''// 달그늘: keeps the game on the phone. A file is fetched again only when its mark (?v=) changes.
 const NAME='dalgeuneul',CORE=%s,LIST=%s;
@@ -43,6 +43,8 @@ open(O+'/NOTICE.txt','w').write('''달그늘 데모에 쓰인 외부 자료
 three.js (https://threejs.org) - MIT License, Copyright 2010-2025 three.js authors
 MakeHuman 기본 인체와 시스템 자산(머리카락, 속눈썹) - CC0 1.0 (https://static.makehumancommunity.org)
 표지판, 칠판, 제목 그림의 글꼴 - Noto Sans CJK KR, Noto Serif CJK KR - SIL Open Font License 1.1
+등장인물과 귀신의 목소리 - Supertone의 Supertonic 3으로 만든 인공지능 합성 음성이며 실제 사람의 목소리가 아닙니다 (모델 BigScience OpenRAIL-M, 프로그램 MIT, https://github.com/supertone-inc/supertonic)
+주인공 얼굴의 바탕 그림 - 제작자가 이미지 생성 인공지능(Gemini)으로 만든 가상 인물 그림
 
 학교 무대, 소품, 옷, 가방, 귀신, 빛, 음악, 효과음은 이 게임을 위해 새로 만들었습니다.
 달그늘 초등학교와 등장인물은 모두 가상입니다.

@@ -79,13 +79,13 @@ def shirt(m,T,y0,wide=1.15,off=-.045):
     ys=np.linspace(y0,2.70,14);P=np.stack([T.at(y,np.linspace(-wide,wide,17),off) for y in ys]);grid(m,P,wtrunk(P.reshape(-1,3)),N_(.90))
     # button strip
     Q=np.stack([T.at(y,T.th(y,np.array([-.075,0,.075])),off+.012) for y in ys]);grid(m,Q,wtrunk(Q.reshape(-1,3)),N_(.93))
-def collar(m,T,col=.95,rx=.415,rz=.485,drop=2.27,spread=.60,lift=.03):
+def collar(m,T,col=.95,rx=.415,rz=.485,drop=2.27,spread=.60,lift=.03,reach=(.66,.70),side=2.80):
     kb=bone('chest')*.55+bone('neck')*.45;ph=np.linspace(.14,2*np.pi-.14,45);c=np.cos(ph);yt=2.965-.165*(.5+.5*c)**1.2;ctr=np.stack([0*ph+NK[0],yt,0*ph+NK[1]],1)
     band=np.stack([np.stack([rx*k*np.sin(ph),yt+dy,NK[1]+rz*k*c],1) for dy,k in((-.36,1.10),(-.18,1.03),(0.,1.),(.0,.95),(-.2,.93))]);b2=np.concatenate([band[:,-1:],np.stack([np.stack([0*band[:,0,0],band[:,0,1]-.012,band[:,0,2]+.006],1)],1),band[:,:1]],1);grid(m,band,kb,N_(col*.97),out_=np.stack([ctr]*5));grid(m,b2,kb,N_(col*.95),out_=np.stack([ctr[:3]]*5)*[0,1,1])
     # the leaf folds over the band and ends in two points in front
-    a=np.minimum(ph,2*np.pi-ph);sd=np.where(ph<np.pi,1.,-1.);k=np.clip((a-.14)/(np.pi-.14),0,1);low=spread+(np.pi-spread)*k**.93;yl=drop+(2.80-drop)*(1-np.exp(-(k/.20)**1.35));rows=[]
+    a=np.minimum(ph,2*np.pi-ph);sd=np.where(ph<np.pi,1.,-1.);k=np.clip((a-.14)/(np.pi-.14),0,1);low=spread+(np.pi-spread)*k**.93;yl=drop+(side-drop)*(1-np.exp(-(k/.20)**1.35));rows=[]
     for u in np.linspace(0,1,6):
-        x0,z0=rx*1.005*np.sin(ph),NK[1]+rz*1.005*c;rl=np.array([.66,.70]);x1,z1=sd*rl[0]*np.sin(low),NK[1]+rl[1]*np.cos(low);tr=T.at(yl,sd*np.abs(T.th(yl,np.minimum(np.abs(x1),.9))),lift);fr=np.clip((1.35-low)/.5,0,1);z1=z1*(1-fr)+np.maximum(tr[:,2]+.012,z1*.0+tr[:,2]+.012)*fr
+        x0,z0=rx*1.005*np.sin(ph),NK[1]+rz*1.005*c;rl=np.array(reach);x1,z1=sd*rl[0]*np.sin(low),NK[1]+rl[1]*np.cos(low);tr=T.at(yl,sd*np.abs(T.th(yl,np.minimum(np.abs(x1),.9))),lift);fr=np.clip((1.35-low)/.5,0,1);z1=z1*(1-fr)+np.maximum(tr[:,2]+.012,z1*.0+tr[:,2]+.012)*fr
         q=u**.85;b=np.sin(np.pi*np.minimum(1,u*1.05))*.045;x=x0+(x1-x0)*q+b*np.sin(ph);z=z0+(z1-z0)*q+b*c;y=yt+.035*np.sin(np.pi*min(1,u*3.2))*(u<.32)+(yl-yt)*q**1.05;rows.append(np.stack([x,y,z],1))
     L=np.array(rows);cl=N_(col)[None]*np.repeat(np.linspace(1.,.965,6),45)[:,None];grid(m,L,kb,cl,out_=np.stack([ctr-[0,.5,0]]*6));E=np.stack([L[-1],L[-1]-(L[-1]-ctr)*[.05,0,.05]-[0,-.03,0]]);grid(m,E,kb,N_(col*.6),out_=np.stack([ctr+[0,1.5,0]]*2))
 def tie(m,T,ye,col,w=1.,off=-.02,xo=None):
@@ -106,10 +106,10 @@ def crest(pic,x,y,k=.85):
     poly(im,[(qx+a*1.34,qy+b*1.28) for a,b in S],N_(.70));poly(im,[(qx+a,qy+b) for a,b in S],B_(.55));M=np.zeros((TH,2*TW),np.uint8);cv2.circle(M,(int(qx*16),int((qy-4*k)*16)),int(10*k*16),255,-1,cv2.LINE_AA,4);cv2.circle(M,(int((qx+5*k)*16),int((qy-6*k)*16)),int(8.6*k*16),0,-1,cv2.LINE_AA,4);im[:]=im*(1-M[...,None]/255)+N_(.80)*(M[...,None]/255);poly(im,[(qx-w+3,qy+8*k),(qx-4*k,qy+4*k),(qx+4*k,qy+9*k),(qx+w-3,qy+5*k),(qx+w-3,qy+8*k),(qx,qy+22*k)],N_(.50))
 # ---- blazer
 def blazer(f,knot='tie'):
-    H=f.H;m=Mesh();HY=-2.02;T=Trunk([(HY,1.20,1.00,.90,.10,2.35),(-1.40,1.15,.97,.82,.10,2.4),(-.65,1.065,.94,.64,.08,2.45),(.05,1.03,.95,.54,.06,2.5),(.75,1.05,.95,.58,.04,2.55),(1.35,1.10,.92,.64,.02,2.6),(1.80,1.15,.84,.66,.01,2.5),(2.08,1.175,.73,.66,.01,2.35),(2.25,1.15,.63,.62,.02,2.2),(2.37,1.02,.57,.57,.03,2.1),(2.50,.80,.51,.52,.05,2.),(2.64,.58,.47,.46,.08,2.),(2.80,.46,.42,.42,.10,2.)])
+    H=f.H;m=Mesh();HY=-2.42;T=Trunk([(HY,1.245,1.03,.95,.10,2.35),(-2.02,1.205,1.01,.91,.10,2.35),(-1.40,1.15,.97,.82,.10,2.4),(-.65,1.065,.94,.64,.08,2.45),(.05,1.03,.95,.54,.06,2.5),(.75,1.05,.95,.58,.04,2.55),(1.35,1.10,.92,.64,.02,2.6),(1.80,1.15,.84,.66,.01,2.5),(2.08,1.175,.73,.66,.01,2.35),(2.25,1.15,.63,.62,.02,2.2),(2.37,1.02,.57,.57,.03,2.1),(2.50,.80,.51,.52,.05,2.),(2.64,.58,.47,.46,.08,2.),(2.80,.46,.42,.42,.10,2.)])
     pic=Pic();VB,LB=.62,-.62   # where the V starts, where the lower edges part
     def xo(y,side):
-        up=.50*(np.clip((y-VB)/(2.62-VB),0,1))**.92;q=np.clip(HY+.30-y,0,.2999);lo=.36*np.clip((LB-y)/(LB-HY),0,1)**1.7+(.30-(.09-q*q)**.5);mid=sm(VB+.28,VB,y)*sm(LB-.30,LB+.05,y);return float(up+lo-(.075 if side>0 else .0)*mid)
+        up=.50*(np.clip((y-VB)/(2.62-VB),0,1))**.92;q=np.clip(HY+.34-y,0,.3399);lo=.13*np.clip((LB-y)/(LB-HY),0,1)**1.8+(.34-(.1156-q*q)**.5)*.9;mid=sm(VB+.28,VB,y)*sm(LB-.30,LB+.05,y);return float(up+lo-(.075 if side>0 else .0)*mid)
     yb=lambda x,th:HY;yt=lambda th:2.63+.19*sm(.55,2.2,th)
     # painted details
     for s in(-1,1):
@@ -141,10 +141,10 @@ def blazer(f,knot='tie'):
     R=np.array(R);grid(m,R,wtrunk(R.reshape(-1,3)),np.outer(np.repeat([.6,.95,1.,1.,.98,.42],33),A_(1.)),out_=R*0+np.array([0,1.6,.1]))
     for e in(0,-1): E=R[:,e];Q=np.stack([E,E-[0,.03,.04]],1);grid(m,Q,wtrunk(Q.reshape(-1,3)),A_(.45),out_=Q-[sgn(E[0,0])*.0,.5,-1])
     for y in(.52,-.38): c=T.at(y,-T.th(y,.035),.014);disc(m,c,[0,0,1],.066,.030,wtrunk(c[None])[0],N_(.42)+B_(.10))
-    shirt(m,T,.35,1.0);collar(m,T,lift=.080)
+    shirt(m,T,.35,1.0);collar(m,T,lift=.052,drop=2.33,spread=.50,reach=(.545,.60),side=2.86)
     if knot=='tie': tie(m,T,VB-.02,B_(.95),xo=lambda y:xo(y,-1))
     else: ribbon(m,T,B_(1.))
-    sleeve(m,H,A_(1.),[(0,.385),(.12,.385),(.30,.352),(.5,.322),(.7,.300),(.9,.272),(1.,.265)],BX,cuff=(.225,.93,1.005,N_(.92)))
+    sleeve(m,H,A_(1.),[(0,.372),(.12,.368),(.30,.335),(.5,.306),(.7,.288),(.9,.266),(1.,.260)],BX,cuff=(.225,.93,1.005,N_(.92)))
     for s in 'LR':
         a,b=H[B['fore'+s]],H[B['hand'+s]];sg_=1 if s=='L' else -1
         for k in(.80,.86): c=a+(b-a)*k+np.array([sg_*.262,0,-.09]);disc(m,c,[sg_,0,-.35],.034,.018,bone('fore'+s),N_(.42)+B_(.08),8)
@@ -168,7 +168,7 @@ def vest(f):
         F=np.array([[T.at(y,s*T.th(y,x),o) for x in np.linspace(.42,.84,7)] for y,o in((-.50,.004),(-.505,.026),(-.60,.028),(-.61,.004))]);F[:,:,1]+=np.linspace(.0,-.045,7)[None];grid(m,F,wtrunk(F.reshape(-1,3)),np.outer(np.repeat([.6,1.03,1.,.40],7),A_(1.)))
     for y in(.90,.36,-.18,-.70): c=T.at(y,-T.th(y,.035),.014);disc(m,c,[0,0,1],.058,.026,wtrunk(c[None])[0],N_(.34))
     c=np.array([[T.at(y,T.th(y,x),o) for x in(.46,.60,.74,.88)] for y,o in((1.50,.002),(1.495,.028),(1.37,.028),(1.365,.002))]);grid(m,c,wtrunk(c.reshape(-1,3)),np.outer(np.repeat([.5,1.,1.,.4],4),N_(.40)))
-    shirt(m,T,.75,1.0);collar(m,T);tie(m,T,VB-.02,B_(.95),.92,xo=lambda y:xo(y,-1));sleeve(m,H,N_(.88),[(0,.365),(.12,.372),(.30,.350),(.5,.318),(.7,.300),(.86,.285),(.93,.235)],None,cap=.200,end=.935,wr=.030,seed=9,cuff=(.232,.915,1.02,N_(.92)))
+    shirt(m,T,.75,1.0);collar(m,T,lift=.060);tie(m,T,VB-.02,B_(.95),.92,xo=lambda y:xo(y,-1));sleeve(m,H,N_(.88),[(0,.335),(.12,.338),(.30,.315),(.5,.288),(.7,.272),(.86,.262),(.93,.228)],None,cap=.185,end=.935,wr=.026,seed=9,cuff=(.232,.915,1.02,N_(.92)))
     return m,pic.out(),T
 # ---- pleated skirt over tights
 def tube_leg(m,H,R,col,box_=None,n=20,shin=None,crease=0.,seed=3,wr=0.,y0=None,brk=0.):

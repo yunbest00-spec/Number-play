@@ -88,6 +88,8 @@ for(let i=0;i<2;i++)for(let j=0;j<2;j++){P(1,'table',32.7+i*3.1,42.7+j*2.9,0);P(
 P(1,'easel',31.1,41.0,.7);P(1,'easel',31.0,44.6,1.3);P(1,'easel',37.5,44.7,-1.5);P(1,'bust',31.0,47.5,1.2);P(1,'bust',31.0,48.5,.9);P(1,'bust',37.8,40.9,-.8);P(1,'shelf',34.5,48.92,N,{w:3,search:1});P(1,'locker',37.2,48.85,N,{hide:1});
 // signs: text, floor, x,z, rot
 export const SIGNS=[['보건실',0,38.4,42.1,E],['화장실',0,11.2,46.7,Wt],['행정실',0,8,42.1,E],['경비실',0,36.9,31.4,0],['도서관',0,8.2,27,0],['화장실',0,41.6,42.2,Wt],['도서관',1,8,27,0],['식당',1,31,27,0],['식당',1,38.6,27,0],['1학년',1,8,42.1,E],['화장실',1,11.2,46.7,Wt],['다목적실',1,38.4,42.1,E],['화장실',1,41.6,42.2,Wt]];
+// save points, a small desk each: room, floor, x,z of the desk, r = where the writer stands, name, [width of the lit wall, distance to it]. Outside every haunt
+export const SAVES=[['lib1',0,10,20.57,0,'1층 도서관',[.6,.265]],['hall',0,28.35,36.47,0,'중앙 홀',[.6,.265]],['hall',0,5.17,37.7,E,'현관 앞',[2.3,.26]],['cwr',0,40.3,48.82,N,'1층 오른쪽 복도',[2.3,.2]],['lib2',1,1.95,26.63,N,'2층 도서관',[2.3,.26]],['br',1,23.4,39.83,N,'2층 난간 앞',[2.3,.26]],['cl2',1,10.84,41.9,Wt,'2층 왼쪽 복도',[2.3,.26]],['cafe',1,28.37,22.2,E,'식당',[2.3,.26]]];
 // lamps for the baker, drawn as small glowing things: x,y,z, colour, power, kind, rot
 const G=[.1,1,.45],R=[1,.1,.05];
 export const LAMPS=[[16.6,2.55,39.95,G,8,'exit',N],[41.35,2.55,37.9,G,8,'exit',Wt],[9.6,2.55,40.0,G,6,'exit',N],[5.1,2.95,33.4,G,8,'exit',E],[16.6,6.45,39.95,G,8,'exit',N],[41.35,6.45,37.9,G,8,'exit',Wt],[24.4,2.95,39.95,G,6,'exit',N],
@@ -102,6 +104,7 @@ export function buildCollision(){
  // the grand stairs: solid sides, open at the bottom only
  add(0,19.3,27,19.5,35.5,4.9);add(0,27.9,27,28.1,35.5,4.9);
  for(const t of USTAIR){const w=t.w/2;const b=(a0,b0,a1,b1,y,h)=>{const r=uRect(t,a0,b0,a1,b1);add(0,...r,h,'wall',y)};b(-w,1,-.0,1.12,0,3.0);b(-.06,1,.06,t.e,0,4.9);b(0,.96,w,1.06,FH,3)}
+ for(const[,f,x,z,r]of SAVES){const s=Math.abs(Math.sin(r))>.5,w=s?.21:.31,d=s?.31:.21;add(f,x-w,z-d,x+w,z+d,.76,'prop')}
  for(const p of PROPS){const y=p.y;if(p.t==='stall'){const x=p.x,z=p.z;add(p.f,x-.75,z-.95+.2,x-.70,z+.95,2.1,'prop');if(p.k===3)add(p.f,x-.78-.0,z-.75,x-.73,z+.95,2.1,'prop');if(p.k===0)add(p.f,x+.70,z-.75,x+.75,z+.95,2.1,'prop');add(p.f,x-.3,z+.3,x+.3,z+.95,.5,'prop');continue}
   if(p.t==='curve'){for(let i=0;i<13;i++){const a=Math.PI+.18+i*(Math.PI-.36)/12,q=p.r;const lx=Math.cos(a)*p.R,lz=Math.sin(a)*p.R,x=p.x+lx*Math.cos(q)+lz*Math.sin(q),z=p.z-lx*Math.sin(q)+lz*Math.cos(q);add(p.f,x-.34,z-.34,x+.34,z+.34,.85,'prop')}continue}
   const f=FOOT[p.t];if(!f)continue;const w=p.w||f[0],d=f[1],c=Math.abs(Math.cos(p.r)),s=Math.abs(Math.sin(p.r)),W=w*c+d*s,Dd=w*s+d*c;add(p.f,p.x-W/2,p.z-Dd/2,p.x+W/2,p.z+Dd/2,f[2],p.hide?'hide':'prop',y)}

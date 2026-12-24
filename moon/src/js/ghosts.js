@@ -1,5 +1,5 @@
 // The nine ghosts of the demo: where they are, how they behave when they are looked at, and their time-stop scenes
-import*as T from'three';import*as L from'./level.js';import*as N from'./nav.js';import{Actor,loadChar,ghostAnim,B}from'./chars.js';import{avatar}from'./avatar.js';import{probeLit,setProbe}from'./world.js';import*as A from'./audio.js';import{UI,josa}from'./ui.js';
+import*as T from'three';import*as L from'./level.js';import*as N from'./nav.js';import{Actor,loadChar,ghostAnim,B}from'./chars.js';import{avatar}from'./avatar.js';import{probeLit,setProbe}from'./world.js';import*as A from'./audio.js';import{UI,josa}from'./ui.js';import{St}from'./stage.js';
 const PI=Math.PI,{FH}=L,S=A.S;
 export const GHOSTS={
  g_pool:{n:'셋째 줄 3번',room:'wc2',spot:{x:14.69,z:50.75,f:1,r:PI,c:[14.8,49.3],rad:5.6},sp:2.2,wind:5,video:1,tip:'물 떨어지는 소리가 나면 가까이 있다'},
@@ -33,15 +33,15 @@ export class Ghost{
  inside(p,e=0){return L.floorOf(p.y)===this.s.f&&Math.hypot(p.x-this.s.c[0],p.z-this.s.c[1])<this.s.rad+e}
  dist(){const p=this.G.P.p;return Math.hypot(p.x-this.p.x,p.z-this.p.z)+Math.abs(p.y-this.p.y)*2}
  /** how well the phone sees it: 0 when out of the frame */
- view(cam,rect){this.target(V);const d=V.distanceTo(cam.position);V2.copy(V).project(cam);if(V2.z>1||d>13)return null;const w=innerWidth,h=innerHeight,x=(V2.x+1)/2*w,y=(1-V2.y)/2*h;if(x<rect[0]||x>rect[2]||y<rect[1]||y>rect[3])return null;if(!N.sees(cam.position,V,this.box))return null;const cx=(rect[0]+rect[2])/2,cy=(rect[1]+rect[3])/2,off=Math.hypot(x-cx,y-cy)/((rect[3]-rect[1])/2);return{d,off,x,y}}
+ view(cam,rect){this.target(V);const d=V.distanceTo(cam.position);V2.copy(V).project(cam);if(V2.z>1||d>13)return null;const w=St.w,h=St.h,x=(V2.x+1)/2*w,y=(1-V2.y)/2*h;if(x<rect[0]||x>rect[2]||y<rect[1]||y>rect[3])return null;if(!N.sees(cam.position,V,this.box))return null;const cx=(rect[0]+rect[2])/2,cy=(rect[1]+rect[3])/2,off=Math.hypot(x-cx,y-cy)/((rect[3]-rect[1])/2);return{d,off,x,y}}
  rate(v){let k=(v.off<.42?1:v.off<.8?.5:.12)*(v.d<1.1?.5:v.d<5?1:v.d<8?.55:.22);const c=this.id;
   if(c==='g_face'){const a=Math.atan2(this.G.P.p.x-this.p.x,this.G.P.p.z-this.p.z);if(Math.abs(wrap(a-this.r))>1.25)k=0}
   if(c==='g_mask')k*=this.a.part.mask.visible?.10:2.3;if(c==='g_blink')k*=[.12,.35,.62,1.0,1.7,2][this.a.step];if(c==='g_tag')k=v.d<2.9&&this.st==='aware'?k*2.4:0;return k*.62}
  why(v){const c=this.id;if(c==='g_face'){const a=Math.atan2(this.G.P.p.x-this.p.x,this.G.P.p.z-this.p.z);if(Math.abs(wrap(a-this.r))>1.25)return'안고 있는 얼굴이 보여야 합니다'}if(c==='g_mask'&&this.a.part.mask.visible)return'마스크를 쓰고 있다';if(c==='g_tag')return v.d>=2.9?'':'초점을 맞추는 중';if(v.d>7)return'너무 멀다';if(v.off>.8)return'가운데로';return'초점을 맞추는 중'}
  /** called once, the first time the phone catches it */
  noticed(){const G=this.G;if(this.st!=='idle')return;this.st='aware';this.t=0;this.wt=this.def.wind;A.play('scream',null,{g:this.video?.28:.8,rate:this.video?.7:1});if(!this.video)S.sting(.8);if(this.id==='g_mask')this.askMask();if(this.id==='g_lock')this.G.shake=.5}
- async askMask(){const G=this.G;A.say('나 예뻐?',{pitch:.55,rate:.7});this.wt=9;this.asking=1;const v=await UI.ask('“나 예뻐?”',['예쁘다','안 예쁘다'],4600);this.asking=0;if(this.st!=='aware'||v===-2)return;this.a.part.mask.visible=false;S.sting(1);A.play('scream',null,{g:.5,rate:1.15});this.wt=3.4;UI.sub(v===0?'“거짓말.” 마스크를 벗는다. <b>지금 찍자!</b>':v===1?'“그럼 너도 똑같이 만들어 줄게.” <b>지금 찍자!</b>':'“대답해.” 마스크를 벗는다. <b>지금 찍자!</b>',3000,1)}
- attack(rage){if(this.st==='attack'||this.st==='rage')return;if(this.asking)UI.askEnd();this.st=rage?'rage':'attack';this.t=0;this.path=null;this.pt=0;this.show(1,.42);A.play('scream',this.p,{g:.9,ref:9,rate:rage?1.1:.95});this.G.shake=.6;if(this.id==='g_leg')A.say('내 다리 내놔!',{pitch:.2,rate:.9});if(this.id==='g_mask')this.a.part.mask.visible=false;if(this.locker){const q=this.locker;this.p.x=q.x+Math.sin(q.r)*.55;this.p.z=q.z+Math.cos(q.r)*.55;this.box=null}
+ async askMask(){const G=this.G;A.line('g_mask1');this.wt=9;this.asking=1;const v=await UI.ask('“나 예뻐?”',['예쁘다','안 예쁘다'],4600);this.asking=0;if(this.st!=='aware'||v===-2)return;this.a.part.mask.visible=false;A.line(v===0?'g_mask2':v===1?'g_mask3':'g_mask4');S.sting(1);A.play('scream',null,{g:.35,rate:1.15});this.wt=3.4;UI.sub(v===0?'“거짓말.” 마스크를 벗는다. <b>지금 찍자!</b>':v===1?'“그럼 너도 똑같이 만들어 줄게.” <b>지금 찍자!</b>':'“대답해.” 마스크를 벗는다. <b>지금 찍자!</b>',3000,1)}
+ attack(rage){if(this.st==='attack'||this.st==='rage')return;if(this.asking)UI.askEnd();this.st=rage?'rage':'attack';this.t=0;this.path=null;this.pt=0;this.show(1,.42);A.play('scream',this.p,{g:.9,ref:9,rate:rage?1.1:.95});this.G.shake=.6;if(this.id==='g_leg')A.line('g_leg',{p:this.p,ref:7});if(this.id==='g_mask')this.a.part.mask.visible=false;if(this.locker){const q=this.locker;this.p.x=q.x+Math.sin(q.r)*.55;this.p.z=q.z+Math.cos(q.r)*.55;this.box=null}
   UI.sub(rage?'찍었다! <b>방 밖으로 나가야</b> 앨범에 저장된다':josa(this.n,'이','가')+' 쫓아온다! <b>방 밖으로</b>',3200)}
  escaped(){const G=this.G,r=this.st==='rage';if(r){this.save()}else{UI.sub('더는 따라오지 않는다',1800);this.move()}}
  save(){this.done=1;this.st='gone';this.a.root.visible=false;this.G.saved(this)}
@@ -58,7 +58,7 @@ export class Ghost{
   ghostAnim(a,dt,this.id,this.pose||(this.st==='idle'?'idle':st));this.pose=null;
   this.pt2=(this.pt2||0)-dt;if(this.pt2<=0){this.pt2=.15;for(const k in a.mats)if(a.mats[k].userData.P)setProbe(a.mats[k],this.p.x,this.p.y,this.p.z,2.1)}}
  idle(dt,d,cam){const P=this.G.P,k=this.id;this.say-=dt;
-  if(this.say<=0&&d<12){this.say=2.6+Math.random()*3.5;if(k==='g_pool')S.drip(this.p);else if(k==='g_leg'){this.say=1.15;S.hop(this.p)}else if(k==='g_tag'){this.say=9;if(d<10){S.chant(this.p,2.8);if(d<7)A.say('무궁화 꽃이 피었습니다',{pitch:.4,rate:.6,vol:.6})}}else if(k!=='g_lock'||d<3.5)S.whisper(this.p,.35)}
+  if(this.say<=0&&d<12){this.say=2.6+Math.random()*3.5;if(k==='g_pool')S.drip(this.p);else if(k==='g_leg'){this.say=1.15;S.hop(this.p)}else if(k==='g_tag'){this.say=9;if(d<10){S.chant(this.p,2.8);if(d<7)A.line('g_tag',{g:.8,rate:.8})}}else if(k!=='g_lock'||d<3.5)S.whisper(this.p,.35)}
   if(k==='g_face')this.r+=dt*.32;if(k==='g_leg'){const c=this.s;this.ph+=dt*.35;this.p.x=c.x+Math.sin(this.ph)*1.1;this.p.z=c.z+Math.cos(this.ph*.8)*.9}
   if(k==='g_plaster'){this.r+=((Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z))-this.r)*Math.min(1,dt*.4)}
   // walking into one without the phone wakes it up as well
@@ -72,7 +72,7 @@ export class Ghost{
   if(!cam)this.wt-=dt*.4;if(this.wt<=0)this.attack();if(!this.inside(P.p,2.5)){UI.sub('더는 따라오지 않는다',1500);this.put(this.s);this.cool=2}}
  // red light, green light
  tag(dt,d){const G=this.G,P=G.P;this.tt=(this.tt??0)-dt;this.away=this.away??Math.atan2(this.p.x-P.p.x,this.p.z-P.p.z);
-  if(!this.phase){this.phase='say';this.len=2.5+Math.random()*1.1;this.tt=this.len;this.round=(this.round||0)+1;S.chant(this.p,this.len*.96);A.say('무궁화 꽃이 피었습니다',{pitch:.4,rate:2.4/this.len});UI.sub('“무궁화 꽃이 피었습니다…” <b>지금 다가가자</b>',0,1)}
+  if(!this.phase){this.phase='say';this.len=2.5+Math.random()*1.1;this.tt=this.len;this.round=(this.round||0)+1;S.chant(this.p,this.len*.96);A.line('g_tag',{p:this.p,ref:12,rate:Math.max(.7,Math.min(1.5,2.6/this.len))});UI.sub('“무궁화 꽃이 피었습니다…” <b>지금 다가가자</b>',0,1)}
   if(this.phase==='say'){this.r+=wrap(this.away-this.r)*Math.min(1,dt*9);if(this.tt<=0){this.phase='look';this.tt=1.35;this.gr=.32;UI.sub('<b>멈춰!</b>',1300,1);S.thud(this.p)}}
   else{this.pose='turn';const to=Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z);this.r+=wrap(to-this.r)*Math.min(1,dt*12);this.gr-=dt;if(this.gr<0&&P.sp>.25){this.phase=null;this.away=undefined;this.round=0;UI.sub('움직였다!',1200,1);this.attack();return}if(this.tt<=0){this.phase=null;if(this.round>=7){this.round=0;this.away=undefined;this.attack();return}}}
   if(!this.inside(P.p,3)){this.phase=null;this.away=undefined;this.round=0;this.put(this.s);this.cool=2;UI.sub('놀이가 끝났다',1500)}}

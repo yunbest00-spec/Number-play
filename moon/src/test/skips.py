@@ -1,0 +1,5 @@
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+await g.evaluate("()=>{const G=__G;G.UI.first(0);G.save.named=1;G.manual=1;G.nodraw=1;window.err=[];addEventListener('unhandledrejection',e=>err.push(String(e.reason&&e.reason.stack||e.reason)))}")
+for sex,at in json.loads(open("/home/claude/work/skips.json").read()):
+    r=await g.evaluate("""async([sex,at])=>{const G=__G;err.length=0;G.save.look.sex=sex;G.mode='title';G.begin();let n=0,w=0;const t0=performance.now();while(performance.now()-t0<60000){if(G.mode==='cine'&&G.pump){const p=G.pump;p(.05);n++;if(n===at)document.querySelector('#skip').click();if(n>at+400)break}if(n>at&&G.mode!=='cine')break;if(err.length)break;await new Promise(r=>setTimeout(r,2))}
+     const A=G.after;return[sex,at,G.mode,n,document.querySelector('#skip').classList.contains('s')||getComputedStyle(document.querySelector('#skip')).display,getComputedStyle(document.querySelector('#fade')).opacity,!!A,err.slice(0,1)]}""",[sex,at]);print(r)

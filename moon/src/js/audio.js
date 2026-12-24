@@ -1,9 +1,9 @@
 // Sound: recorded tracks for music and big moments, small effects made on the spot with WebAudio
-import{V}from'./ver.js';let C,master,mus,fx,noiseB,muted=false;const buf={},wait={};
+import{V}from'./ver.js';import{LN}from'./lines.js';let C,master,mus,fx,noiseB,muted=false;const buf={},wait={};
 export const vol={music:.8,fx:1};
 export function unlock(){if(!C){C=new(window.AudioContext||window.webkitAudioContext)();const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;master=C.createGain();master.gain.value=muted?0:1;master.connect(cp).connect(C.destination);mus=C.createGain();mus.gain.value=vol.music;mus.connect(master);fx=C.createGain();fx.gain.value=vol.fx;fx.connect(master);
   const n=C.sampleRate*2,b=noiseB=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);let s=9;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1}
-  for(const k of['ritual','explore','scream','laugh','saw','stop','keys'])wait[k]=fetch(V(`./snd/${k}.mp3`)).then(r=>r.arrayBuffer()).then(a=>C.decodeAudioData(a)).then(b=>buf[k]=b).catch(()=>null)}
+  for(const k of['creak','night','voice','ritual','explore','scream','laugh','saw','stop','keys'])wait[k]=fetch(V(`./snd/${k}.mp3`)).then(r=>r.arrayBuffer()).then(a=>C.decodeAudioData(a)).then(b=>buf[k]=b).catch(()=>null)}
  if(C.state==='suspended')C.resume();try{window.speechSynthesis&&window.speechSynthesis.getVoices()}catch(e){}return C}
 export const mute=v=>{muted=v;if(master)master.gain.setTargetAtTime(v?0:1,C.currentTime,.05)};
 export const setVol=(k,v)=>{vol[k]=v;const g=k==='music'?mus:fx;if(g)g.gain.setTargetAtTime(v,C.currentTime,.05)};
@@ -13,6 +13,10 @@ export function place(p,ref=3,max=26){if(!p)return{g:1,pan:0,lp:18000};const dx=
 function out(p,ref,max,g0=1){const q=place(p,ref,max);if(q.g<.004)return null;const g=C.createGain(),n=C.createStereoPanner?C.createStereoPanner():null,f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=q.lp;g.gain.value=q.g*g0;g.connect(f);if(n){n.pan.value=q.pan;f.connect(n);n.connect(fx)}else f.connect(fx);return g}
 export function play(k,p,o={}){if(!C)return null;if(!buf[k]){wait[k]&&!o.once&&wait[k].then(()=>play(k,p,{...o,once:1}));return null}const g=o.music?C.createGain():out(p,o.ref||4,o.max||34,o.g||1);if(!g)return null;if(o.music){g.gain.value=0;g.gain.linearRampToValueAtTime(o.g||1,C.currentTime+(o.fade||1.5));g.connect(mus)}const s=C.createBufferSource();s.buffer=buf[k];s.loop=!!o.loop;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,o.at||0);if(o.len)s.stop(C.currentTime+o.len);return{s,g,stop(t=.6){try{g.gain.cancelScheduledValues(C.currentTime);g.gain.setTargetAtTime(0,C.currentTime,t/3);s.stop(C.currentTime+t*1.4)}catch(e){}}}}
 let cur=null,curK='';export function music(k,g=1,fade=2){if(!C||curK===k)return;if(cur)cur.stop(fade);cur=null;curK=k;if(!k)return;const go=()=>{if(curK===k&&!cur)cur=play(k,null,{music:1,loop:1,g,fade})};buf[k]?go():wait[k]&&wait[k].then(go)}
+/** waits until sounds are there, but never longer than ms */
+export const ready=(ks,ms=6000)=>C?Promise.race([Promise.all(ks.map(k=>wait[k])),new Promise(r=>setTimeout(r,ms))]):Promise.resolve();
+/** one spoken line; answers how long it is */
+export function line(id,o={}){const q=LN[id];if(!q)return 0;if(buf.voice)play('voice',o.p,{ref:o.ref||9,max:60,g:o.g||1,rate:o.rate||1,at:Math.max(0,q[0]-.02),len:q[1]/(o.rate||1)+.02});return q[1]/(o.rate||1)}
 export const duck=(v,t=.3)=>mus&&mus.gain.setTargetAtTime(vol.music*v,C.currentTime,t);
 const env=(g,a,d,v=1,t=C.currentTime)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 function hiss(o,f,q,a,d,v,type='bandpass',f2,t=C.currentTime){const s=C.createBufferSource();s.buffer=noiseB;const b=C.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);b.Q.value=q;const g=C.createGain();env(g,a,d,v,t);s.connect(b).connect(g).connect(o);s.start(t,Math.random()*1.5);s.stop(t+a+d+.05)}
@@ -23,7 +27,20 @@ export const S={
  heavy(p){const o=out(p,4,24,.85);if(!o)return;tone(o,64,.004,.16,1,'sine',38);hiss(o,300,.8,.004,.12,.7);hiss(o,2600,2,.03,.06,.12,'bandpass',900,T(.05))},
  hop(p){const o=out(p,5,26,.95);if(!o)return;tone(o,96,.003,.20,1,'sine',44);hiss(o,420,.7,.003,.12,.9);hiss(o,140,1,.01,.25,.5)},
  door(p){const o=out(p,4,20,.5);if(!o)return;hiss(o,520,1.4,.05,.42,.8,'bandpass',900);tone(o,120,.01,.09,.7,'triangle',70,T(.44));hiss(o,1800,1,.003,.05,.5,'bandpass',null,T(.44))},
- creak(p){const o=out(p,4,18,.25);if(!o)return;tone(o,240,.12,.5,.5,'sawtooth',420);hiss(o,1300,8,.1,.5,.5,'bandpass',1900)},
+ creak(p){play('creak',p,{ref:4,max:18,g:.42,rate:1.5+Math.random()*.25,len:.95})},
+ match(){const o=out(null);hiss(o,3600,1.2,.02,.17,.5,'bandpass',5200);hiss(o,2100,.7,.03,.55,.55,'bandpass',700,T(.17));hiss(o,420,.6,.05,.7,.35,'bandpass',260,T(.2))},
+ puff(){const o=out(null);hiss(o,900,.7,.05,.32,.6,'bandpass',380)},
+ chair(p){const o=out(p,5,26,.35);if(!o)return;for(let i=0;i<9;i++)tone(o,150+Math.random()*60,.004,.035,.5,'sawtooth',120,T(i*.034));hiss(o,700,1.5,.04,.30,.7,'bandpass',480)},
+ bagdown(p){const o=out(p,5,26,.6);if(!o)return;tone(o,105,.004,.14,1,'sine',52);hiss(o,520,.8,.006,.16,.8);hiss(o,2400,1,.01,.10,.22,'bandpass',900,T(.03))},
+ zip(p){const o=out(p,5,24,.30);if(!o)return;for(let i=0;i<22;i++)hiss(o,2600+i*110,4,.002,.012,.8,'bandpass',null,T(i*.018))},
+ paper(p){const o=out(p,5,24,.28);if(!o)return;for(let i=0;i<9;i++)hiss(o,2800+Math.random()*3600,1.3,.004,.03+Math.random()*.05,.5+Math.random()*.4,'bandpass',null,T(i*.05+Math.random()*.03))},
+ scratch(p,t=1){const o=out(p,5,24,.30);if(!o)return;for(let q=0;q<t;q+=.085+Math.random()*.04)hiss(o,3100+Math.random()*1500,1.6,.012,.05+Math.random()*.03,.42+Math.random()*.3,'bandpass',null,T(q))},
+ buzz(p,t=.5,v=.2){const o=out(p,6,30,v);if(!o)return;tone(o,120,.01,t,.5,'sawtooth');tone(o,241,.01,t,.25,'square');hiss(o,5200,2,.005,t*.8,.14)},
+ flick(p){const o=out(p,7,34,.4);if(!o)return;hiss(o,3300,2,.001,.014,.9);tone(o,1900,.001,.012,.4,'square');tone(o,118,.002,.09,.4,'sawtooth')},
+ gust(v=1){const o=out(null);hiss(o,340,.9,1.1,1.6,.5*v,'bandpass',760);hiss(o,1500,.8,.9,1.2,.10*v,'bandpass',2600)},
+ buzzphone(p){const o=out(p,6,26,.5);if(!o)return;for(const q of[0,.62])for(let i=0;i<16;i++)tone(o,168+(i%2)*9,.003,.018,.6,'square',null,T(q+i*.024))},
+ coin(){const o=out(null);tone(o,1568,.003,.10,.16,'triangle');tone(o,2093,.003,.22,.16,'triangle',null,T(.075))},
+ snuff(){const o=out(null);tone(o,70,.004,.9,.8,'sine',30);hiss(o,200,.8,.01,.8,.5,'lowpass',80)},
  rattle(p){const o=out(p,4,20,.7);if(!o)return;for(let i=0;i<4;i++){hiss(o,900+i*160,2,.003,.06,.8,'bandpass',null,T(i*.09));tone(o,190,.003,.05,.4,'square',120,T(i*.09))}},
  bell(p){const o=out(p,9,40,.55);if(!o)return;for(let i=0;i<5;i++)for(const[f,v]of[[2100,1],[3380,.6],[5230,.35]])tone(o,f*(1+i*.004),.002,.55,v*.5,'sine',null,T(i*.13+Math.random()*.02))},
  can(p){const o=out(p,8,36,.7);if(!o)return;let t=0;for(let i=0;i<6;i++){for(const f of[1450,2230,3710])tone(o,f*(.94+Math.random()*.12),.001,.09,.5,'triangle',null,T(t));hiss(o,3200,3,.001,.05,.6,'bandpass',null,T(t));t+=.10+.05*i}},

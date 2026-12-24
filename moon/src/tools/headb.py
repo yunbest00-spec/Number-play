@@ -87,9 +87,9 @@ def bangs(kind,h):
             for j in range(k): a=(j+.5)/k*2-1+r.uniform(-.05,.05);lock(a*60+6,a*39+7,4.205-.10*max(0,abs(a)-.45)/.55+r.uniform(-.035,.035),wd*(1-.2*lay),l,.100+.008*lay,.10 if lay else .16,sh=sh,hook=5)
     burns(m,h,r);return m
 def style(a):
-    k={'s1':.865,'s2':.875,'s4':.865,'mini':.88,'bob':.90}[a]
+    k={'s1':.82,'s2':.80,'s4':.82,'mini':.84,'bob':.86}[a]
     def f(p):
-        q=crown(p);u=np.clip((3.9-q[:,1])/.7,0,1);bk=np.clip((.15-q[:,2])/.3,0,1);q[:,2]-=bk*u*.05;q[:,0]*=k;return q
+        q=crown(p);u=np.clip((3.9-q[:,1])/.7,0,1);bk=np.clip((.15-q[:,2])/.3,0,1);q[:,2]-=bk*u*.05;q[:,0]*=k*(1-.10*np.clip((4.15-q[:,1])/.5,0,1));q[:,2]=.40+(q[:,2]-.40)*np.where(q[:,2]<.40,.93-.06*np.clip((4.2-q[:,1])/.6,0,1),1.);return q
     return f
 if __name__=='__main__':
     what=_b or ['head','hair','bangs'];b,_=build([]);y0=b[:13380,1].min()-.10;k=1.48/(b[:13380,1].max()-y0);H.LOOK=FACE

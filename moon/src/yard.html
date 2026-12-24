@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#101416}</style><script type=importmap>{"imports":{"three":"./lib/three.module.min.js"}}</script><script type=module>
+import*as T from'three';import{buildYard}from'./js/yard.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;document.body.append(r.domElement);r.toneMappingExposure=1.42*1.2;
+const Y=buildYard(),c=new T.PerspectiveCamera(45,2,.1,400);
+window.shot=o=>{r.setSize(o.w,o.h);c.aspect=o.w/o.h;c.fov=o.v||45;c.updateProjectionMatrix();c.position.set(...o.c);c.lookAt(...o.t);Y.t=o.time||3;Y.update(.016,c,o.k??1);for(let i=0;i<20;i++)Y.update(.03,c,o.k??1);r.render(Y.scene,c);return[r.info.render.calls,r.info.render.triangles]};window.ready=1</script>

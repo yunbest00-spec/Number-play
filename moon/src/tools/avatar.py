@@ -39,7 +39,7 @@ def build(face):
     for p,w in have(face): v=v+w*tgt(p)
     v=grow_head(v,.165)
     if face is GIRL: v=reface(v)
-    return slimbody(*repose(v,.42))
+    import chars as CH_;CH_.RELAX=True;return slimbody(*repose(v,.25))
 def slimbody(v,H):
     """a slim twelve-year-old: thinner limbs, narrower trunk, legs closer together"""
     o=v.copy();n=v.copy();J=H.copy()

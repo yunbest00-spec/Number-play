@@ -9,6 +9,7 @@ window.shot=async(o)=>{r.setSize(o.w,o.h);const s=new T.Scene();if(o.bg){s.backg
  for(const c of o.list){const a=c.av?await avatar(c.av):new Actor(await loadChar(c.n));a.root.position.set(c.x||0,c.y||0,c.z||0);a.root.rotation.y=c.r||0;if((c.n||'')=='stalker'){const w=attachSaw(a);if(c.sawr)w.rotation.x=c.sawr;attachLamp(a)}if(c.torch)attachTorch(a);if(c.phone)attachPhone(a);
   for(let i=0;i<(c.k||40);i++){if(c.av)human(a,.03,c.st||'idle',c.sp||0,c.o||{});else if(c.n=='stalker')stalkerAnim(a,.03,c.st||'patrol',c.sp||0);else if(c.n[1]=='_')ghostAnim(a,.03,c.n,c.st||'idle');else human(a,.03,c.st||'idle',c.sp||0,c.o||{})}
   if(c.head)a.b[B.head].rotation.set(...c.head);if(c.pose)for(const n in c.pose)a.b[B[n]].rotation.set(...c.pose[n]);
+  if(c.mood&&a.face){a.face.mood(c.mood,c.fo||{});if(c.gaze)a.face.look(...c.gaze);a.face.k=99;a.face.b=9;a.face.nb=9;a.face.update(.2);a.face.b=9;a.face.update(.2)}
   if(c.up){a.root.rotation.z=Math.PI;a.root.position.y=c.up}
   if(a.def.meta.eyes&&c.eyes!==0){const g=a.def.meta.bones[B.head];for(const e of a.def.meta.eyes){const m=new T.Mesh(new T.SphereGeometry(.0085,10,8),new T.MeshBasicMaterial({color:0xf4f7ff}));m.position.set(e[0]-g[0],e[1]-g[1],e[2]-g[2]+.012);a.b[B.head].add(m)}}
   s.add(a.root)}
