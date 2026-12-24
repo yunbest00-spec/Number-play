@@ -3,10 +3,10 @@ import*as T from'three';import*as L from'./level.js';import*as N from'./nav.js';
 const PI=Math.PI,{FH}=L,S=A.S;
 /** at = fixed place in a zone, roam = rooms (SPOTS) it can be found in. real = the name it gets back when its picture is taken */
 export const GHOSTS={
- g_pool:{n:'셋째 줄 3번',real:'김수진',at:{1:{room:'wc2',x:14.69,z:50.75,f:1,r:PI,c:[14.8,49.3],rad:5.6}},sp:2.2,wind:5,video:1,tip:'물 떨어지는 소리가 나면 가까이 있다'},
- g_lib:{n:'거꾸로 사서',real:'오미령',at:{1:{room:'lib2',x:14.4,z:12.2,f:1,r:0,c:[14.6,15],rad:9.5}},up:1,sp:2.5,wind:5,video:1,tip:'천장을 올려다보자'},
+ g_pool:{n:'셋째 줄 3번',real:'김수진',at:{1:{room:'wc2',x:14.69,z:50.75,f:1,r:PI,c:[14.8,49.3],rad:5.6}},sp:2.2,wind:5,video:1,hit:'low',tip:'물 떨어지는 소리가 난다. 바닥을 기니 움크리지 말고 점프로 뛰어넘자'},
+ g_lib:{n:'거꾸로 사서',real:'오미령',at:{1:{room:'lib2',x:14.4,z:12.2,f:1,r:0,c:[14.6,15],rad:9.5}},up:1,sp:2.5,wind:5,video:1,miss:3,tip:'천장에 매달려 있다. 움크리면 손이 잘 닿지 않는다'},
  g_quilt:{n:'빈 이불',br:1.3,real:'송아영',at:{1:{room:'nurse',x:31.62,z:44.2,f:0,r:PI/2,c:[34.4,44.7],rad:6.2}},sp:2.3,wind:7,video:1,tip:'숨을 들이쉴 때만 얼굴이 드러난다'},
- g_cook:{n:'긴 팔 배식원',br:.5,real:'강복순',at:{1:{room:'cafe',x:41.6,z:10.9,f:1,r:0,c:[38.5,15.5],rad:10.6}},sp:2.0,wind:4.6,tip:'팔이 길다. 앉으면 머리 위로 지나간다'},
+ g_cook:{n:'긴 팔 배식원',br:.5,real:'강복순',at:{1:{room:'cafe',x:41.6,z:10.9,f:1,r:0,c:[38.5,15.5],rad:10.6}},sp:2.0,wind:4.6,miss:2,tip:'팔이 길다. 움크리면 두 번까지 머리 위로 지나간다'},
  g_curtain:{n:'커튼콜',br:.62,real:'백연희',at:{2:{room:'gym',x:46.2,z:13.5,f:0,h:.9,r:-PI/2,c:[36,13.5],rad:13.2}},sp:2.5,wind:6,video:1,tip:'박수를 쳐 주면 멈춰 선다. 대신 박수 소리가 멀리 들린다'},
  g_plaster:{n:'석고 얼굴',real:'윤채원',at:{1:{room:'art',x:31.5,z:43.5,f:1,r:1.2,c:[34.4,44.7],rad:6.6},3:{room:'art5',x:4.0,z:18.9,f:0,r:2.6,c:[4,15.3],rad:6.8}},sp:2.6,wind:4.6,tip:'눈을 떼면 자세가 바뀐다'},
  g_runner:{n:'마지막 주자',br:.55,real:'조한결',at:{4:{room:'field',x:29.75,z:12.3,f:0,r:PI/2,c:[29.75,19.5],rad:22}},sp:3.3,wind:5.8,tip:'운동장을 계속 돈다. 다가오면 바로 찍자'},
@@ -66,8 +66,8 @@ export class Ghost{
  async askMask(){const G=this.G;A.line('g_mask1');this.wt=9;this.asking=1;const v=await UI.ask('“나 예뻐?”',['예쁘다','안 예쁘다'],4600);this.asking=0;if(this.st!=='aware'||v===-2)return;this.a.part.mask.visible=false;A.line(v===0?'g_mask2':v===1?'g_mask3':'g_mask4');S.sting(1);A.play('scream',null,{g:.35,rate:1.15});this.wt=3.4;UI.sub(v===0?'“거짓말.” 마스크를 벗는다. <b>지금 찍자!</b>':v===1?'“그럼 너도 똑같이 만들어 줄게.” <b>지금 찍자!</b>':'“대답해.” 마스크를 벗는다. <b>지금 찍자!</b>',3000,1)}
  /** applause holds her still for a while, but it is heard far away */
  async askClap(){const G=this.G;if(this.asked>=3)return;this.asked++;A.line('g_clap',{g:1});this.wt=Math.max(this.wt,5.6);this.asking=1;const v=await UI.ask('“박수… 쳐 줘.”',['박수를 친다','가만히 있는다'],4200);this.asking=0;if(this.st!=='aware'||v===-2)return;if(v===0){S.clap(null);this.still=3.8;this.wt=4.6;G.noise(G.P.p,24);UI.sub('그녀가 멈춰 서서 웃는다. <b>지금 찍자!</b>',2600,1)}else{S.sting(.8);this.wt=1.5;UI.sub('웃음이 사라졌다. <b>빨리!</b>',2000,1)}}
- attack(rage){if(this.st==='attack'||this.st==='rage')return;if(this.ride){if(rage)this.save();return}if(this.asking)UI.askEnd();this.st=rage?'rage':'attack';this.t=0;this.path=null;this.pt=0;this.nx=.8;this.stuck=0;this.show(1,0);A.play('scream',this.p,{g:.9,ref:9,rate:rage?1.1:.95});this.G.shake=.6;if(this.id==='g_leg')A.line('g_leg',{p:this.p,ref:7});if(this.id==='g_mask')this.a.part.mask.visible=false;if(this.locker){const q=this.locker;this.p.x=q.x+Math.sin(q.r)*.55;this.p.z=q.z+Math.cos(q.r)*.55;this.box=null}
-  UI.sub(rage?'찍었다! <b>방 밖으로</b> 나가야 저장된다. 잡히면 사진이 사라진다':josa(this.n,'이','가')+' 쫓아온다! <b>방 밖으로</b>',3200)}
+ attack(rage){if(this.st==='attack'||this.st==='rage')return;if(this.ride){if(rage)this.save();return}if(this.asking)UI.askEnd();this.st=rage?'rage':'attack';this.t=0;this.path=null;this.miss=this.mt=this.past=0;this.pt=0;this.nx=.8;this.stuck=0;this.show(1,0);A.play('scream',this.p,{g:.9,ref:9,rate:rage?1.1:.95});this.G.shake=.6;if(this.id==='g_leg')A.line('g_leg',{p:this.p,ref:7});if(this.id==='g_mask')this.a.part.mask.visible=false;if(this.locker){const q=this.locker;this.p.x=q.x+Math.sin(q.r)*.55;this.p.z=q.z+Math.cos(q.r)*.55;this.box=null}
+  UI.sub(rage?'찍었다! <b>방 밖으로</b> 나가야 저장된다. 잡히면 사라진다':josa(this.n,'이','가')+' 쫓아온다! <b>방 밖으로</b>',3200)}
  escaped(){const G=this.G,r=this.st==='rage';if(r){this.save()}else{UI.sub('더는 따라오지 않는다',1800);this.move()}}
  save(){this.done=1;this.st='gone';this.a.root.visible=false;this.G.saved(this)}
  /** the last thing one sees. k = 0..1; answers where the light has to fall */
@@ -123,7 +123,7 @@ export class Ghost{
   if(this.phase==='say'){this.r+=wrap(this.away-this.r)*Math.min(1,dt*9);if(this.tt<=0){this.phase='look';this.tt=1.35;this.gr=.32;UI.sub('<b>멈춰!</b>',1300,1);S.thud(this.p)}}
   else{this.pose='turn';const to=Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z);this.r+=wrap(to-this.r)*Math.min(1,dt*12);this.gr-=dt;if(this.gr<0&&P.sp>.25){this.phase=null;this.away=undefined;this.round=0;UI.sub('움직였다!',1200,1);this.attack();return}if(this.tt<=0){this.phase=null;if(this.round>=7){this.round=0;this.away=undefined;this.attack();return}}}
   if(!this.inside(P.p,3)){this.phase=null;this.away=undefined;this.round=0;this.put(this.s);this.cool=2;UI.sub('놀이가 끝났다',1500)}}
- chase(dt,d){const G=this.G,P=G.P;let sp=this.def.sp*(this.st==='rage'?1.1:1)*(this.t<.7?.15:1);const rage=this.st==='rage';if(!this.inside(P.p,rage?0:.6)||(P.hide&&!rage&&this.t>4&&d>2)){this.escaped();return}
+ chase(dt,d){const G=this.G,P=G.P;if((this.mt=(this.mt||0)-dt)<0)this.miss=0;if(this.past>0&&!P.hide&&this.inside(P.p,this.st==='rage'?0:.6))return this.carry(dt);let sp=this.def.sp*(this.st==='rage'?1.1:1)*(this.t<.7?.15:1);const rage=this.st==='rage';if(!this.inside(P.p,rage?0:.6)||(P.hide&&!rage&&this.t>4&&d>2)){this.escaped();return}
   // somebody who hides with the picture in the phone has not got away yet: she goes round the room, and in the end she looks inside
   let go=P.p;if(P.hide&&rage){this.sk+=dt;if(!this.skT){this.skT=1;UI.sub('숨기만 해서는 저장되지 않는다. 틈을 봐서 <b>방 밖으로</b> 나가자',3600)}const o=P.hide;
    if(this.sk>12){go={x:o.fx,y:o.y,z:o.fz};if(this.skT<2){this.skT=2;S.whisper(this.p,.9);UI.sub('이쪽으로 온다! <b>나오자</b>',2200)}if(Math.hypot(this.p.x-o.fx,this.p.z-o.fz)<.75){G.caught(this);return}}
@@ -133,7 +133,14 @@ export class Ghost{
   const a=Math.atan2(tx-q.x,tz-q.z),turn=Math.abs(wrap(a-this.r));this.r+=wrap(a-this.r)*Math.min(1,dt*(this.id==='g_leg'?3.2:7));if(this.id==='g_leg'){sp*=turn>.5?.35:1;this.hop=(this.hop||0)-dt;if(this.hop<0){this.hop=.42;S.hop(q)}}
   if(this.id==='g_plaster'){const lk=G.look(this);sp*=lk?.25:1.45;if(lk)this.pose='aware'}
   const m=Math.min(sp*dt,Math.hypot(tx-q.x,tz-q.z));q.x+=Math.sin(this.id==='g_leg'?this.r:a)*m;q.z+=Math.cos(this.id==='g_leg'?this.r:a)*m;if(!this.up){const g=N.ground(q.x,q.z,q.y+.2);if(g>=0)q.y=g}
-  const cr=this.id==='g_cook'?(P.mode==='crouch'?.70:1.75):.78;if(d<cr&&this.t>.7&&!P.hide&&G.mode==='play')G.caught(this)}
+  this.reach(d)}
+ /** what her hands get. They come at the height of a standing child: over one who is down the first grip goes past, the next one does not.
+  * She who crawls gets a child on the floor even sooner, but one who jumps is over her */
+ reach(d){const G=this.G,P=G.P,k=this.id,low=P.mode==='crouch',fl=this.def.hit==='low',free=(this.miss||0)<(this.def.miss||1),over=free&&(fl?P.air:low);
+  if(P.hide||G.mode!=='play'||this.t<.7||d>=(over?k==='g_cook'?1.35:.95:fl?low?1.05:.78:k==='g_cook'?low?.70:1.75:low?.66:.78))return;
+  if(!over)return G.caught(this);this.miss=(this.miss||0)+1;this.mt=6.5;this.past=1.15;this.pr=this.r;S.whoosh(P.p,.9);S.whisper(this.p,1);G.shake=.4;UI.sub(fl?'<b>발밑으로</b> 지나갔다! 지금 나가자':'손이 <b>머리 위로</b> 지나갔다! 지금 나가자',2200)}
+ /** carried on past the child before she can turn round */
+ carry(dt){const q=this.p;this.past-=dt;if(this.past>.35){const v=(this.def.sp+.7)*Math.min(1,this.past*1.6)*dt,x=q.x+Math.sin(this.pr)*v,z=q.z+Math.cos(this.pr)*v,s=this.up?{x,z,y:q.y}:N.snap({x,y:q.y,z});if(s&&Math.hypot(s.x-x,s.z-z)<.32&&Math.abs(s.y-q.y)<.25&&this.inside({x,y:q.y,z},.4)){q.x=x;q.z=z}}else this.path=null}
  // ---- time-stop scene: three short shots, returned as [seconds, camera(k), pose, jerk]
  scene(){const a=this.a,p=this.p,f=(d,s,y)=>[p.x+Math.sin(this.r)*d-Math.cos(this.r)*s,p.y+y,p.z+Math.cos(this.r)*d+Math.sin(this.r)*s],mix=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k),e=k=>k*k*(3-2*k),k=this.id;
   if(k==='g_pool')return[[2.3,t=>({c:f(1.9,.5,.28),t:mix(f(0,0,.12),f(0,0,.95),e(t)),v:40}),'idle',0],[2.0,t=>({c:mix(f(1.0,.1,1.0),f(.62,.02,1.22),t),t:f(0,0,1.22),v:38}),'idle',1],[1.5,t=>({c:f(1.7-t*1.1,0,1.1),t:f(0,0,1.12),v:50+t*16}),'attack',2]];

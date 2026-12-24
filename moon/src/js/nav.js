@@ -9,7 +9,8 @@ const slab=(b,o,d,m)=>{let t0=0,t1=m;for(const k of['x','y','z']){const lo=b[k+'
 /** free distance along a ray, at most m. tall = ignore low furniture. The storey slab counts as an obstacle */
 export function ray(o,d,m,tall,skip){let t=m;for(const b of BOX){if(b===skip)continue;if(tall&&b.k!=='wall'&&b.y1-b.y0<1.5)continue;const s=slab(b,o,d,t);if(s<t)t=s}for(const b of DB)if(b.on){const s=slab(b,o,d,t);if(s<t)t=s}
  if(Math.abs(d.y)>1e-6)for(const y of L.SKY?[]:[FH-.68,FH,FH+3.18]){const s=(y-o.y)/d.y;if(s>0&&s<t){const x=o.x+d.x*s,z=o.z+d.z*s;if(y>FH+1||!CO.some(h=>x>h[0]&&x<h[2]&&z>h[1]&&z<h[3]))t=s}}return t}
-export function sees(a,b,skip){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz);if(l<.01)return true;return ray(a,{x:dx/l,y:dy/l,z:dz/l},l,true,skip)>=l-.02}
+/** all = low furniture hides as well (for a child who is down) */
+export function sees(a,b,skip,all){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz);if(l<.01)return true;return ray(a,{x:dx/l,y:dy/l,z:dz/l},l,!all,skip)>=l-.02}
 // ---- grid: two layers of heights, NaN where nobody can stand
 let HT,G,FR,ST,hk,CO=[],run=0;export const locked=new Set();let doorCell=new Map();
 /** reads the zone that level.js has switched to */

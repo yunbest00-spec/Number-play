@@ -12,3 +12,7 @@ r=await g.evaluate("performance.getEntriesByType('resource').map(e=>e.name.repla
 await tap(*await mid('#skip'));await g.wait_for_function("__G.mode==='tut'",timeout=90000);await asyncio.sleep(2.0);await snap('z2')
 jx,jy=await mid('#joy');a=await g.evaluate("[__G.P.p.x,__G.P.p.z]");await touch('touchStart',[(1,jx,jy)]);await touch('touchMove',[(1,jx,jy-55)]);await asyncio.sleep(5);b=await g.evaluate("[__G.P.p.x,__G.P.p.z]");await touch('touchEnd',[]);print('walked by finger',round(((a[0]-b[0])**2+(a[1]-b[1])**2)**.5,2),b);await snap('z3')
 print('errors',await g.evaluate("err"),await g.evaluate("__G.ti"))
+# down by a real finger in the packed game, a few steps, and up again by the run button
+await tap(*await mid('#bLow'));await asyncio.sleep(1.5);print('down',await g.evaluate("[__G.In.low,__G.P.mode,+(__G.P.flat||0).toFixed(1)]"));await snap('z3')
+a=await g.evaluate("[__G.P.p.x,__G.P.p.z]");await touch('touchStart',[(1,jx,jy)]);await touch('touchMove',[(1,jx+50,jy)]);await asyncio.sleep(3);b=await g.evaluate("[__G.P.p.x,__G.P.p.z]");await snap('z4');await touch('touchEnd',[]);print('crept',[round(q-w,2) for q,w in zip(b,a)],await g.evaluate("__G.P.mode"))
+await tap(*await mid('#bRun'));await asyncio.sleep(.6);print('up',await g.evaluate("[__G.In.low,__G.P.mode]"),await g.evaluate("err"))

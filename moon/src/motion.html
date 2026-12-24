@@ -11,4 +11,4 @@ window.film=(plan,shots,o={})=>{a.root.position.set(0,0,0);a.root.rotation.set(0
    if(kind==='stalker')stalkerAnim(a,dt,st,sp);else if(kind[1]==='_')ghostAnim(a,dt,kind,st,sp);else human(a,dt,y>0?'jump':st,sp,op||{});
    a.root.updateMatrixWorld(true);const g=a.gait;if(g)rec.push([t,sp,...[14,17].flatMap((b,i)=>{a.b[b].getWorldPosition(V);return[V.x,V.y,V.z,g.f[i].sw,g.f[i].pt]}),a.b[0].position.y,g.ph]);
    if(si<n&&t>=shots[si]-1e-6){const p=a.root.position,c=(o.view??Math.PI/2);cam.position.set(p.x+Math.sin(c)*(o.dist||5.2),(o.cy||1.0),p.z+Math.cos(c)*(o.dist||5.2));cam.lookAt(p.x+(o.tx||0),o.ty??.80,p.z+(o.tz||0));if(o.fov&&cam.fov!==o.fov){cam.fov=o.fov;cam.updateProjectionMatrix()}if(a.phone)a.phone.visible=!!o.phone;L.position.set(p.x+3,6,p.z+3);L.target.position.copy(p);r.setViewport(si*w,0,w,h);r.setScissor(si*w,0,w,h);r.render(s,cam);si++}}}
- r.setScissorTest(false);return rec};window.ready=1</script>
+ r.setScissorTest(false);return rec};window.STAT=n=>{const c=MO[n];let y=0,z=0;for(let f=0;f<c.f;f++){y+=c.d[f*c.w+c.j.length*3+1]/20000;z+=c.d[f*c.w+c.j.length*3+2]/20000}return[c.f,+(y/c.f).toFixed(3),+(z/c.f).toFixed(3)]};window.ready=1</script>

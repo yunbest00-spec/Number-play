@@ -59,16 +59,16 @@ export function walkOn(a,dt,kind,o){return(a.gait=a.gait||new Gait(a)).step(dt,k
 const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
 const soft=(a,n,to,dt,k=10)=>{const o=a.ow=a.ow||{},c=o[n]||0;return o[n]=c+(to-c)*(1-Math.exp(-k*dt))},ss=(x,a,b)=>ease((x-a)/(b-a)),PQ=new T.Quaternion();
 /** which loop of real motion belongs to which way of moving */
-export const PLAY={idle:'idle',walk:'walk',run:'run',sneak:'sneak',crouch:'crouch',fear:'fear',back:'walk',calm:'calm',ready:'ready'};
+export const PLAY={idle:'idle',walk:'walk',run:'run',sneak:'sneak',crouch:'crouch',fear:'fear',back:'walk',calm:'calm',ready:'ready',huddle:'huddle'};
 /** human locomotion. st: idle|sneak|walk|run|crouch|jump|sit|fear. The root has to be in its place before this is called.
  *  o.ground = height of the floor, o.speed is only needed to walk on the spot */
 export function human(a,dt,st,speed,o={}){
   a.t+=dt;if(a.face)a.face.update(dt);const t=a.t,br=Math.sin(t*1.7),b=a.b;
   if(st==='sit'){a.clear();const le=o.lean||0;a.thy=o.y??-.38;a.set('thighL',-1.5,0,.08);a.set('thighR',-1.5,0,-.08);a.set('shinL',1.5);a.set('shinR',1.5);a.set('spine',.18+le*.55,Math.sin(t*.53)*.02,Math.sin(t*.37)*.015);a.set('chest',.12+br*.014+le*.45,Math.sin(t*.41+1)*.03);a.set('head',.1,Math.sin(t*.33)*.03,Math.sin(t*.47)*.02);a.set('armL',-.75,0,-.1);a.set('armR',-.75,0,.1);a.set('foreL',-.95);a.set('foreR',-.95);a.apply(dt,o.k||10);alive(a,dt,'calm',1.6,.22);if(a.gait)a.gait.new=1;if(a.mv)a.mv.has=0;hang(a,dt);return}
-  const g=a.gait=a.gait||new Gait(a),m=a.mv=a.mv||new Mover(a),run=st==='run',sn=st==='sneak',cr=st==='crouch',air=st==='jump',sp=g.sp||0,go=g.on||sp>.22,w=g.w*(air?0:1);
-  const nm=PLAY[st==='fear'||!go&&o.fear>.5&&!sn&&!cr&&!air&&o.aim==null?'fear':cr?'crouch':sn?(go?'sneak':'ready'):air?(a.was||'idle'):!go?(o.calm?'calm':'idle'):run?'run':'walk'],c=MO[nm];if(!air)a.was=!go?'idle':run?'run':'walk';
-  const amp=c.c?Math.max(cr||sn?.35:.45,Math.min(1.2,.42+.58*sp/((c.v||1)*g.ls_)))*(.35+.65*w):soft(a,'am',o.aim!=null?.30:o.calm?.55:.82,dt,5);m.play(nm,run?11:8).step(dt,c.c?g.ph:null,1,amp).pose();
-  const ln=g.lean||0,bk=g.bank||0;twist(b[1],ln*.5+(cr?.26:0)+(c.c&&w<.9?br*.006:0),0,-bk*.25);twist(b[2],ln*.32+(cr?.16:0)+(c.c&&w<.9?br*.012:0),0,-bk*.2);twist(b[3],-ln*.4-(cr?.20:0),0,-bk*.1);twist(b[4],-ln*.35-(cr?.24:0),0,bk*.2);
+  const g=a.gait=a.gait||new Gait(a),m=a.mv=a.mv||new Mover(a),run=st==='run',sn=st==='sneak',cr=st==='crouch',air=st==='jump',sp=g.sp||0,go=g.on||sp>.22,w=g.w*(air?0:1);a.lo=cr&&!go?(a.lo||0)+dt:0;const hud=cr&&a.lo>.22&&o.aim==null;
+  const nm=PLAY[st==='fear'||!go&&o.fear>.5&&!sn&&!cr&&!air&&o.aim==null?'fear':cr?(hud?'huddle':'crouch'):sn?(go?'sneak':'ready'):air?(a.was||'idle'):!go?(o.calm?'calm':'idle'):run?'run':'walk'],c=MO[nm];if(!air)a.was=!go?'idle':run?'run':'walk';
+  const amp=c.c?Math.max(cr||sn?.35:.45,Math.min(1.2,.42+.58*sp/((c.v||1)*g.ls_)))*(.35+.65*w):soft(a,'am',o.aim!=null?.30:o.calm?.55:.82,dt,5);m.play(nm,run?11:8).step(dt,c.c?g.ph:null,hud?.34:1,amp).pose();
+  const ln=g.lean||0,bk=g.bank||0,cw=soft(a,'cw',cr&&!hud?1:0,dt,8);twist(b[1],ln*.5+.26*cw+(c.c&&w<.9?br*.006:0),0,-bk*.25);twist(b[2],ln*.32+.16*cw+(c.c&&w<.9?br*.012:0),0,-bk*.2);twist(b[3],-ln*.4-.20*cw,0,-bk*.1);twist(b[4],-ln*.35-.24*cw,0,bk*.2);
   const wa=soft(a,'air',air?1:0,dt,air?14:9);if(wa>.01){blend(b[6],-.42,0,.62,wa);blend(b[9],-.30,0,-.70,wa);blend(b[7],-.62,0,0,wa);blend(b[10],-.70,0,0,wa)}
   if(o.lean){twist(b[1],o.lean*.5,0,0);twist(b[2],o.lean*.3,0,0)}
   if(o.twist){twist(b[1],0,o.twist*.45,0);twist(b[2],0,o.twist*.55,0)}
@@ -77,7 +77,7 @@ export function human(a,dt,st,speed,o={}){
   const wl=soft(a,'aim',o.aim!=null?1:0,dt,8);if(o.aim!=null)a.aimA=o.aim;if(wl>.01){const q=a.aimA||0;twist(b[2],-q*.10*wl,0,0);twist(b[3],-q*.22*wl,0,0);twist(b[4],-q*.42*wl,0,0);blend(b[9],AIM[0]-q*.40,AIM[1],AIM[2],wl*.94);blend(b[10],AIM[3]-q*.45,AIM[4],AIM[5],wl*.94);blend(b[11],AIM[6]-q*.12,AIM[7],AIM[8],wl)}if(a.hand)a.hand(wl);
   if(o.throwT!=null){const k=o.throwT,u=ease(k/.38),r=ease((k-.40)/.16),z=ease((k-.62)/.38),v=ss(k,0,.12)*(1-ss(k,.84,1));twist(b[1],lerp(-.05*u,.12,r)*(1-z),lerp(-.22*u,.20,r)*(1-z),0);twist(b[2],lerp(-.10*u,.16,r)*(1-z),lerp(-.52*u,.46,r)*(1-z),0);blend(b[9],lerp(lerp(-2.45*u,-1.15,r),-.1,z),0,lerp(-.42*u,.10,r)*(1-z),v);blend(b[10],lerp(lerp(-1.55*u,-.12,r),-.25,z),0,0,v);blend(b[11],lerp(-.5*u,.35,r)*(1-z),0,0,v);blend(b[6],lerp(-.95*u,.25,r)*(1-z),0,.15,v)}
   const lk=soft(a,'look',o.look||0,dt,9);if(Math.abs(lk)>.002){twist(b[3],0,lk*.38,0);twist(b[4],0,lk*.62,0)}
-  const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'run':sn?'sneak':cr?'crouch':'walk',{ground:o.ground,air,pel:{q:PQ,x:X[0],y:X[1],z:X[2]},leg:c.leg,sink:cr?.17:0,speed:o.tread?speed:0,still:o.still,fall:o.fall});hang(a,dt);
+  const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'run':sn?'sneak':cr?'crouch':'walk',{ground:o.ground,air,pel:{q:PQ,x:X[0],y:X[1],z:X[2]},leg:c.leg,sink:soft(a,'sk',cr?hud?(a.hs??0):.17:0,dt,8),speed:o.tread?speed:0,still:o.still,fall:o.fall});hang(a,dt);
 }
 /** the arm that holds the light: upper arm, forearm, hand */
 export const AIM=[-.80,0,-.74,-1.18,.14,.12,-.10,0,0];
@@ -88,6 +88,10 @@ export function stalkerAnim(a,dt,st,speed){a.t+=dt;const t=a.t,b=a.b,g=a.gait=a.
   // both hands stay with the saw; it shakes while it runs
   const j=Math.sin(t*(run?61:37))*(.003+.009*rn),sw=soft(a,'sw',st==='swing'?1:0,dt,16),A=[lerp(-.28-ph*.07*w,-1.15-ph*.07,rn)+j,.15*rn,-.16-.02*rn,lerp(-.95,-.85,rn)+j],E=[lerp(-.62-ph*.05*w,-1.25-ph*.07,rn)+j,-.2*rn,-.38-.04*rn,lerp(-.82,-.72,rn)];
   if(sw>.01){const k=(t*1.35)%1,u=ease(k/.42),r=ease((k-.42)/.2),z=ease((k-.66)/.34),q=(v,o)=>lerp(v,o,sw);A[0]=q(A[0],lerp(lerp(-1.0,-2.45,u),-.85,r)-.15*z);A[1]=q(A[1],.1);A[2]=q(A[2],-.2);A[3]=q(A[3],lerp(-.9,-.55,r));E[0]=q(E[0],lerp(lerp(-.9,-2.15,u),-.75,r)-.15*z);E[1]=q(E[1],-.1);E[2]=q(E[2],-.5);E[3]=q(E[3],-.85);twist(b[1],lerp(-.08*u,.16,r)*(1-z)*sw,0,0);twist(b[2],lerp(-.12*u,.22,r)*(1-z)*sw,lerp(.30*u,-.34,r)*(1-z)*sw,0)}
+  // a wide blow that finds nothing: the saw flies past at the height of his chest and drags him round with it
+  a.ovt=st==='over'?(a.ovt||0)+dt:0;const ov=soft(a,'ov',st==='over'?1:0,dt,st==='over'?22:7);
+  if(ov>.01){const k=st==='over'?a.ovt:1.45,u=ease((k-.04)/.34),r=ease((k-.42)/.30),z=ease((k-.92)/.45),q=(v,o)=>lerp(v,o,ov);A[0]=q(A[0],lerp(lerp(-1.48,-1.36,u),-.62,r));A[1]=q(A[1],0);A[2]=q(A[2],lerp(lerp(-.72,.42,u),.10,r));A[3]=q(A[3],lerp(-.22,-.50,r));E[0]=q(E[0],lerp(lerp(-1.30,-1.42,u),-.55,r));E[1]=q(E[1],0);E[2]=q(E[2],lerp(lerp(-.62,.30,u),-.20,r));E[3]=q(E[3],lerp(-.95,-.45,u));
+   const y=lerp(lerp(-.62,.74,u),.50,r)*(1-z)*ov,x=lerp(lerp(.02,.16,u),.52,r)*(1-z)*ov;twist(b[1],x*.55,y*.5,-.10*u*(1-z)*ov);twist(b[2],x*.5,y*.6,-.12*u*(1-z)*ov);twist(b[3],-x*.3,-y*.3,0);twist(b[4],-x*.25,-y*.4,.12*r*(1-z)*ov)}
   blend(b[9],A[0],A[1],A[2],.95);blend(b[10],A[3],0,0,.95);blend(b[11],.35,0,0,.95);blend(b[6],E[0],E[1],E[2],.95);blend(b[7],E[3],0,0,.95);blend(b[8],0,0,0,.95);
   const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'charge':'heavy',{ground:a.floor||floorFn,pel:{q:PQ,x:X[0],y:X[1]*.55,z:X[2]},leg:c.leg,speed:a.tread?speed:0,pitch:run?.06:.02})}
 /** ghosts that touch the ground: way of walking when they wander and when they come */

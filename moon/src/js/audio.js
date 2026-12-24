@@ -68,6 +68,8 @@ export const S={
  clap(p){const o=out(p,8,40,.8);if(!o)return;for(let i=0;i<9;i++){const t=T(i*.24+Math.random()*.03);hiss(o,1500,1.1,.002,.05,1,'bandpass',900,t);hiss(o,700,.8,.004,.16,.22,'bandpass',null,t)}for(let i=0;i<46;i++)hiss(o,1100+Math.random()*900,1,.003,.05,.10+.10*(i/46),'bandpass',null,T(1.1+Math.random()*2.3))},
  /** four notes before an announcement */
  chime(p){const o=out(p,12,60,.55);if(!o)return;[[660,0],[554,.42],[440,.84],[330,1.26]].forEach(([f,t])=>{for(const[m,v]of[[1,.5],[2.01,.18],[3.02,.07]])tone(o,f*m,.006,.95,v,'sine',null,T(t))})},
+ /** something heavy goes past the ear */
+ whoosh(p,v=1){const o=out(p,8,30,.9*v);if(!o)return;hiss(o,420,.9,.07,.26,1,'bandpass',1900);hiss(o,1700,1.1,.10,.30,.55,'bandpass',380,T(.05))},
  /** a door that breaks */
  smash(p){const o=out(p,11,60,1);if(!o)return;for(const[t,v]of[[0,1],[.34,.85],[.62,1.1]]){tone(o,120,.002,.26,1*v,'sine',38,T(t));hiss(o,420,.7,.002,.22,1*v,'lowpass',160,T(t));for(let i=0;i<5;i++)hiss(o,900+Math.random()*2600,2.5,.001,.03+Math.random()*.06,.55*v,'bandpass',null,T(t+.01+Math.random()*.10))}for(let i=0;i<9;i++)tone(o,260+Math.random()*420,.001,.05,.35,'triangle',150,T(.70+Math.random()*.55))},
  /** thunder: a crack, then it rolls away */

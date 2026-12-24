@@ -11,6 +11,7 @@ if __name__=='__main__':
     F('calm','111_28',6.2,9.6)
     F('ready','139_03',.3,7.8)     # bent knees, listening
     F('fear','79_73',1.6,5.6)
+    F('huddle','139_09',5.42,6.38,fade=8)   # ducked right down, the arms before the face
     # the stalker
     C('hulk',['17_08','17_09'],8,turn=.35)
     C('stern',['104_30'],6,turn=.9)

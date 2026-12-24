@@ -30,7 +30,7 @@
 | `sound.py`, `sound2.py` | 음악과 효과음 |
 | `voice.py` | 모든 대사의 음성 |
 | `hands.py` | 힘 뺀 손과 물건을 쥔 손 |
-| `mocap/make.py` | 실제 사람의 동작 기록(CMU)에서 걷기, 뛰기, 살살 걷기, 둘러보기, 기어가기 등을 잘라 `bk/mo.bin`으로. 원본 BVH는 GitHub의 una-dinosauria/cmu-mocap에서 `/home/claude/mocap/repo`로 받는다 |
+| `mocap/make.py` | 실제 사람의 동작 기록(CMU)에서 걷기, 뛰기, 살살 걷기, 움크리기, 둘러보기, 기어가기 등을 잘라 `bk/mo.bin`으로. 원본 BVH는 GitHub의 una-dinosauria/cmu-mocap에서 `/home/claude/mocap/repo`로 받는다 |
 
 ## 학교의 구역
 
@@ -61,3 +61,17 @@
 | `js/scare.js` | 귀신마다 제한 시간(`LIMIT`), 달그늘, 놀래키는 장면, 뒤로 갈수록 잦아지는 위기 |
 | `js/stalker.js` | 톱장승의 시야, 속도, 숨은 곳 뒤지기 |
 | `gview.html` | 귀신 한 명을 등불 아래에서 보는 시험 화면 |
+
+## 서 있을 때와 움크렸을 때
+
+버튼은 `game.js`의 `duck()`이 켜고 끈다. 판정은 `P.mode==='crouch'`로 나눈다.
+
+| 판정 | 서 있을 때 | 움크렸을 때 | 위치 |
+|---|---|---|---|
+| 톱장승 눈에 띄는 거리(전등 끔 / 켬) | 10m / 14.8m | 6.6m / 10.2m, 알아채는 속도 0.55배 | `stalker.js` `range()`, `sight()` |
+| 낮은 가구 | 가려 주지 못함 | 높이 0.7m가 넘는 가구 뒤면 안 보임 | `stalker.js` `open()`, `nav.js` `sees(…, all)` |
+| 톱 | 바로 잡힘 | 한 번은 머리 위로 지나감, 8초 안에 다시 오면 잡힘 | `stalker.js` `swing()` |
+| 귀신의 손 | 바로 잡힘 | 한 번 지나감(배식원 2번, 거꾸로 사서 3번). 셋째 줄 3번은 더 멀리서 잡고, 점프로 넘을 수 있음 | `ghosts.js` `reach()`, 귀신마다 `miss`와 `hit` |
+| 발소리와 함정 | 걷기 3.5m, 뛰기 16m | 없음 | `game.js` `move()` |
+
+시험: `crouchA.py`(시야, 가구, 톱), `crouchD.py`(귀신 열셋), `lowview.py`와 `hud5.py`(화면), `hints.py`(처음 한 번 나오는 안내), `bot4.js`(움크리고 뛰어넘으며 챕터 1을 끝까지).
