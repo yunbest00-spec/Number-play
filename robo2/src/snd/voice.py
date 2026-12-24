@@ -6,7 +6,7 @@ def load(p):
     with wave.open(p)as f:x=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768
     x=hp(x.astype(float),85,3);h=N(.02);m=len(x)//h;r=np.sqrt((x[:m*h].reshape(m,h)**2).mean(1))+1e-7;db=20*np.log10(r/r.max());on=db>-34
     # keep speech, 60 ms before it and 140 after; a pause inside is at most 0.22 s
-    k=np.zeros(m,bool);I=np.nonzero(on)[0]
+    k=np.zeros(m,bool);I=np.nonzero(on)[0];I=I[I>=np.nonzero(db>-20)[0][0]-4]
     for i in I:k[max(0,i-3):i+8]=1
     o=[];q=0
     for i in range(I[0]-3 if I[0]>3 else 0,min(m,I[-1]+8)):

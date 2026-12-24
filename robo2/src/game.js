@@ -449,7 +449,7 @@ function flow(dt){if(G.bossDown)return;const m=G.me,L=G.L,E=!G.S,x=E?G.time:G.ti
   if(!E){const n=[.25,.5,.75];if(G.el<3&&x>=n[G.el]&&!G.ev){elite(L.el3[G.el],G.el===2?3:G.el===1?2:1);G.el++}
     if(!G.ev&&!G.surge&&x>=.38||G.surge&&G.sg!==2&&x>=.88){G.sg=(G.sg||0)+1;G.surge=G.time+14;UI.wave('적이 몰려온다!')}
     if(G.dz&&!G.dzE&&x>=.12){G.dzE=1;elite(L.el3[1],2)}
-    if(x>=1&&!G.bossOn&&!G.ev){G.bossOn=1;for(const e of[...G.foes])if(!e.sw&&!e.dead)hurtFoe(e,9999,{a:0,w:1});item('heal',m.x+120,m.y);UI.warn(()=>{boss(L.boss)})}}
+    if(x>=1&&!G.bossOn&&!G.ev){G.bossOn=1;for(const e of[...G.foes])if(!e.sw&&!e.dead)hurtFoe(e,9999,{a:0,w:1});item('heal',m.x+120,m.y);UI.warn(()=>{boss(L.boss);A.voice('boss')})}}
   else{const w=G.time/60|0;if(w>G.wave){G.wave=w;if(w%3===0)UI.warn(()=>{G.power=1+w*.32;boss(EBOSS[(w/3-1)%EBOSS.length])});else elite(rnd(at([[0,['mantis','rhino']],[180,['mantis2','scorp2','rhino2']],[400,['gorilla2','gorilla3','scorp3']]],G.time)),1+(w>4?1:0));if(w%2)G.surge=G.time+12}}}
 const elite=(k,n)=>{UI.wave('강한 적 등장! 보물 상자를 노려라');addFoe(k,...edgePos(),{elite:n});A.sfx('warn')};
 const boss=k=>{const m=G.me;const tw=G.S&&G.S.twin,[x,y]=clampPos(m.x+(m.f||1)*340,m.y,90);G.boss=addFoe(k,x,y);if(tw){const[x2,y2]=clampPos(m.x-(m.f||1)*340,m.y+60,90),f=addFoe(k,x2,y2,{el:tw});for(const e of[G.boss,f]){e.max=e.hp=e.hp*.62;e.s*=.86;e.h*=.86;e.r*=.86}}if(G.hurtB){G.boss.hp=G.boss.max*.82;UI.toast(G.boss.n+', 아까 입은 상처가 남아 있다!')}UI.hud();A.music('m_boss');shake(18);A.sfx('boom')};
