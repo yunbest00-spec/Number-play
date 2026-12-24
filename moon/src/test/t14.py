@@ -1,0 +1,13 @@
+await g.wait_for_function("window.__G&&__G.mode==='title'",timeout=120000)
+await g.evaluate("""()=>{const G=__G;G.manual=1;G.save.intro=1;G.save.tut=1;window.run=(n,dt=1/30)=>{G.nodraw=1;for(let i=0;i<n-1;i++)G.frame(dt);G.nodraw=0;G.frame(dt)};window.gh=id=>G.ghosts.find(g=>g.id===id)}""")
+await g.click('#tDress');await asyncio.sleep(.8);await g.evaluate("run(40)");await snap('u1')
+await g.evaluate("()=>{[...document.querySelectorAll('#dress .tabs button')].find(b=>b.textContent==='윗옷').click();run(40)}");await asyncio.sleep(.3);await snap('u2')
+await g.evaluate("()=>{[...document.querySelectorAll('#dress .tabs button')].find(b=>b.textContent==='성별').click();[...document.querySelectorAll('#dress .opts button')].find(b=>b.textContent==='남자').click()}");await asyncio.sleep(1.5);await g.evaluate("run(40)");await snap('u3')
+await g.evaluate("()=>{[...document.querySelectorAll('#dress button')].find(b=>b.textContent==='완료').click()}")
+await g.evaluate("()=>{__G.pick=['g_pool','g_tag','g_leg'];return __G.begin(true)}");await asyncio.sleep(1.5)
+await g.evaluate("()=>{const G=__G;G.grace=1e9;G.UI.sub('');G.In.y=1;G.In.run=1;run(14)}");await snap('u4')
+await g.evaluate("()=>{const G=__G;G.In.run=0;G.In.y=0;G.In.soft=1;run(40);G.UI.sub('')}");await snap('u5')
+await g.evaluate("()=>{const G=__G;G.In.soft=0;run(10);const q=gh('g_tag');Object.assign(G.P.p,{x:q.p.x+Math.sin(q.r)*3.4,y:q.p.y,z:q.p.z+Math.cos(q.r)*3.4});G.P.cy=q.r+Math.PI;G.P.cp=0;q.shown=1;G.api.phone(true);run(20);G.UI.sub('')}");await snap('u6')
+await g.evaluate("()=>{const G=__G,q=gh('g_tag');G.nodraw=1;window.done=0;G.playScene(q).then(()=>window.done=1)}")
+for i,d in enumerate((1.2,2.0,2.2)):
+    await asyncio.sleep(d);await g.evaluate("()=>{__G.nodraw=0}");await asyncio.sleep(.7);await snap('u'+'789'[i]);await g.evaluate("()=>{__G.nodraw=1}")

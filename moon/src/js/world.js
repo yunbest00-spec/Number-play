@@ -1,0 +1,61 @@
+// Builds the school floor as merged meshes: baked light for everything that never moves, real lights for torches.
+import * as T from 'three';
+import{buildQuads,DOORS,SIGNS,LAMPS,FH,TOP}from'./level.js';
+import{buildProps,doorMesh,CELL}from'./props.js';
+import{pack,lmuv}from'./lightmap.js';
+import{loadTex}from'./chars.js';
+const SC={terrazzo:[1.2,1.2],wood:[1.6,1.6],vinyl:[2,2],tile:[1.2,1.2],wtile:[1.2,1.2],paint:[3,3],panel:[2,3],brick:[1.5,1.5],ceil:[1.2,1.2],slat:[1.6,1.6],trim:[1,1]};
+const ROUGH={terrazzo:.34,wood:.42,vinyl:.40,tile:.36,wtile:.38};
+export const amb={value:new T.Vector3(.010,.012,.017)},gain={value:1};   // tiny floor so black never swallows the picture; gain = power flicker
+const RANGE=3.2;
+export async function buildWorld(scene,o={}){
+ const Q=buildQuads(),R=pack(Q),by={};
+ const lm=await loadTex('./img/lm.jpg',true);lm.channel=1;lm.generateMipmaps=false;lm.minFilter=T.LinearFilter;
+ Q.forEach((q,i)=>{const g=by[q.m]=by[q.m]||{p:[],n:[],uv:[],uv1:[],i:[]},n=[q.u[1]*q.v[2]-q.u[2]*q.v[1],q.u[2]*q.v[0]-q.u[0]*q.v[2],q.u[0]*q.v[1]-q.u[1]*q.v[0]],l=Math.hypot(...n),b=g.p.length/3,s=SC[q.m];n.forEach((v,k)=>n[k]=v/l);
+  for(const[x,y]of[[0,0],[1,0],[1,1],[0,1]]){const p=q.o.map((v,k)=>v+q.u[k]*x+q.v[k]*y);g.p.push(...p);g.n.push(...n);g.uv.push(...(Math.abs(n[1])>.5?[p[0]/s[0],p[2]/s[1]]:Math.abs(n[0])>.5?[p[2]/s[0],p[1]/s[1]]:[p[0]/s[0],p[1]/s[1]]));g.uv1.push(...lmuv(R[i],x,y))}
+  g.i.push(b,b+1,b+2,b,b+2,b+3)});
+ const hook=m=>{m.onBeforeCompile=s=>{s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.fragmentShader='uniform vec3 uAmb;uniform float uGain;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=uGain;reflectedLight.indirectDiffuse+=uAmb*diffuseColor.rgb;')};return m};
+ const mats={};
+ await Promise.all(Object.keys(by).map(async k=>{const t=await loadTex(`./img/${k}.jpg`);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=o.aniso||4;
+  const d={map:t,lightMap:lm,lightMapIntensity:RANGE*Math.PI};mats[k]=hook(ROUGH[k]&&!o.low?new T.MeshStandardMaterial({...d,roughness:ROUGH[k],metalness:0}):new T.MeshLambertMaterial(d))}));
+ for(const k in by){const g=by[k],G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(g.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(g.uv,2));G.setAttribute('uv1',new T.Float32BufferAttribute(g.uv1,2));G.setIndex(g.i);const m=new T.Mesh(G,mats[k]);m.receiveShadow=true;m.castShadow=k!=='ceil'&&k!=='slat';m.name=k;scene.add(m)}
+ // furniture: one mesh, light baked per vertex
+ const P=buildProps(),{pl}=await import('./bake.js'),s=atob(pl),bl=new Uint8Array(s.length);for(let i=0;i<s.length;i++)bl[i]=s.charCodeAt(i);
+ const at=await loadTex('./img/atlas.jpg');at.flipY=false;at.needsUpdate=true;const lin=P.c.map(v=>v**2.2);
+ const mk=(e,b)=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(e.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(e.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(e.uv,2));G.setAttribute('color',new T.Float32BufferAttribute(e.c.map(v=>v**2.2),3));if(b)G.setAttribute('bl',new T.BufferAttribute(b,3,true));G.setIndex(e.i);return G};
+ const pm=new T.MeshLambertMaterial({map:at,vertexColors:true});pm.onBeforeCompile=s=>{s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.vertexShader='attribute vec3 bl;varying vec3 vBl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBl=bl*bl*'+RANGE.toFixed(3)+';');s.fragmentShader='uniform vec3 uAmb;uniform float uGain;varying vec3 vBl;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse+=(vBl*uGain+uAmb)*diffuseColor.rgb;')};
+ // one vertex buffer, one mesh per room so that rooms out of view are skipped
+ const base=mk(P,bl),zs=[...P.zs,['end',P.i.length]],zi={},props={};for(let k=0;k<zs.length-1;k++){const z=zs[k][0],a=zi[z]=zi[z]||[];for(let t=zs[k][1];t<zs[k+1][1];t++)a.push(P.i[t])}
+ for(const z in zi){const G=new T.BufferGeometry();for(const n in base.attributes)G.setAttribute(n,base.attributes[n]);G.setIndex(zi[z]);const b=new T.Box3(),v=new T.Vector3();for(const t of zi[z])b.expandByPoint(v.fromArray(P.p,t*3));G.boundingBox=b;G.boundingSphere=b.getBoundingSphere(new T.Sphere());const m=props[z]=new T.Mesh(G,pm);m.castShadow=z!=='shaft';m.receiveShadow=true;m.name=z;scene.add(m)}
+ // doors: sliding, lit by the probe grid
+ const doors=DOORS.map(d=>{const m=new T.Mesh(mk(doorMesh(d)),new T.MeshLambertMaterial({map:at,vertexColors:true}));m.position.set(d.ax==='x'?d.p:d.c,d.y,d.ax==='x'?d.c:d.p);if(d.ax==='z')m.rotation.y=Math.PI/2;m.castShadow=m.receiveShadow=true;probeLit(m.material);setProbe(m.material,m.position.x,d.y,m.position.z);scene.add(m);return{d,m,open:0,want:0}});
+ // signs above the doors
+ const st=await loadTex('./img/signs.jpg'),names=['5-1','1학년','다목적실','화장실','보건실','행정실','도서관','식당','비상구','승강기','교무실','경비실'],sm=new T.MeshLambertMaterial({map:st});probeLit(sm);sm.userData.P.value.forEach(v=>v.set(.10,.11,.12));
+ const sign=(t,x,y,z,r,w=.62,mat=sm)=>{const i=names.indexOf(t),g=new T.PlaneGeometry(w,w/2),u=g.attributes.uv;for(let k=0;k<4;k++)u.setXY(k,((i%4)+u.getX(k))/4,1-((i>>2)+1-u.getY(k))/4);const m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.y=r;scene.add(m);return m};
+ for(const[t,f,x,z,r]of SIGNS)sign(t,x+Math.sin(r)*.13,f*FH+2.5,z+Math.cos(r)*.13,r);
+ const ex=new T.MeshBasicMaterial({map:st,color:0xbfffd6}),red=new T.MeshBasicMaterial({color:0xff2a14}),dk=new T.MeshLambertMaterial({color:0x4a1410}),warm=new T.MeshBasicMaterial({color:0xffd9a0}),shade=new T.MeshStandardMaterial({color:0x2b2620,roughness:.7,side:T.DoubleSide});
+ const put=(g,m,x,y,z,r=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=r;scene.add(o);return o};
+ for(const[x,y,z,,,k,r]of LAMPS){const s=Math.sin(r||0),c=Math.cos(r||0);if(k==='exit')sign('비상구',x+s*.02,y+.06,z+c*.02,r,.52,ex);
+  else if(k==='alarm'){put(new T.BoxGeometry(.5,.62,.07),dk,x-s*.09,y-.42,z-c*.09,r);put(new T.SphereGeometry(.045,12,8),red,x-s*.03,y-.02,z-c*.03)}
+  else if(k==='pend'){put(new T.CylinderGeometry(.10,.24,.18,20,1,true),shade,x,y+.10,z);put(new T.CylinderGeometry(.008,.008,.9,6),shade,x,y+.62,z);put(new T.SphereGeometry(.055,14,10),warm,x,y+.02,z)}
+  else if(k==='desk'){put(new T.CylinderGeometry(.05,.13,.13,18,1,true),shade,x,y+.03,z);put(new T.CylinderGeometry(.01,.01,.38,6),shade,x+.1,y-.18,z);put(new T.SphereGeometry(.035,12,8),warm,x,y,z)}
+  else if(k==='tube')put(new T.BoxGeometry(1.2,.03,.1),new T.MeshBasicMaterial({color:0x9fc4b8}),x,(y>4?FH:0)+3.14,z);else if(k==='cab')put(new T.BoxGeometry(1.3,.03,1.3),new T.MeshBasicMaterial({color:0xffe6c4}),x,3.17,z)}
+ // glowing faces: vending machine, the lit kitchen hatch, the floor number over the lift
+ const glow=(cell,w,h,x,y,z,r,col)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv,c=CELL[cell];for(let k=0;k<4;k++)u.setXY(k,(c[0]+.01+u.getX(k)*(c[2]-.02))/8,(c[1]+.01+(1-u.getY(k))*(c[3]-.02))/8);return put(g,new T.MeshBasicMaterial({map:at,color:col}),x,y,z,r)};
+ glow('vend',.98,1.78,5.70,.95,30.2,Math.PI/2,0xb8d4e8);glow('hatch',5.2,.6,41.6,FH+1.32,8.21,0,0xd8b890);glow('floor1',.26,.26,13,2.42,40.0,Math.PI,0xffffff);
+ outside(scene);return{doors,mats,props,lm,sign,atlas:at,mk}}
+// moonlit town beyond the windows (invented skyline)
+function outside(scene){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),HZ=886,G=g.createLinearGradient(0,0,0,HZ);G.addColorStop(0,'#0e1830');G.addColorStop(.55,'#1d2e4b');G.addColorStop(.9,'#3c5068');G.addColorStop(1,'#56656f');g.fillStyle=G;g.fillRect(0,0,2048,1024);let s=77;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<420;i++){g.fillStyle=`rgba(224,232,255,${r()**2*.8})`;const z=1+r()*1.3;g.fillRect(r()*2048,r()*640,z,z)}
+ for(const[k,col,a]of[[0,'#2b3c47',84],[1,'#1c2a31',56]]){g.fillStyle=col;g.beginPath();g.moveTo(0,1024);for(let i=0;i<=128;i++){const x=i*16,t=i/128*6.28318;g.lineTo(x,HZ-a-Math.sin(t*3+k*2)*22-Math.sin(t*7+k)*11-Math.sin(t*13)*4)}g.lineTo(2048,1024);g.fill()}
+ for(let i=0;i<30;i++){const x=i*68+r()*26,w=30+r()*26,h=90+r()**1.5*230;g.fillStyle=['#141d29','#1a2431','#10171f'][i%3];g.fillRect(x,HZ-h,w,h+140);g.fillStyle='rgba(150,180,215,.13)';g.fillRect(x,HZ-h,3,h);for(let a=0;a<w-7;a+=8)for(let b=0;b<h-8;b+=9)if(r()<.07){g.fillStyle=r()<.72?'rgba(255,212,146,.85)':'rgba(176,208,255,.7)';g.fillRect(x+4+a,HZ-h+5+b,3.6,4.2)}}
+ g.fillStyle='#0c1216';g.fillRect(0,HZ+4,2048,140);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;const B=o=>new T.MeshBasicMaterial({fog:false,toneMapped:false,...o});
+ const m=new T.Mesh(new T.CylinderGeometry(90,90,110,64,1,true),B({map:t,side:T.BackSide,color:0xc8d2e0}));m.position.set(24,41,28);scene.add(m);
+ const mo=new T.Mesh(new T.CircleGeometry(4.2,48),B({color:0xf6f1da}));{const d=new T.Vector3(-.62,.52,-.40).normalize().multiplyScalar(84);mo.position.set(20+d.x,2+d.y,30+d.z);mo.lookAt(20,2,30)}scene.add(mo);
+ const hc=document.createElement('canvas');hc.width=hc.height=256;const q=hc.getContext('2d'),H=q.createRadialGradient(128,128,18,128,128,128);H.addColorStop(0,'rgba(200,215,240,.75)');H.addColorStop(.35,'rgba(150,175,215,.2)');H.addColorStop(1,'rgba(120,150,200,0)');q.fillStyle=H;q.fillRect(0,0,256,256);const ha=new T.Mesh(new T.PlaneGeometry(52,52),B({map:new T.CanvasTexture(hc),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));ha.position.copy(mo.position).lerp(new T.Vector3(20,2,30),.02);ha.quaternion.copy(mo.quaternion);scene.add(ha);
+ const sk=new T.Mesh(new T.CircleGeometry(95,40).rotateX(Math.PI/2),B({color:0x0e1830}));sk.position.set(24,95.5,28);scene.add(sk);const gr=new T.Mesh(new T.CircleGeometry(95,40).rotateX(-Math.PI/2),B({color:0x0c1216}));gr.position.set(24,-.6,28);scene.add(gr)}
+// ---- probe grid: ambient cube per square metre for anything that moves
+let PB=null;export async function loadProbes(){const{pr}=await import('./bake.js'),s=atob(pr);PB=new Uint8Array(s.length);for(let i=0;i<s.length;i++)PB[i]=s.charCodeAt(i)}
+export function probeLit(m,P){m.userData.k=(m.userData.k||'')+'P';m.customProgramCacheKey=()=>m.userData.k;m.userData.P=P||{value:[0,1,2,3,4,5].map(()=>new T.Vector3())};const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{old&&old.call(m,s,r);s.uniforms.uP=m.userData.P;s.uniforms.uGain=gain;s.uniforms.uAmb=amb;s.fragmentShader='uniform vec3 uP[6];uniform float uGain;uniform vec3 uAmb;\n'+s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ {vec3 wn=inverseTransformDirection(normal,viewMatrix);vec3 q=wn*wn;vec3 e=q.x*(wn.x>0.?uP[0]:uP[1])+q.y*(wn.y>0.?uP[2]:uP[3])+q.z*(wn.z>0.?uP[4]:uP[5]);reflectedLight.indirectDiffuse+=(e*uGain+uAmb*1.6)*diffuseColor.rgb;}`)};return m}
+export function setProbe(m,x,y,z,k=1){if(!PB||!m.userData.P)return;const X=Math.max(0,Math.min(48.99,x-.5)),Z=Math.max(0,Math.min(46.99,z-5.5)),F=Math.max(0,Math.min(1,y/FH)),i=X|0,j=Z|0,a=X-i,b=Z-j,V=m.userData.P.value;for(let d=0;d<6;d++){let r=0,g=0,c=0;for(let f=0;f<2;f++){const q=f?F:1-F;if(q<.01)continue;for(let n=0;n<4;n++){const ii=i+(n&1),jj=j+(n>>1),w=q*(n&1?a:1-a)*(n>>1?b:1-b),o=(((f*48+jj)*50+ii)*6+d)*3;r+=(PB[o]/255)**2*w;g+=(PB[o+1]/255)**2*w;c+=(PB[o+2]/255)**2*w}}V[d].set(r,g,c).multiplyScalar(RANGE*k)}}

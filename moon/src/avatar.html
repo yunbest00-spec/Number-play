@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#101416}</style><script type=importmap>{"imports":{"three":"./lib/three.module.min.js"}}</script><script type=module>
+import * as T from 'three';import{loadChar,Actor,human,stalkerAnim,ghostAnim,attachSaw,attachLamp,attachTorch,attachPhone,B}from'./js/chars.js';import{avatar}from'./js/avatar.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});r.toneMapping=T.ACESFilmicToneMapping;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.append(r.domElement);
+window.shot=async(o)=>{r.setSize(o.w,o.h);const s=new T.Scene();if(o.bg){s.background=new T.Color(o.bg);s.fog=new T.Fog(o.bg,o.f0||5,o.f1||9)}const k=o.k||1;
+ s.add(new T.HemisphereLight(o.sky||0x8fa3bd,o.gnd||0x2a221c,(o.amb??.75)*k));
+ const L=(c,i,x,y,z,sh)=>{const l=new T.DirectionalLight(c,i*k);l.position.set(x,y,z);l.target.position.set(o.t[0],o.t[1],o.t[2]);s.add(l,l.target);if(sh){l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.normalBias=.02;l.shadow.bias=-.0006;l.shadow.radius=4;const c=l.shadow.camera,q=o.sr||2.6;c.left=c.bottom=-q;c.right=c.top=q;c.near=.1;c.far=20}};
+ L(o.key||0xfff1e0,o.ki??2.6,2.2,3.6,4,1);L(o.rim||0x9cc4ff,o.ri??2.4,-3,2.6,-3.5);L(o.rim2||0xffc79a,o.r2??1.1,3.4,1.4,-2.8);
+ if(o.floor!==0){const f=new T.Mesh(new T.CircleGeometry(9,64).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:o.fc||0x20262a,roughness:.9}));f.receiveShadow=true;s.add(f)}
+ for(const c of o.list){const a=c.av?await avatar(c.av):new Actor(await loadChar(c.n));a.root.position.set(c.x||0,c.y||0,c.z||0);a.root.rotation.y=c.r||0;if((c.n||'')=='stalker'){const w=attachSaw(a);if(c.sawr)w.rotation.x=c.sawr;attachLamp(a)}if(c.torch)attachTorch(a);if(c.phone)attachPhone(a);
+  for(let i=0;i<(c.k||40);i++){if(c.av)human(a,.03,c.st||'idle',c.sp||0,c.o||{});else if(c.n=='stalker')stalkerAnim(a,.03,c.st||'patrol',c.sp||0);else if(c.n[1]=='_')ghostAnim(a,.03,c.n,c.st||'idle');else human(a,.03,c.st||'idle',c.sp||0,c.o||{})}
+  if(c.head)a.b[B.head].rotation.set(...c.head);if(c.pose)for(const n in c.pose)a.b[B[n]].rotation.set(...c.pose[n]);
+  if(c.up){a.root.rotation.z=Math.PI;a.root.position.y=c.up}
+  if(a.def.meta.eyes&&c.eyes!==0){const g=a.def.meta.bones[B.head];for(const e of a.def.meta.eyes){const m=new T.Mesh(new T.SphereGeometry(.0085,10,8),new T.MeshBasicMaterial({color:0xf4f7ff}));m.position.set(e[0]-g[0],e[1]-g[1],e[2]-g[2]+.012);a.b[B.head].add(m)}}
+  s.add(a.root)}
+ for(const p of o.pl||[]){const l=new T.PointLight(p.c,p.i,p.d||3,1.8);l.position.set(...p.p);s.add(l)}
+ for(const q of o.cones||[]){const cv=document.createElement('canvas');cv.width=8;cv.height=256;const g=cv.getContext('2d'),G=g.createLinearGradient(0,0,0,256);G.addColorStop(0,'rgba(255,255,255,.9)');G.addColorStop(.3,'rgba(255,255,255,.3)');G.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=G;g.fillRect(0,0,8,256);const t=new T.CanvasTexture(cv);for(let i=0;i<5;i++){const m=new T.Mesh(new T.ConeGeometry(Math.tan(q.a*(1-i*.17))*q.l,q.l,40,1,true).translate(0,-q.l/2,0),new T.MeshBasicMaterial({map:t,color:q.c,transparent:true,opacity:q.k/5,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}));m.position.set(...q.p);m.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),new T.Vector3(...q.d).normalize());s.add(m)}}
+ const c=new T.PerspectiveCamera(o.fov||28,o.w/o.h,.05,60);c.position.set(...o.c);c.lookAt(...o.t);r.render(s,c);return 1};window.ready=1</script>
