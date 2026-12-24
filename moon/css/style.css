@@ -89,3 +89,4 @@ label.f{display:block;font-size:14px;font-weight:700;color:var(--dim);margin-top
 #goal.tut{background:rgba(233,223,184,.94);color:#14191c;border-left:0;max-width:52vw;padding:9px 16px 11px;font-size:13px;box-shadow:0 6px 22px rgba(0,0,0,.45)}#goal.tut small{display:block;color:#14191c;font-weight:800;font-size:clamp(16px,5.2vh,20px);line-height:1.4}
 #phone.s~#skip.top{display:none!important}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px;width:min(620px,84vw)}.set>div{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:10px;min-height:46px;font-weight:700}.set>.w{grid-column:1/-1}.set .row{flex-wrap:nowrap;gap:10px}.set .btn{flex:1;padding:8px 6px;min-height:48px}.set input{width:100%}
+#turn>div{display:grid;justify-items:center;gap:18px}
