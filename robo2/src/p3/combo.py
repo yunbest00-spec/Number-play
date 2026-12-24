@@ -69,7 +69,7 @@ def huem(a,sa=1.,lu=1.):
 if 'gkong' in WHAT:
     # bulldozer body, excavator legs and right arm, dozer blade on the left fist, both pairs of tracks as shoulder towers
     K=Kit('gkong',660,W=1024);T=1.
-    add(K,'dozer','chest',k=1.30,tk=T);add(K,'fork','spine',k=1.35,tk=T);add(K,'fork','pel',k=1.30,tk=T);helm(K,'gkong',42,45)
+    add(K,'dozer','chest',k=1.30,tk=T);add(K,'fork','spine',k=1.35,tk=T);add(K,'fork','pel',k=1.30,tk=T);helm(K,'gkong',44,45)
     add(K,'fork','sho',name='shoR',k=1.75,tk=1.2);add(K,'dozer','sho',name='shoL',k=1.22,tk=1.2);turn(K,'shoL','y',0,sc=(-1,1,1))
     for n in('ua','fa','hand'):add(K,'dozer',n,k=1.18,tk=T);turn(K,n,'y',0,sc=(-1,1,1))
     for n in('th','shn','foot'):add(K,'fork',n,k=1.28,tk=T)
@@ -99,7 +99,7 @@ if 'gkong' in WHAT:
 if 'nspike' in WHAT:
     # black general in police armour: car hood on the chest, doors as wings, wheels on the shins, blade in the right hand, drill on the left
     K=Kit('nspike',640,W=1024);T=1.;pt=lambda I:recol(I,116,179,107,sat=1.12,val=1.10,smin=36);kp=.435
-    add(K,'spike','chest',k=1.08,tk=T,paint=pt);add(K,'spike','spine',k=1.05,tk=T,paint=pt);add(K,'spike','pel',k=1.12,tk=T,paint=pt);helm(K,'nspike',36,47);add(K,'spike','cape',k=1.12,tk=.8,paint=pt)
+    add(K,'spike','chest',k=1.08,tk=T,paint=pt);add(K,'spike','spine',k=1.05,tk=T,paint=pt);add(K,'spike','pel',k=1.12,tk=T,paint=pt);helm(K,'nspike',31,50);add(K,'spike','cape',k=1.12,tk=.8,paint=pt)
     add(K,'spike','uaR',k=1.10,tk=T,paint=pt);add(K,'spike','uaL',k=1.10,tk=T,paint=pt);add(K,'spike','drill',k=1.24,tk=T,paint=pt);add(K,'spike','th',k=1.14,tk=T,paint=pt)
     add(K,'police','chest',name='hood',k=kp*1.02,tk=.52,z=26,d=96,b=40);add(K,'police','wgR',k=kp*1.18,tk=.5);add(K,'police','wgL',k=kp*1.18,tk=.5);add(K,'police','fa',k=kp*1.12,tk=.5);add(K,'police','hand',k=kp*1.12,tk=.5);add(K,'police','shn',k=kp*1.08,tk=.5);add(K,'police','foot',k=kp*1.08,tk=.5)
     B=human(dict(hipY=386,hipX=60,hipO=4,spine=18,chest=32,neck=126,neckZ=8,shX=112,shY=96,ua=98,fa=104,th=128,sh=168,wgX=80,wgY=108,wgZ=-34))

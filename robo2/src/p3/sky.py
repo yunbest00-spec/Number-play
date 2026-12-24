@@ -129,7 +129,7 @@ if 'sky' in WHAT:
     ps=lambda I:hue(hue(I,114,18,177,1.05,.95,90),177,12,177,1.,1.,90)
     for n in('ua','fa','hand','shn','foot'):add(K,'dual',n,k=kd*(1.08 if n in('ua','fa','hand') else 1.04),tk=T,paint=po,**(dict(sy=.84) if n=='shn' else {}))
     add(K,'dual','sho',k=kd*1.24,tk=T*1.1,paint=po);add(K,'dual','pel',k=kd*1.12,tk=T,paint=po);add(K,'dual','spine',k=kd*1.2,tk=T,paint=po);
-    from helms import helm;helm(K,'sky',50,52)
+    from helms import helm;helm(K,'sky',46,46)
     add(K,'police','th',k=kp*1.10,tk=T*.9,paint=pj);add(K,'police','chest',k=kp*1.12,tk=T,paint=pj);add(K,'police','collar',k=kp*1.12,tk=T,paint=pj)
     r0=57*kd*1.10;t=plate(300,150,SIL,21,1,0,0,[((0,.80),(1,.80))]);cv2.rectangle(t,(126,0),(174,150),RED,-1);cv2.rectangle(t,(116,0),(124,150),GLD,-1);cv2.rectangle(t,(176,0),(184,150),GLD,-1)
     K.lathe('hmd',t,r0*.92,[(0,r0*1.04),(.10,r0*1.06),(.42,r0*1.0),(.70,r0*.80),(.90,r0*.46),(1,r0*.06)],rep=1,seg=24,ell=(.98,1.05));turn(K,'hmd','x',-12,off=(0,62,0))
