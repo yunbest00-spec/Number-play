@@ -31,6 +31,17 @@ def mk(x,i,v):
     else:
         a=shift(x,s);y=sat(bp(a/np.abs(a).max(),420,3300,3),3.2);n=len(y);y=y+bp(white(n),900,3000)*.012;p=N(.05);sq=bp(white(p),700,3400)*np.linspace(1,.2,p)*.14;y=np.concatenate([sq,y,np.zeros(N(.02)),sq[::-1]*.8]);rt,g=.35,.12
     m=Mix(len(y)/SR+rt);m.put(y/np.abs(y).max(),0,.8,0,.35);m.room(rt,5200,g=g,low=220);return finish(m.b,-14.5,low=0,tail=.05)
+def soft(p,i): # the speaker's own voice: only the ends trimmed, a touch of doubling and a small steel room; the boss a little lower in a hall
+    with wave.open(p)as f:x=np.frombuffer(f.readframes(f.getnframes()),np.int16)/32768
+    x=hp(x.astype(float),80,3);h=N(.02);m=len(x)//h;r=np.sqrt((x[:m*h].reshape(m,h)**2).mean(1))+1e-7;db=20*np.log10(r/r.max());a=max(0,np.nonzero(db>-20)[0][0]-5);b=min(m,np.nonzero(db>-34)[0][-1]+9);x=x[a*h:b*h];n=len(x)
+    x=x*np.minimum(1,np.minimum(np.arange(n)/N(.015),(n-np.arange(n))/N(.08)));x=comp(x/np.abs(x).max(),-16,2.);boss=i==11;big=i in(7,8,11)
+    if boss:x=shift(x,-2.5,1)
+    d=shift(x,-.12,1);x,d=fit(x,d);y=x+.22*np.roll(d,N(.013));rt=.9 if big else .4
+    m=Mix(len(y)/SR+rt);m.put(y/np.abs(y).max(),0,.8,0,.25);m.room(rt,6500,g=.22 if big else .12,low=250);return finish(m.b,-14.5,low=0,tail=.05)
+NAMES={1:'go_police',2:'go_dozer',3:'go_fork',4:'go_spike',5:'go_jet',6:'go_panzer',7:'merge',8:'fin',9:'win',10:'again',11:'boss'}
+if __name__=='__main__' and sys.argv[2]=='soft':
+    for i,k in NAMES.items():x=soft(f'{sys.argv[1]}/{i}.wav',i);wav(f'{sys.argv[3]}/{k}.wav',x);print(k,round(x.shape[1]/SR,2),round(loud(x),1),end=' | ')
+    print();sys.exit()
 if __name__=='__main__':
     d,v,o=sys.argv[1:4]
     for i in range(1,13):x=mk(load(f'{d}/{i}.wav'),i,v);wav(f'{o}/{i}.wav',x);print(v,i,round(x.shape[1]/SR,2),round(loud(x),1),end=' | ')
