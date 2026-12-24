@@ -27,7 +27,7 @@ def rot(a,b):
     K=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+K+K@K/(1+c)
 def axr(ax,t):
     ax=ax/np.linalg.norm(ax);K=np.array([[0,-ax[2],ax[1]],[ax[2],0,-ax[0]],[-ax[1],ax[0],0]]);return np.eye(3)+np.sin(t)*K+(1-np.cos(t))*K@K
-RELAX,THUMB=False,1.
+RELAX,THUMB,SPREAD,THUMB_IN=False,1.,.10,0.
 def repose(v,curl=.45):
     """arms down, fingers relaxed"""
     J=joints(v);M={}
@@ -53,10 +53,12 @@ def repose(v,curl=.45):
             k=n[6];w=J[f'wrist.{s}____head']
             pn=np.cross(J[f'metacarpal1.{s}____tail']-w,J[f'metacarpal4.{s}____tail']-w)*sg
             d=J[n+'____tail']-J[n+'____head'];ax=np.cross(d,pn)
-            R=axr(ax,-curl*(.5 if k=='1' else 1)*(1+.12*(int(k)-2)))
+            c=curl if np.isscalar(curl) else curl[1 if k=='1' else 0][int(n[8])-1]   # curl may be ((knuckle, middle, tip) of the fingers, the same of the thumb)
+            R=axr(ax,-c*(.5 if k=='1' and np.isscalar(curl) else 1)*(1+.12*(int(k)-2) if np.isscalar(curl) or k=='1' else 1+SPREAD*(int(k)-2)))
             if RELAX and n[8]=='1':   # fingers lie side by side, the thumb rests along the palm
                 m=J[f'finger3-1.{s}____tail']-J[f'finger3-1.{s}____head'];m/=np.linalg.norm(m);e=d/np.linalg.norm(d);u=pn/np.linalg.norm(pn);c=np.cross(e,m);an=np.arcsin(np.clip(c@u,-1,1));R=axr(u,an*(.72 if k=='1' else .75))@R
                 if k=='1': R=axr(np.cross(m,u),.30*THUMB)@R
+                if k=='1' and THUMB_IN: R=axr(m,sg*THUMB_IN)@R
         g(n,R)
     X=np.zeros_like(v);S=np.zeros(len(v))
     for b,l in WT.items():

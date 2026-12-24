@@ -17,6 +17,7 @@ GIRL=two('eyes/%s-eye-scale-incr',1.16)+two('eyes/%s-eye-height2-incr',.62)+two(
 BOY=two('eyes/%s-eye-scale-incr',.42)+two('eyes/%s-eye-height2-incr',.18)+two('cheek/%s-cheek-volume-incr',.28)+[('head/head-round',.18),('chin/chin-width-decr',.12),('chin/chin-height-decr',.20),('nose/nose-scale-horiz-decr',.30),('nose/nose-scale-vert-decr',.18),('nose/nose-scale-depth-decr',.2),('nose/nose-flaring-decr',.2),('mouth/mouth-scale-horiz-decr',.12),('mouth/mouth-angles-up',.22)]
 AGE={'child':.82,'young':.18}
 ELL=True
+CURL=((.34,.56,.34),(.10,.16,.18))   # hands at rest: the little finger bends most, the thumb lies beside the palm
 def reface(v,eye=.040,mid=.006,mouth=float(os.environ.get('FM','.050')),chin=float(os.environ.get('FN','.071')),wide=float(os.environ.get('FW','-.05')),crown=.0,taper=float(os.environ.get('FT','.07'))):
     """shorter, rounder face: eyes and brows move down as one piece, nose, mouth and chin move up. Shares of the head height"""
     from scipy.interpolate import PchipInterpolator as PI
@@ -39,7 +40,7 @@ def build(face):
     for p,w in have(face): v=v+w*tgt(p)
     v=grow_head(v,.165)
     if face is GIRL: v=reface(v)
-    import chars as CH_;CH_.RELAX=True;return slimbody(*repose(v,.25))
+    import chars as CH_;CH_.RELAX=True;return slimbody(*repose(v,CURL))
 def slimbody(v,H):
     """a slim twelve-year-old: thinner limbs, narrower trunk, legs closer together"""
     o=v.copy();n=v.copy();J=H.copy()

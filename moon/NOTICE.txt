@@ -6,5 +6,8 @@ MakeHuman 기본 인체와 시스템 자산(머리카락, 속눈썹) - CC0 1.0 (
 등장인물과 귀신의 목소리 - Supertone의 Supertonic 3으로 만든 인공지능 합성 음성이며 실제 사람의 목소리가 아닙니다 (모델 BigScience OpenRAIL-M, 프로그램 MIT, https://github.com/supertone-inc/supertonic)
 주인공 얼굴의 바탕 그림 - 제작자가 이미지 생성 인공지능(Gemini)으로 만든 가상 인물 그림
 
+걷기, 뛰기, 기어가기 같은 몸동작 - CMU Graphics Lab Motion Capture Database (http://mocap.cs.cmu.edu)
+  The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
 학교 무대, 소품, 옷, 가방, 귀신, 빛, 음악, 효과음은 이 게임을 위해 새로 만들었습니다.
 달그늘 초등학교와 등장인물은 모두 가상입니다.

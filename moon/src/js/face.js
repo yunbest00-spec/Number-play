@@ -25,12 +25,14 @@ const srgb=c=>new T.Color().setRGB(c[0],c[1],c[2],T.SRGBColorSpace);
 /** f = the measures stored with the head */
 export function faceMat(m,f){const u=m.userData,v=a=>new T.Vector4(...a);u.fa={value:v([0,0,0,0])};u.fb={value:v([0,0,0,0])};u.k='F';m.customProgramCacheKey=()=>u.k;
  const U={uFa:u.fa,uFb:u.fb,uBox:{value:v(f.box)},uEy:{value:v([f.ex,f.ey,f.R,f.by])},uMo:{value:new T.Vector2(f.my,f.mw)},uLu:{value:f.up},uLl:{value:f.lo},uIr:{value:srgb(f.iris)},uGw:{value:srgb(f.glow)},uSc:{value:srgb(f.white)}};
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+GL).replace('#include <map_fragment>','diffuseColor.rgb*=facePic(vMapUv);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.16,fEye);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(.055,.060,.066)*fHl;')};return m}
+ u.eye=U;m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.fragmentShader=s.fragmentShader.replace('#include <map_pars_fragment>','#include <map_pars_fragment>\n'+GL).replace('#include <map_fragment>','diffuseColor.rgb*=facePic(vMapUv);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.16,fEye);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(.055,.060,.066)*fHl;')};return m}
 export const MOOD={calm:{},smile:{sm:.75,br:.15},laugh:{sm:1.1,op:.46,sq:.34,br:.45},scared:{sm:-.55,wi:.75,br:.55,ti:.75,op:.10},scream:{sm:-.2,wi:1,br:.8,ti:.8,op:1},angry:{sm:-.35,ti:-.95,br:-.15,sq:.12},doubt:{sm:-.3,ti:.25,br:.1,sq:.1},tense:{sm:-.25,ti:.55,br:.25,wi:.25},shut:{sq:1,ti:.4,sm:-.3}};
 export class Face{
  constructor(mat){this.u=mat.userData;this.t=Math.random()*9;this.nb=1+Math.random()*3;this.b=9;this.c={bl:0,gx:0,gy:0,op:0,sm:0,br:0,ti:0,wi:0,sq:0};this.g={...this.c};this.talk=0;this.k=9}
  /** a mood by name, or single values: op mouth, sm smile, br brows up, ti brows worried(+)/angry(-), wi eyes wide, sq eyes shut, gx gy gaze */
  mood(n,o={}){const g=this.g;g.op=g.sm=g.br=g.ti=g.wi=g.sq=0;Object.assign(g,typeof n==='string'?MOOD[n]:n,o);return this}
+ /** the eyes of somebody who is no longer there: black = nothing but darkness, pin = white with a point */
+ dead(k){const e=this.u.eye,s=(q,r,g,b)=>e[q].value.setRGB(r,g,b);s('uGw',0,0,0);if(k==='black'){s('uSc',.004,.003,.004);s('uIr',.010,.008,.009)}else{s('uSc',.50,.52,.48);s('uIr',.48,.50,.46)}return this}
  look(x,y=0){this.g.gx=x;this.g.gy=y;return this}
  say(sec){this.talk=sec;return this}
  update(dt){this.t+=dt;const t=this.t,c=this.c,g=this.g,a=1-Math.exp(-this.k*dt);for(const n in c)if(n!=='bl')c[n]+=(g[n]-c[n])*a;

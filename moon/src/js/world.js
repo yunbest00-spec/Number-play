@@ -7,6 +7,9 @@ import{loadTex}from'./chars.js';
 const SC={terrazzo:[1.2,1.2],wood:[1.6,1.6],vinyl:[2,2],tile:[1.2,1.2],wtile:[1.2,1.2],paint:[3,3],panel:[2,3],brick:[1.5,1.5],ceil:[1.2,1.2],slat:[1.6,1.6],trim:[1,1]};
 const ROUGH={terrazzo:.34,wood:.42,vinyl:.40,tile:.36,wtile:.38};
 export const amb={value:new T.Vector3(.010,.012,.017)},gain={value:1};   // tiny floor so black never swallows the picture; gain = power flicker
+/** a front of darkness that walks through the building: everything with x*dir.x+z*dir.y beyond the limit z loses its light by the share w */
+export const dark={value:new T.Vector4(0,1,1e5,0)};
+const DK='(1.-.98*uDk.w*smoothstep(-.8,.8,dot(vWp.xz,uDk.xy)-uDk.z))',VW=s=>{s.uniforms.uDk=dark;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWp=(modelMatrix*vec4(position,1.)).xyz;')};
 const RANGE=3.2,{FH}=L,names=['5-1','1학년','다목적실','화장실','보건실','행정실','도서관','식당','비상구','승강기','교무실','경비실','강당','2-4','상담실','과학실 1','과학실 2','준비실','동아리실','4-4','3-1','미술실','옥상','음악실','자치회실','실과실','빈 교실','5-4','5-3','5-2','교사실','6-1'];
 const keep={mats:{},tex:{}};const tex1=(u,srgb)=>keep.tex[u]=keep.tex[u]||loadTex(u,srgb).catch(e=>{delete keep.tex[u];throw e});
 /** baked light of a zone: furniture vertices, then the probe grid */
@@ -19,7 +22,7 @@ export async function buildWorld(into,B,o={}){
  Q.forEach((q,i)=>{const g=by[q.m]=by[q.m]||{p:[],n:[],uv:[],uv1:[],i:[]},n=[q.u[1]*q.v[2]-q.u[2]*q.v[1],q.u[2]*q.v[0]-q.u[0]*q.v[2],q.u[0]*q.v[1]-q.u[1]*q.v[0]],l=Math.hypot(...n),b=g.p.length/3,s=SC[q.m];n.forEach((v,k)=>n[k]=v/l);
   for(const[x,y]of[[0,0],[1,0],[1,1],[0,1]]){const p=q.o.map((v,k)=>v+q.u[k]*x+q.v[k]*y);g.p.push(...p);g.n.push(...n);g.uv.push(...(Math.abs(n[1])>.5?[p[0]/s[0],p[2]/s[1]]:Math.abs(n[0])>.5?[p[2]/s[0],p[1]/s[1]]:[p[0]/s[0],p[1]/s[1]]));g.uv1.push(...lmuv(R[i],x,y))}
   g.i.push(b,b+1,b+2,b,b+2,b+3)});
- const hook=m=>{m.onBeforeCompile=s=>{s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.fragmentShader='uniform vec3 uAmb;uniform float uGain;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=uGain;reflectedLight.indirectDiffuse+=uAmb*diffuseColor.rgb;')};return m};
+ const hook=m=>{m.onBeforeCompile=s=>{VW(s);s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.fragmentShader='uniform vec3 uAmb;uniform float uGain;uniform vec4 uDk;varying vec3 vWp;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=uGain*'+DK+';reflectedLight.indirectDiffuse+=uAmb*diffuseColor.rgb;')};return m};
  const mats=keep.mats;
  await Promise.all(Object.keys(by).map(async k=>{if(mats[k]){mats[k].lightMap=lm;return}const t=await tex1(`./img/${k}.jpg`);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=o.aniso||4;
   const d={map:t,lightMap:lm,lightMapIntensity:RANGE*Math.PI};mats[k]=hook(ROUGH[k]&&!o.low?new T.MeshStandardMaterial({...d,roughness:ROUGH[k],metalness:0}):new T.MeshLambertMaterial(d))}));
@@ -28,7 +31,7 @@ export async function buildWorld(into,B,o={}){
  const P=buildProps(),bl=B.subarray(0,P.p.length);loadProbes(B.subarray(P.p.length));
  const at=await tex1('./img/atlas.jpg');at.flipY=false;at.needsUpdate=true;const lin=P.c.map(v=>v**2.2);
  const mk=(e,b)=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(e.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(e.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(e.uv,2));G.setAttribute('color',new T.Float32BufferAttribute(e.c.map(v=>v**2.2),3));if(b)G.setAttribute('bl',new T.BufferAttribute(b,3,true));G.setIndex(e.i);return G};
- let pm=keep.pm;if(!pm){pm=keep.pm=new T.MeshLambertMaterial({map:at,vertexColors:true});pm.onBeforeCompile=s=>{s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.vertexShader='attribute vec3 bl;varying vec3 vBl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBl=bl*bl*'+RANGE.toFixed(3)+';');s.fragmentShader='uniform vec3 uAmb;uniform float uGain;varying vec3 vBl;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse+=(vBl*uGain+uAmb)*diffuseColor.rgb;')};}
+ let pm=keep.pm;if(!pm){pm=keep.pm=new T.MeshLambertMaterial({map:at,vertexColors:true});pm.onBeforeCompile=s=>{VW(s);s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.vertexShader='attribute vec3 bl;varying vec3 vBl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBl=bl*bl*'+RANGE.toFixed(3)+';');s.fragmentShader='uniform vec3 uAmb;uniform float uGain;uniform vec4 uDk;varying vec3 vBl,vWp;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse+=(vBl*uGain*'+DK+'+uAmb)*diffuseColor.rgb;')};}
  // one vertex buffer, one mesh per room so that rooms out of view are skipped
  const base=mk(P,bl),zs=[...P.zs,['end',P.i.length]],zi={},props={};for(let k=0;k<zs.length-1;k++){const z=zs[k][0],a=zi[z]=zi[z]||[];for(let t=zs[k][1];t<zs[k+1][1];t++)a.push(P.i[t])}
  for(const z in zi){const G=new T.BufferGeometry();for(const n in base.attributes)G.setAttribute(n,base.attributes[n]);G.setIndex(zi[z]);const b=new T.Box3(),v=new T.Vector3();for(const t of zi[z])b.expandByPoint(v.fromArray(P.p,t*3));G.boundingBox=b;G.boundingSphere=b.getBoundingSphere(new T.Sphere());const m=props[z]=new T.Mesh(G,pm);m.castShadow=z!=='shaft';m.receiveShadow=true;m.name=z;scene.add(m)}
@@ -39,17 +42,17 @@ export async function buildWorld(into,B,o={}){
  const sign=(t,x,y,z,r,w=.62,mat=sm)=>{const i=names.indexOf(t),g=new T.PlaneGeometry(w,w/2),u=g.attributes.uv;for(let k=0;k<4;k++)u.setXY(k,((i%4)+u.getX(k))/4,1-((i>>2)+1-u.getY(k))/8);const m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.y=r;scene.add(m);return m};
  for(const[t,f,x,z,r]of SIGNS)sign(t,x+Math.sin(r)*.13,f*FH+2.5,z+Math.cos(r)*.13,r);
  const ex=new T.MeshBasicMaterial({map:st,color:0xbfffd6}),red=new T.MeshBasicMaterial({color:0xff2a14}),dk=new T.MeshLambertMaterial({color:0x4a1410}),warm=new T.MeshBasicMaterial({color:0xffd9a0}),shade=new T.MeshStandardMaterial({color:0x2b2620,roughness:.7,side:T.DoubleSide});
- const put=(g,m,x,y,z,r=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=r;scene.add(o);return o};
+ const put=(g,m,x,y,z,r=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=r;scene.add(o);return o},bulbs=[];
  for(const[x,y,z,,,k,r]of LAMPS){const s=Math.sin(r||0),c=Math.cos(r||0);if(k==='exit')sign('비상구',x+s*.02,y+.06,z+c*.02,r,.52,ex);
   else if(k==='alarm'){put(new T.BoxGeometry(.5,.62,.07),dk,x-s*.09,y-.42,z-c*.09,r);put(new T.SphereGeometry(.045,12,8),red,x-s*.03,y-.02,z-c*.03)}
-  else if(k==='pend'){put(new T.CylinderGeometry(.10,.24,.18,20,1,true),shade,x,y+.10,z);put(new T.CylinderGeometry(.008,.008,.9,6),shade,x,y+.62,z);put(new T.SphereGeometry(.055,14,10),warm,x,y+.02,z)}
-  else if(k==='desk'){put(new T.CylinderGeometry(.05,.13,.13,18,1,true),shade,x,y+.03,z);put(new T.CylinderGeometry(.01,.01,.38,6),shade,x+.1,y-.18,z);put(new T.SphereGeometry(.035,12,8),warm,x,y,z)}
-  else if(k==='tube')put(new T.BoxGeometry(1.2,.03,.1),new T.MeshBasicMaterial({color:0x9fc4b8}),x,(!L.SOLO&&y>4?FH:0)+3.14,z);else if(k==='cab')put(new T.BoxGeometry(1.3,.03,1.3),new T.MeshBasicMaterial({color:0xffe6c4}),x,3.17,z)}
+  else if(k==='pend'){put(new T.CylinderGeometry(.10,.24,.18,20,1,true),shade,x,y+.10,z);put(new T.CylinderGeometry(.008,.008,.9,6),shade,x,y+.62,z);bulbs.push(put(new T.SphereGeometry(.055,14,10),warm,x,y+.02,z))}
+  else if(k==='desk'){put(new T.CylinderGeometry(.05,.13,.13,18,1,true),shade,x,y+.03,z);put(new T.CylinderGeometry(.01,.01,.38,6),shade,x+.1,y-.18,z);bulbs.push(put(new T.SphereGeometry(.035,12,8),warm,x,y,z))}
+  else if(k==='tube')bulbs.push(put(new T.BoxGeometry(1.2,.03,.1),new T.MeshBasicMaterial({color:0x9fc4b8}),x,(!L.SOLO&&y>4?FH:0)+3.14,z));else if(k==='cab')put(new T.BoxGeometry(1.3,.03,1.3),new T.MeshBasicMaterial({color:0xffe6c4}),x,3.17,z)}
  // glowing faces: vending machine, the lit kitchen hatch, the floor number over the lift
  const glow=(cell,w,h,x,y,z,r,col)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv,c=CELL[cell];for(let k=0;k<4;k++)u.setXY(k,(c[0]+.01+u.getX(k)*(c[2]-.02))/8,(c[1]+.01+(1-u.getY(k))*(c[3]-.02))/8);return put(g,new T.MeshBasicMaterial({map:at,color:col}),x,y,z,r)};
  for(const g of L.GLOWS)glow(...g);
  sky(into);
- return{doors,mats,props,lm,sign,atlas:at,mk,root:scene,dispose(){into.remove(scene);lm.dispose();const seen=new Set();scene.traverse(q=>{if(q.geometry&&!seen.has(q.geometry)){seen.add(q.geometry);q.geometry.dispose()}const m=q.material;if(m&&!seen.has(m)&&m!==pm&&!Object.values(mats).includes(m)){seen.add(m);m.dispose()}})}}}
+ return{doors,mats,props,lm,sign,atlas:at,mk,root:scene,bulbs,dispose(){into.remove(scene);lm.dispose();const seen=new Set();scene.traverse(q=>{if(q.geometry&&!seen.has(q.geometry)){seen.add(q.geometry);q.geometry.dispose()}const m=q.material;if(m&&!seen.has(m)&&m!==pm&&!Object.values(mats).includes(m)){seen.add(m);m.dispose()}})}}}
 // moonlit town beyond the windows (invented skyline)
 let out=null;function sky(into){if(!out){out=new T.Group();outside(out)}into.add(out);out.position.y=-L.BASE;out.visible=!L.SKY}
 function outside(scene){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),HZ=886,G=g.createLinearGradient(0,0,0,HZ);G.addColorStop(0,'#0e1830');G.addColorStop(.55,'#1d2e4b');G.addColorStop(.9,'#3c5068');G.addColorStop(1,'#56656f');g.fillStyle=G;g.fillRect(0,0,2048,1024);let s=77;const r=()=>(s=s*16807%2147483647)/2147483647;

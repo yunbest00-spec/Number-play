@@ -4,9 +4,12 @@ import{ZONES,NAMES}from'./zones.js';export{NAMES};
 export const FH=3.9,CH=3.2;
 export let ZID=0,BASE=0,TOP=0,FL0=1,RECTS,HOLES,HOLES0,TALL,WOOD,ATR,YARD,FLOORS,USTAIR,SURF=[],DOORS,DUMMY,SHUT,OPEN,WINS,WALLS,PROPS,SIGNS,SAVES,LAMPS,CEIL,GLOWS,SPOTS,START,LIFT,LABELS,WAKE,GRID,PROBE,TRAPS,BOXES,SOLO,SKY,HOOK;
 const made={};
+/** furniture a child fits into, under or behind, besides the lockers, stalls and beds: how many of a kind in one room */
+const HIDES={podium:2,table:3,lunch:4,otable:2,lab:2,counter:2,servery:1,cabinet:2,stand:1,vent:1,bikes:1,crate:1};
 /** switches to another part of the school; everything below answers for that part from then on */
 export function use(id){const z=made[id]=made[id]||ZONES[id]();ZID=id;
  BASE=z.BASE||0;TOP=z.TOP;FL0=z.FL0;RECTS=z.RECTS;HOLES=z.HOLES||[];HOLES0=z.HOLES0||[];TALL=z.TALL||{};WOOD=z.WOOD||null;ATR=z.ATR||null;YARD=z.YARD||[];FLOORS=z.FLOORS||{};USTAIR=z.USTAIR||[];DOORS=z.DOORS;DUMMY=z.DUMMY;SHUT=z.SHUT;OPEN=z.OPEN;WINS=z.WINS;WALLS=z.WALLS;PROPS=z.PROPS;SIGNS=z.SIGNS;SAVES=z.SAVES;LAMPS=z.LAMPS;CEIL=z.CEIL;GLOWS=z.GLOWS||[];SPOTS=z.SPOTS;START=z.START;LIFT=z.LIFT;LABELS=z.LABELS;WAKE=z.WAKE;GRID=z.GRID;PROBE=z.PROBE;TRAPS=z.TRAPS;BOXES=z.BOXES||[];SOLO=!!z.SOLO;SKY=!!z.SKY;HOOK=z.HOOK||{};
+ {const c={};for(const p of PROPS)if(p.hide==null&&HIDES[p.t]){const k=p.f+(roomAt(p.f,p.x,p.z)||'')+p.t;p.hide=(c[k]=(c[k]||0)+1)<=HIDES[p.t]?2:0}}
  SURF=[];const sf=(l,r,f)=>SURF.push([l,r,f]);let C0=HOLES0;
  for(const r of RECTS)if(r[0]===0&&r[1]!=='sa'&&r[1]!=='sc'){let L=WOOD?cut(r.slice(2),WOOD):[r.slice(2)];for(const h of C0)L=L.flatMap(a=>cut(a,h));for(const a of L)sf(0,a,()=>0)}
  for(const r of RECTS)if(r[0]===1&&r[1]!=='sa'&&r[1]!=='sc'){let L=[r.slice(2)];for(const h of HOLES)L=L.flatMap(a=>cut(a,h));for(const a of L)sf(1,a,()=>FH)}

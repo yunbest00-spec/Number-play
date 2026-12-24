@@ -83,6 +83,9 @@ if __name__=='__main__':
         for s in 'GM': o[k+s.lower()]=(line(t,s,wh,sp),t)
     for k,t,sp in(('l_up','올라갑니다.',.92),('l_down','내려갑니다.',.92),('l_over','정원이, 초과되었습니다.',.88),('l_one','한 명은, 내려 주세요.',.80),('l_open','문이 열립니다.',.92)): o[k]=(np.tanh(hallway(wire(line(t,'V',0.,sp,0.),300,5200,1.3,.001),.18,.7)),t)
     for k,t,w,wh,sp in(('g_cook','많이 먹어야지. 남기면, 안 돼.','X',.3,.88),('g_clap','박수. 박수 쳐 줘.','Y',.45,.80),('g_run','받아! 바통 받아!','Y',.08,1.0),('g_thanks','고마워.','X',.9,.75)): o[k]=(ghost(t,w,wh,sp),t)
+    # the later the night, the more somebody else uses the loudspeaker; and voices close behind her
+    for k,t,wh,sp in(('t1','찾았다. 거기, 있네.',.25,.80),('t2','뛰지 마. 발소리, 다 들려.',.30,.82),('t3','숨어도, 소용없어.',.35,.76)): y=line(t,'B',wh,sp,0.);y=hallway(wire(add(y,rs(y,1000,890)*.8,int(.012*SR),.55),340,3600,1.9,.004)*1.1,.36,1.7);o[k]=(np.tanh(y),t)
+    for k,t,w,wh,sp in(('w1','어디 가?','C',.95,.76),('w2','나, 여기 있어.','A',.95,.74),('w3','뒤에, 있는데.','C',.95,.72),('w4','같이 있자.','A',.95,.74)): o[k]=(ghost(t,w,wh,sp),t)
     S=[np.zeros(int(SR*.1))];p=len(S[0]);T={}
     for k,(y,t) in o.items():
         y=y[:max(1,np.where(np.abs(y)>.0035)[0][-1]+int(.05*SR))];n=int(SR*.03);y=y.copy();y[:120]*=np.linspace(0,1,120);y[-n:]*=np.linspace(1,0,n);print(k.ljust(8),round(len(y)/SR,2),t,'|',hear(y,SR));T[k]=[round(p/SR,3),round(len(y)/SR,3)];S+=[y,np.zeros(int(SR*.12))];p+=len(y)+int(SR*.12)

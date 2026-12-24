@@ -1,7 +1,7 @@
 // Characters: decode mesh data, build skinned meshes, procedural animation
 import{V}from'./ver.js';import * as T from 'three';
 export const B={hips:0,spine:1,chest:2,neck:3,head:4,jaw:5,armL:6,foreL:7,handL:8,armR:9,foreR:10,handR:11,thighL:12,shinL:13,footL:14,thighR:15,shinR:16,footR:17,clavL:18,clavR:19};
-import{Gait}from'./gait.js';
+import{Gait}from'./gait.js';import{MO,Mover,loadMotion,twist,blend,whole,alive}from'./mocap.js';import{hang}from'./sway.js';
 const PAR=[-1,0,1,2,3,4,18,6,7,19,9,10,0,12,13,0,15,16,2,2];
 const cache={};let hairTex,longTex;
 const texLoader=new T.TextureLoader();
@@ -24,7 +24,7 @@ export function decode(meta,data){
 }
 export async function loadChar(name){
   if(cache[name])return cache[name];
-  const [{meta,data},map]=await Promise.all([mod(`./ch/${name}.js`),loadTex(`./img/c_${name}.jpg`)]);
+  const [{meta,data},map]=await Promise.all([mod(`./ch/${name}.js`),loadTex(`./img/c_${name}.jpg`),loadMotion()]);
   hairTex=hairTex||await loadTex('./img/hair.png');
   map.flipY=false;map.needsUpdate=true;hairTex.flipY=false;hairTex.needsUpdate=true;
   const geos=decode(meta,data);if(meta.meshes.some(m=>m.tag==='hairL')&&!longTex){longTex=await loadTex('./img/hr_long.webp');longTex.flipY=false;longTex.needsUpdate=true}
@@ -57,46 +57,68 @@ export let floorFn=null;export const setFloor=f=>{floorFn=f};
 /** legs of a figure. kind = way of walking (gait.js) */
 export function walkOn(a,dt,kind,o){return(a.gait=a.gait||new Gait(a)).step(dt,kind,o)}
 const lerp=(a,b,k)=>a+(b-a)*k,ease=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k)};
+const soft=(a,n,to,dt,k=10)=>{const o=a.ow=a.ow||{},c=o[n]||0;return o[n]=c+(to-c)*(1-Math.exp(-k*dt))},ss=(x,a,b)=>ease((x-a)/(b-a)),PQ=new T.Quaternion();
+/** which loop of real motion belongs to which way of moving */
+export const PLAY={idle:'idle',walk:'walk',run:'run',sneak:'sneak',crouch:'crouch',fear:'fear',back:'walk',calm:'calm',ready:'ready'};
 /** human locomotion. st: idle|sneak|walk|run|crouch|jump|sit|fear. The root has to be in its place before this is called.
  *  o.ground = height of the floor, o.speed is only needed to walk on the spot */
 export function human(a,dt,st,speed,o={}){
-  a.t+=dt;if(a.face)a.face.update(dt);const t=a.t,br=Math.sin(t*1.7);a.clear();
-  if(st==='sit'){const le=o.lean||0;a.thy=o.y??-.38;a.set('thighL',-1.5,0,.08);a.set('thighR',-1.5,0,-.08);a.set('shinL',1.5);a.set('shinR',1.5);a.set('spine',.18+le*.55,Math.sin(t*.53)*.02,Math.sin(t*.37)*.015);a.set('chest',.12+br*.014+le*.45,Math.sin(t*.41+1)*.03);a.set('head',.1,Math.sin(t*.33)*.03,Math.sin(t*.47)*.02);a.set('armL',-.75,0,-.1);a.set('armR',-.75,0,.1);a.set('foreL',-.95);a.set('foreR',-.95);a.apply(dt,o.k||10);if(a.gait)a.gait.new=1;return}
-  const g=a.gait=a.gait||new Gait(a),run=st==='run',sn=st==='sneak',cr=st==='crouch',air=st==='jump',w=g.w*(air?0:1),sp=g.sp||0,b=g.ph*Math.PI*2+.40,c=Math.cos(b),yaw=g.yaw||0,list=g.list||0,ln=g.lean||0,bk=g.bank||0;
-  // the trunk turns against the pelvis, so that the shoulders stay calm and the head looks ahead
-  const net=(run?.10:.055)*c*w,twist=-yaw+net,ry=ln+(run?.17:sn?.20:cr?.62:.025+.018*Math.min(2,sp)*w);
-  a.set('spine',ry*.52+br*.006,twist*.5,-list*.62-bk*.2);a.set('chest',ry*.34+br*.012,twist*.5,-list*.30-bk*.15);a.set('neck',-ry*.42,-net*.45,-bk*.1);
-  // standing: the look wanders now and then
-  a.lt=(a.lt??1)-dt;if(a.lt<0){a.lt=1.6+Math.random()*3.6;a.lx=Math.random()<.45?0:(Math.random()-.5)*.52;a.ly=(Math.random()-.5)*.12}const fr=(o.look||o.aim!=null||o.act?.12:1)*(1-w);a.lk=(a.lk||0)+((a.lx||0)*fr-(a.lk||0))*(1-Math.exp(-3.2*dt));
-  a.set('head',-ry*.44+(a.ly||0)*fr+(cr?-.10:0),-net*.55+a.lk,list*.25);
-  if(run){const A=.62+.05*Math.min(4,sp);a.set('armL',c*A+.02,.10,.12+.05*c);a.set('foreL',-1.36+c*.26,-.18);a.set('armR',-c*A+.02,-.10,-.12+.05*c);a.set('foreR',-1.36-c*.26,.18);a.set('handL',-.15);a.set('handR',-.15)}
-  else if(cr){a.set('armL',-.55+c*.10*w,0,.12);a.set('foreL',-.95);a.set('armR',-.55-c*.10*w,0,-.12);a.set('foreR',-.95)}
-  else if(sn){a.set('armL',-.30+c*.12*w,0,.10);a.set('foreL',-.78-c*.06*w);a.set('armR',-.30-c*.12*w,0,-.10);a.set('foreR',-.78+c*.06*w);a.set('handL',-.25,0,.1);a.set('handR',-.25,0,-.1)}
-  else if(air){a.set('armL',-.42,0,.62);a.set('armR',-.30,0,-.70);a.set('foreL',-.62);a.set('foreR',-.70)}
-  else{const A=(.13+.125*Math.min(2.2,sp))*w,sw=Math.sin(t*.9)*.012*(1-w),q=(1-c)/2,r=(1+c)/2;a.set('armL',c*A-.05*w+.02+sw,.05*w,-.030+.035*w+br*.006+list*.3);a.set('foreL',-.19-.07*w-q*A*.62,-.10*w);a.set('armR',-c*A-.05*w+.02-sw,-.05*w,.030-.035*w-br*.006+list*.3);a.set('foreR',-.19-.07*w-r*A*.62,.10*w);a.set('handL',-.05-q*A*.3);a.set('handR',-.05-r*A*.3);
-    if(st==='fear'){a.set('armL',-1.0,0,-.35);a.set('foreL',-1.7);a.set('armR',-1.0,0,.35);a.set('foreR',-1.7);a.set('spine',-.1);a.set('head',.0)}}
-  if(o.lean){a.add('spine',o.lean*.5);a.add('chest',o.lean*.3)}
-  if(o.act){const k=Math.sin(ease(o.act)*Math.PI);a.set('armR',-1.28*k,0,-.06*k);a.set('foreR',-.30-.25*(1-k));a.add('chest',.06*k,.14*k);a.add('spine',.07*k)}
-  if(o.throwT!=null){const k=o.throwT,u=ease(k/.38),r=ease((k-.40)/.16),z=ease((k-.62)/.38);a.set('armR',lerp(lerp(-2.45*u,-1.15,r),-.1,z),0,lerp(-.42*u,.10,r)*(1-z));a.set('foreR',lerp(lerp(-1.55*u,-.12,r),-.25,z));a.set('handR',lerp(-.5*u,.35,r)*(1-z));a.set('armL',lerp(-.95*u,.25,r)*(1-z),0,.15);a.add('chest',lerp(-.10*u,.16,r)*(1-z),lerp(-.52*u,.46,r)*(1-z));a.add('spine',lerp(-.05*u,.12,r)*(1-z),lerp(-.22*u,.20,r)*(1-z))}
+  a.t+=dt;if(a.face)a.face.update(dt);const t=a.t,br=Math.sin(t*1.7),b=a.b;
+  if(st==='sit'){a.clear();const le=o.lean||0;a.thy=o.y??-.38;a.set('thighL',-1.5,0,.08);a.set('thighR',-1.5,0,-.08);a.set('shinL',1.5);a.set('shinR',1.5);a.set('spine',.18+le*.55,Math.sin(t*.53)*.02,Math.sin(t*.37)*.015);a.set('chest',.12+br*.014+le*.45,Math.sin(t*.41+1)*.03);a.set('head',.1,Math.sin(t*.33)*.03,Math.sin(t*.47)*.02);a.set('armL',-.75,0,-.1);a.set('armR',-.75,0,.1);a.set('foreL',-.95);a.set('foreR',-.95);a.apply(dt,o.k||10);alive(a,dt,'calm',1.6,.22);if(a.gait)a.gait.new=1;if(a.mv)a.mv.has=0;hang(a,dt);return}
+  const g=a.gait=a.gait||new Gait(a),m=a.mv=a.mv||new Mover(a),run=st==='run',sn=st==='sneak',cr=st==='crouch',air=st==='jump',sp=g.sp||0,go=g.on||sp>.22,w=g.w*(air?0:1);
+  const nm=PLAY[st==='fear'||!go&&o.fear>.5&&!sn&&!cr&&!air&&o.aim==null?'fear':cr?'crouch':sn?(go?'sneak':'ready'):air?(a.was||'idle'):!go?(o.calm?'calm':'idle'):run?'run':'walk'],c=MO[nm];if(!air)a.was=!go?'idle':run?'run':'walk';
+  const amp=c.c?Math.max(cr||sn?.35:.45,Math.min(1.2,.42+.58*sp/((c.v||1)*g.ls_)))*(.35+.65*w):soft(a,'am',o.aim!=null?.30:o.calm?.55:.82,dt,5);m.play(nm,run?11:8).step(dt,c.c?g.ph:null,1,amp).pose();
+  const ln=g.lean||0,bk=g.bank||0;twist(b[1],ln*.5+(cr?.26:0)+(c.c&&w<.9?br*.006:0),0,-bk*.25);twist(b[2],ln*.32+(cr?.16:0)+(c.c&&w<.9?br*.012:0),0,-bk*.2);twist(b[3],-ln*.4-(cr?.20:0),0,-bk*.1);twist(b[4],-ln*.35-(cr?.24:0),0,bk*.2);
+  const wa=soft(a,'air',air?1:0,dt,air?14:9);if(wa>.01){blend(b[6],-.42,0,.62,wa);blend(b[9],-.30,0,-.70,wa);blend(b[7],-.62,0,0,wa);blend(b[10],-.70,0,0,wa)}
+  if(o.lean){twist(b[1],o.lean*.5,0,0);twist(b[2],o.lean*.3,0,0)}
+  if(o.twist){twist(b[1],0,o.twist*.45,0);twist(b[2],0,o.twist*.55,0)}
+  if(o.act){const k=Math.sin(ease(o.act)*Math.PI);twist(b[1],.07*k,0,0);twist(b[2],.06*k,.14*k,0);blend(b[9],-1.28,0,-.06,k);blend(b[10],-.30,0,0,k)}
   // light in the hand: chest, head and arm keep to the view, the legs may go another way
-  if(o.aim!=null){const c_=o.aim;a.set('armR',-.50-c_*.40-c*(run?.10:.035)*w,0,-.05);a.set('foreR',-1.06-c_*.60);a.set('handR',-.06);a.add('chest',-c_*.10);a.add('head',-c_*.42);a.add('neck',-c_*.22)}
-  if(o.look){a.add('neck',0,o.look*.38);a.add('head',0,o.look*.62)}
-  if(o.twist){a.add('spine',0,o.twist*.45);a.add('chest',0,o.twist*.55)}
-  a.apply(dt,o.k||(o.throwT!=null?20:run?17:air?13:12.5));g.step(dt,run?'run':sn?'sneak':cr?'crouch':'walk',{ground:o.ground,air,pitch:run?.10:cr?.10:sn?.05:.01,lean:0,speed:o.tread?speed:0,still:o.still,fall:o.fall});
+  const wl=soft(a,'aim',o.aim!=null?1:0,dt,8);if(o.aim!=null)a.aimA=o.aim;if(wl>.01){const q=a.aimA||0;twist(b[2],-q*.10*wl,0,0);twist(b[3],-q*.22*wl,0,0);twist(b[4],-q*.42*wl,0,0);blend(b[9],AIM[0]-q*.40,AIM[1],AIM[2],wl*.94);blend(b[10],AIM[3]-q*.45,AIM[4],AIM[5],wl*.94);blend(b[11],AIM[6]-q*.12,AIM[7],AIM[8],wl)}if(a.hand)a.hand(wl);
+  if(o.throwT!=null){const k=o.throwT,u=ease(k/.38),r=ease((k-.40)/.16),z=ease((k-.62)/.38),v=ss(k,0,.12)*(1-ss(k,.84,1));twist(b[1],lerp(-.05*u,.12,r)*(1-z),lerp(-.22*u,.20,r)*(1-z),0);twist(b[2],lerp(-.10*u,.16,r)*(1-z),lerp(-.52*u,.46,r)*(1-z),0);blend(b[9],lerp(lerp(-2.45*u,-1.15,r),-.1,z),0,lerp(-.42*u,.10,r)*(1-z),v);blend(b[10],lerp(lerp(-1.55*u,-.12,r),-.25,z),0,0,v);blend(b[11],lerp(-.5*u,.35,r)*(1-z),0,0,v);blend(b[6],lerp(-.95*u,.25,r)*(1-z),0,.15,v)}
+  const lk=soft(a,'look',o.look||0,dt,9);if(Math.abs(lk)>.002){twist(b[3],0,lk*.38,0);twist(b[4],0,lk*.62,0)}
+  const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'run':sn?'sneak':cr?'crouch':'walk',{ground:o.ground,air,pel:{q:PQ,x:X[0],y:X[1],z:X[2]},leg:c.leg,sink:cr?.17:0,speed:o.tread?speed:0,still:o.still,fall:o.fall});hang(a,dt);
 }
-export function stalkerAnim(a,dt,st,speed){a.t+=dt;const t=a.t,g=a.gait=a.gait||new Gait(a);a.clear();const run=st==='chase'||st==='swing'&&speed>1.6,w=g.w,c=Math.cos(g.ph*Math.PI*2+.45),yaw=g.yaw||0,list=g.list||0,ln=g.lean||0,net=(run?.12:.07)*c*w,ry=ln+(run?.34:.17);
-  a.set('spine',ry*.55,(-yaw+net)*.5,-list*.55);a.set('chest',ry*.45+Math.sin(t*1.1)*.02,(-yaw+net)*.5,-list*.25);
-  const lk=st==='search'?Math.sin(t*1.35)*.62+Math.sin(t*.53)*.22:st==='patrol'?Math.sin(t*.6)*.22+Math.sin(t*.23)*.14:0;a.set('neck',-ry*.4,lk*.4-net*.4);a.set('head',-ry*.35,lk*.6-net*.4,Math.sin(t*.7)*.06+list*.5);
-  const j=run?Math.sin(t*61)*.010:Math.sin(t*37)*.003;
-  if(st==='swing'){const k=(t*1.35)%1,u=ease(k/.42),r=ease((k-.42)/.2),z=ease((k-.66)/.34);a.set('armR',lerp(lerp(-1.0,-2.45,u),-.85,r)-.15*z,.1,-.2);a.set('foreR',lerp(-.9,-.55,r));a.set('armL',lerp(lerp(-.9,-2.15,u),-.75,r)-.15*z,-.1,-.5);a.set('foreL',-.85);a.add('chest',lerp(-.12*u,.22,r)*(1-z),lerp(.30*u,-.34,r)*(1-z));a.add('spine',lerp(-.08*u,.16,r)*(1-z))}
-  else if(run){a.set('armR',-1.15+j-c*.07,.15,-.18);a.set('foreR',-.85+j);a.set('armL',-1.25+j-c*.07,-.2,-.42);a.set('foreL',-.72)}
-  else{a.set('armR',-.28-c*.07*w+j,0,-.16);a.set('foreR',-.95+j);a.set('armL',-.62-c*.05*w,0,-.38);a.set('foreL',-.82)}
-  a.set('handR',.35);a.apply(dt,st==='swing'?15:10);g.step(dt,run?'charge':'heavy',{pitch:run?.12:.05,speed:a.tread?speed:0,ground:a.floor||floorFn,calm:st==='chase'?0:1})}
+/** the arm that holds the light: upper arm, forearm, hand */
+export const AIM=[-.80,0,-.74,-1.18,.14,.12,-.10,0,0];
+export function stalkerAnim(a,dt,st,speed){a.t+=dt;const t=a.t,b=a.b,g=a.gait=a.gait||new Gait(a),m=a.mv=a.mv||new Mover(a),run=st==='chase'||st==='swing'&&speed>1.6,sp=g.sp||0,go=g.on||sp>.18,w=g.w,ph=Math.cos(g.ph*Math.PI*2+.45),nm=!go?(st==='post'?'calm':'ready'):run||sp>3.1?'run':'hulk',c=MO[nm];
+  m.play(nm,run?9:6).step(dt,c.c?g.ph:null,.8,c.c?Math.max(.5,Math.min(nm==='run'?.85:1.25,.45+.6*sp/((c.v||1)*g.ls_)))*(.35+.65*w):st==='post'?.35:.8).pose();
+  const rn=soft(a,'rn',run?1:0,dt,8),ln=(g.lean||0)+.04+.13*rn;twist(b[1],ln*.55,0,0);twist(b[2],ln*.45,0,0);
+  const lk=soft(a,'look',st==='search'?Math.sin(t*1.15)*.72+Math.sin(t*.47)*.25:st==='patrol'?Math.sin(t*.6)*.28+Math.sin(t*.23)*.16:0,dt,5);twist(b[3],-ln*.5,lk*.4,0);twist(b[4],-ln*.5,lk*.6,Math.sin(t*.7)*.05);
+  // both hands stay with the saw; it shakes while it runs
+  const j=Math.sin(t*(run?61:37))*(.003+.009*rn),sw=soft(a,'sw',st==='swing'?1:0,dt,16),A=[lerp(-.28-ph*.07*w,-1.15-ph*.07,rn)+j,.15*rn,-.16-.02*rn,lerp(-.95,-.85,rn)+j],E=[lerp(-.62-ph*.05*w,-1.25-ph*.07,rn)+j,-.2*rn,-.38-.04*rn,lerp(-.82,-.72,rn)];
+  if(sw>.01){const k=(t*1.35)%1,u=ease(k/.42),r=ease((k-.42)/.2),z=ease((k-.66)/.34),q=(v,o)=>lerp(v,o,sw);A[0]=q(A[0],lerp(lerp(-1.0,-2.45,u),-.85,r)-.15*z);A[1]=q(A[1],.1);A[2]=q(A[2],-.2);A[3]=q(A[3],lerp(-.9,-.55,r));E[0]=q(E[0],lerp(lerp(-.9,-2.15,u),-.75,r)-.15*z);E[1]=q(E[1],-.1);E[2]=q(E[2],-.5);E[3]=q(E[3],-.85);twist(b[1],lerp(-.08*u,.16,r)*(1-z)*sw,0,0);twist(b[2],lerp(-.12*u,.22,r)*(1-z)*sw,lerp(.30*u,-.34,r)*(1-z)*sw,0)}
+  blend(b[9],A[0],A[1],A[2],.95);blend(b[10],A[3],0,0,.95);blend(b[11],.35,0,0,.95);blend(b[6],E[0],E[1],E[2],.95);blend(b[7],E[3],0,0,.95);blend(b[8],0,0,0,.95);
+  const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'charge':'heavy',{ground:a.floor||floorFn,pel:{q:PQ,x:X[0],y:X[1]*.55,z:X[2]},leg:c.leg,speed:a.tread?speed:0,pitch:run?.06:.02})}
 /** ghosts that touch the ground: way of walking when they wander and when they come */
 const LEG={g_mask:['walk','walk'],g_cook:['walk','drag'],g_curtain:['walk','walk'],g_runner:['run','run'],g_tag:['walk','run'],g_face:['walk','drag'],g_pool:['walk','drag'],g_blink:['walk','drag'],g_lift:['walk','walk']};
+const jaw=(a,v,dt,k=14)=>{a.jw=(a.jw||0)+(v-(a.jw||0))*(1-Math.exp(-k*dt));a.b[5].rotation.set(a.jw,0,0)};
 const stand=(a,dt,kind,st)=>{const k=LEG[kind];if(!k)return;const p=a.cur[0];walkOn(a,dt,k[st==='attack'?1:0],{pitch:p,ground:floorFn,hz:-Math.max(0,p-.12)*.32,calm:kind==='g_lift'||kind==='g_blink'?0:1})};
+/** how they come once they are awake: motion of real people, only faster, on all fours, or played backwards. v = speed over the floor */
+const rt=(a,n,v,lo,hi)=>Math.max(lo,Math.min(hi,v/((MO[n].v||.5)*(a.mv&&a.mv.k1||1))));
+const HUNT={
+ // down on hands and knees, the face always up
+ g_pool(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'crawl',{rate:rt(a,'crawl',v,.6,5.0),amp:1.32,k:7});twist(b[3],-.34,0,.10);twist(b[4],-.44+Math.sin(t*31)*.03,Math.sin(t*2.1)*.16,.34+Math.sin(t*3.3)*.12);jaw(a,.55,dt)},
+ g_lib(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'crawl',{rate:rt(a,'crawl',v,.6,5.0),amp:1.32,k:7});twist(b[3],-.40,0,0);twist(b[4],-.62,Math.sin(t*2.3)*.22,Math.sin(t*1.7)*.30);jaw(a,.62,dt)},
+ g_cook(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'lurch',{rate:rt(a,'lurch',v,.7,3.0),k:7});const s=Math.sin(t*5.1)*.10;blend(b[6],-1.52+s,0,-.10,.9);blend(b[9],-1.46-s,0,.10,.9);blend(b[7],-.12,0,-.08,.9);blend(b[10],-.14,0,.08,.9);blend(b[8],.45,0,0,.9);blend(b[11],.45,0,0,.9);twist(b[4],-.2,0,.22+Math.sin(t*27)*.04);jaw(a,.5,dt)},
+ // a puppet on strings
+ g_curtain(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'flail',{rate:rt(a,'flail',v,.7,1.5),k:9});twist(b[4],0,0,.45+Math.sin(t*19)*.10);jaw(a,.60,dt)},
+ g_runner(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'flail',{rate:rt(a,'flail',v,.8,1.9),k:9});twist(b[3],0,0,.30);twist(b[4],0,0,.38+Math.sin(t*23)*.10)},
+ // she holds the face out in front of her
+ g_face(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'drag',{rate:rt(a,'drag',v,.8,3.2),k:7});twist(b[3],.30,0,0);twist(b[4],.38,0,.2+Math.sin(t*21)*.05);blend(b[6],-1.30,0,.06,1);blend(b[7],-.62,0,-.34,1);blend(b[9],-1.24,0,-.06,1);blend(b[10],-.64,0,.34,1)},
+ g_mask(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'wrong',{rate:rt(a,'wrong',v,.8,3.6),k:8});const s=Math.sin(t*6)*.12;blend(b[6],-1.28+s,0,-.12,.92);blend(b[9],-1.36-s,0,.12,.92);blend(b[7],-.34,0,0,.9);blend(b[10],-.30,0,0,.9);twist(b[3],0,0,.24);twist(b[4],.04,0,.30+Math.sin(t*25)*.07);jaw(a,.75,dt)},
+ g_blink(a,dt,v){const t=a.t,b=a.b;whole(a,dt,'flail',{rate:rt(a,'flail',v,.8,1.8),k:12});twist(b[3],0,0,.34);twist(b[4],0,0,.40+Math.sin(t*27)*.12)},
+ // only ever seen in a new pose
+ g_plaster(a,dt,v){a.pt=(a.pt||0)-dt;if(a.pt<=0||a.free!==1){a.pt=.10+Math.random()*.22;a.pf=Math.random()*39;a.pn=Math.random()<.6?'flail':'lurch'}const m=whole(a,dt,a.pn,{rate:0,k:60});m.t=a.pf%MO[a.pn].f}};
+/** right in front of the eyes: both hands past the face of the one who looks, the mouth far open. k = 0..1 how far it has come */
+const FEEL={idle:{sm:-.25},aware:{op:.40,wi:1,br:.5,sm:-.4},bow:{sm:-.2},turn:{},attack:{op:1.25,wi:1,br:.9,ti:-.5,sm:-.2},grab:{op:1.65,wi:1,br:1,ti:-.7,sm:-.1}};
+const feel=(a,st,dt)=>{const f=a.face;if(!f||!f.mood)return;if(a.fe!==st){a.fe=st;f.mood(FEEL[st]||{});f.k=st==='grab'?30:9}f.update(dt);f.nb=9};
+export function grabAnim(a,dt,kind,k){a.t+=dt;feel(a,'grab',dt);const t=a.t,b=a.b;if(a.anim){a.anim(dt,'attack');return}if(kind==='g_lock'){jaw(a,.95,dt,30);return}
+ whole(a,dt,'lurch',{rate:.15,k:40});const s=Math.sin(t*47)*.05,q=Math.min(1,k*1.4);if(kind==='g_face'){blend(b[6],-1.30,0,.06,1);blend(b[7],-.62,0,-.34,1);blend(b[9],-1.24,0,-.06,1);blend(b[10],-.64,0,.34,1)}
+ else{blend(b[6],-1.10-.55*q+s,0,.30-.12*q,1);blend(b[7],-.55+.25*q,0,-.18,1);blend(b[8],-.55+s,0,0,1);blend(b[9],-1.18-.50*q-s,0,-.26+.10*q,1);blend(b[10],-.50+.22*q,0,.18,1);blend(b[11],-.60-s,0,0,1)}
+ jaw(a,kind==='g_plaster'?.10:.95,dt,26);hang(a,dt)}
 /** ghosts: st idle|aware|attack */
-export function ghostAnim(a,dt,kind,st){if(a.anim)return a.anim(dt,st);a.t+=dt*(st==='attack'?2.2:1);const t=a.t,tw=Math.sin(t*23)*Math.max(0,Math.sin(t*1.9)-.75)*.9,W=a.gait,gc=W?Math.cos(W.ph*Math.PI*2+.4)*W.w:0,ty=W?-(W.yaw||0):0;a.clear();
+export function ghostAnim(a,dt,kind,st,v=0){if(a.anim)return a.anim(dt,st);feel(a,kind==='g_lift'&&a.turned>.5?'attack':st,dt);if(st==='attack'&&HUNT[kind]&&!a.film){a.t+=dt;HUNT[kind](a,dt,v);hang(a,dt);return}if(a.free===1){a.free=0;if(a.mv)a.mv.has=0;a.vel&&a.vel.fill(0);if(a.gait)a.gait.new=1}a.t+=dt*(st==='attack'?2.2:1);const t=a.t,tw=Math.sin(t*23)*Math.max(0,Math.sin(t*1.9)-.75)*.9,W=a.gait,gc=W?Math.cos(W.ph*Math.PI*2+.4)*W.w:0,ty=W?-(W.yaw||0):0;a.clear();
   if(kind==='g_pool'){a.set('hips',.05);a.set('spine',.2);a.set('chest',.18,Math.sin(t*.8)*.05);a.set('neck',.1,0,.35+tw*.4);a.set('head',st==='idle'?.12:-.35,0,.32+tw);a.set('armL',st==='attack'?-1.5:.08,0,.05);a.set('armR',st==='attack'?-1.35:.02,0,-.05);a.set('foreL',-.12);a.set('foreR',-.1);a.set('thighL',.0,0,-.03);a.set('thighR',-.12,0,.05);a.set('shinR',.22)}
   else if(kind==='g_plaster'){const f=Math.floor(t*(st==='attack'?5:.7)),r=i=>((Math.sin(f*12.9+i*78.2)*43758.5)%1);a.set('spine',r(1)*.15,r(2)*.25);a.set('chest',r(3)*.1,r(4)*.3);a.set('neck',0,r(5)*.4,r(6)*.3);a.set('head',r(7)*.25,r(8)*.5,r(9)*.45);a.set('armL',-1.1+r(10)*.8,0,.25);a.set('foreL',-1.0+r(11)*.6);a.set('armR',-1.0+r(12)*.9,0,-.25);a.set('foreR',-1.2+r(13)*.6);if(st==='attack'){a.set('armL',-1.6,0,-.1);a.set('armR',-1.6,0,.1);a.set('foreL',-.2);a.set('foreR',-.2)}a.apply(dt,40);return}
   else if(kind==='g_face'){const br=Math.sin(t*1.1);a.set('hips',.03);a.set('spine',.12+br*.015,Math.sin(t*.5)*.06);a.set('chest',.10,Math.sin(t*.6)*.05);a.set('neck',.28,0,tw*.3);a.set('head',.42,Math.sin(t*.4)*.12,.16+tw*.6);const q=st==='attack'?.45:0;a.set('armL',-.50-q*1.0,0,-.02+q*.1);a.set('foreL',-1.10+q*.7,0,-.52+q*.4);a.set('armR',-.42-q*1.0,0,.02-q*.1);a.set('foreR',-1.12+q*.7,0,.52-q*.4);a.set('handL',-.2);a.set('handR',-.2)}
@@ -111,10 +133,10 @@ export function ghostAnim(a,dt,kind,st){if(a.anim)return a.anim(dt,st);a.t+=dt*(
   else if(kind==='g_runner'){const w=st!=='idle'||a.runs,s=gc;if(w){a.set('hips',.10);a.set('spine',.14,ty*.5);a.set('chest',.06,ty*.5+s*.10);a.set('neck',-.1);a.set('head',-.16,0,.38+tw);a.set('armL',s*.82,.1,.08);a.set('foreL',-1.42+s*.25,-.15);a.set('armR',st==='attack'?-1.52:-s*.82,-.1,-.08);a.set('foreR',st==='attack'?-.12:-1.35)}else{const b=Math.sin(t*3.4)*.03;a.set('hips',.62+b);a.set('spine',.42+b);a.set('chest',.10);a.set('neck',-.2);a.set('head',.12,0,.2+tw);a.set('thighL',-.72);a.set('thighR',-.72);a.set('shinL',.28);a.set('shinR',.28);a.set('armL',-.95,0,.04);a.set('armR',-.95,0,-.04);a.set('foreL',-.1);a.set('foreR',-.1)}}
   // people who stand too close
   else if(kind==='g_lift'){const k=a.seed||0;a.set('spine',.03+Math.sin(t*.7+k)*.01);a.set('chest',.03);a.set('neck',.12,0,Math.sin(k*3)*.05);a.set('head',.20,0,Math.sin(k*5)*.07+tw*.5);if(a.turned>0){const u=a.turned;a.set('neck',.02,u*1.25*(a.side||1),.10*u);a.set('head',-.04,u*1.55*(a.side||1),.22*u+tw)}a.set('armL',.02,0,.03);a.set('armR',.02,0,-.03);a.set('foreL',-.05);a.set('foreR',-.05)}
-  else if(kind==='g_blink'){const k=a.step||0,r=i=>((Math.sin(k*12.9+i*78.2)*43758.5)%1);a.set('hips',.02,r(1)*.1);a.set('spine',.10,r(2)*.14,r(3)*.10);a.set('chest',.08,r(4)*.12);a.set('neck',.16,0,r(5)*.30);a.set('head',.34-k*.12,r(6)*.12,.30+r(7)*.35+tw);a.set('armL',st==='attack'?-1.45:.04,0,st==='attack'?-.05:.05);a.set('foreL',-.08);a.set('armR',st==='attack'?-1.35:.0,0,st==='attack'?.05:-.05);a.set('foreR',-.10);a.set('thighL',0,0,-.05);a.set('thighR',-.04,0,.04);a.apply(dt,st==='attack'?14:60);return stand(a,dt,kind,st)}
+  else if(kind==='g_blink'){const k=a.step||0,r=i=>((Math.sin(k*12.9+i*78.2)*43758.5)%1);a.set('hips',.02,r(1)*.1);a.set('spine',.10,r(2)*.14,r(3)*.10);a.set('chest',.08,r(4)*.12);a.set('neck',.18-k*.03,0,r(5)*.06*k);a.set('head',.48-k*.14,r(6)*.10,(k%2?-1:1)*k*.085+tw);a.set('armL',st==='attack'?-1.45:.04,0,st==='attack'?-.05:.05);a.set('foreL',-.08);a.set('armR',st==='attack'?-1.35:.0,0,st==='attack'?.05:-.05);a.set('foreR',-.10);a.set('thighL',0,0,-.05);a.set('thighR',-.04,0,.04);a.apply(dt,st==='attack'?14:60);return stand(a,dt,kind,st)}
   else if(kind==='g_tag'){const w=st==='attack',s=gc;a.set('hips',w?.1:.02);a.set('spine',w?.16:.14,ty*.5);a.set('chest',.06,w?ty*.5+s*.08:Math.sin(t*2)*.03);if(st==='turn'){a.set('spine',.05,.18);a.set('chest',.0,.2);a.set('armL',.05,0,.25);a.set('armR',.05,0,-.25);a.set('foreL',-.5);a.set('foreR',-.5)}else if(w){a.set('armL',-1.5+s*.2,0,-.05);a.set('armR',-1.5-s*.2,0,.05);a.set('foreL',-.3);a.set('foreR',-.3)}else{a.set('armL',-2.05,0,-.28);a.set('foreL',-1.75,0,-.35);a.set('armR',-2.05,0,.28);a.set('foreR',-1.75,0,.35)}}
   else{a.set('spine',Math.sin(t*.7)*.06,0,Math.sin(t*.5)*.08);a.set('neck',-.25,0,0);a.set('head',st==='idle'?-.3:-.55,Math.sin(t*.9)*.3,tw);a.set('jaw',st==='attack'?.55:.05);a.set('armL',st==='attack'?-2.2:-2.85+Math.sin(t)*.1,0,.2);a.set('armR',st==='attack'?-2.1:-2.75-Math.sin(t*.8)*.1,0,-.2);a.set('foreL',-.25);a.set('foreR',-.3);a.set('thighL',0,0,-.05);a.set('thighR',-.3);a.set('shinR',.6)}
-  a.apply(dt,9);stand(a,dt,kind,st)}
+  a.apply(dt,9);stand(a,dt,kind,st);if(!a.face&&kind!=='g_lock'&&kind!=='g_plaster')jaw(a,st==='attack'?.85:st==='aware'?.16:0,dt,st==='attack'?9:2.5);hang(a,dt)}
 export function chainsaw(){const g=new T.Group(),M=(c,r=.5,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),teal=M(0x23584c,.48,.15),cream=M(0xb9a982,.6),dk=M(0x17191b,.62,.2),st=M(0x9ba0a3,.32,.9),rust=M(0x5a3622,.85,.3);
   const put=(ge,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(ge,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
   // side profile extruded across the machine: shape x = forward, y = up
@@ -133,5 +155,9 @@ export function attachLamp(a){const g=new T.Group(),p=a.def.meta.pts.lamp,b=a.de
 const std=(c,r=.5,m=.2)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 /** guard's long torch, held in the right hand */
 export function attachTorch(a){const g=new T.Group(),k=std(0x1b1d20,.45,.6),s=std(0x9aa0a6,.3,.9);const add=(r1,r2,h,z,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,18).rotateX(Math.PI/2),m);o.position.z=z;g.add(o)};add(.019,.019,.22,0,k);add(.034,.021,.06,.14,k);add(.036,.036,.012,.174,s);const l=new T.Mesh(new T.CircleGeometry(.031,20),new T.MeshBasicMaterial({color:0xeaf4ff}));l.position.z=.181;g.add(l);g.position.set(0,-.085,.03);g.rotation.x=1.15;a.b[B.handR].add(g);a.torch=g;return g}
-/** the found phone */
-export function attachPhone(a){const g=new T.Group(),b=new T.Mesh(new T.BoxGeometry(.074,.152,.009),std(0x0c0e10,.35,.5)),s=new T.Mesh(new T.PlaneGeometry(.066,.142),new T.MeshBasicMaterial({color:0x9cc3d6}));s.position.z=-.0052;s.rotation.y=Math.PI;const f=new T.Mesh(new T.CircleGeometry(.007,12),new T.MeshBasicMaterial({color:0xffffff}));f.position.set(.02,.058,.0052);g.add(b,s,f);g.position.set(.0,-.10,.035);g.rotation.x=1.45;a.b[B.handR].add(g);a.phone=g;return g}
+/** the found phone. In the hand it stands upright: the screen looks at the one who holds it, the light on the back shines ahead */
+let scrT;const screenPic=()=>{if(scrT)return scrT;const c=document.createElement('canvas');c.width=128;c.height=256;const g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,256);q.addColorStop(0,'#cfeaf5');q.addColorStop(1,'#7fb4cc');g.fillStyle=q;g.fillRect(0,0,128,256);g.fillStyle='#17333f';g.beginPath();g.moveTo(40,78);g.lineTo(88,78);g.lineTo(80,112);g.lineTo(80,186);g.lineTo(48,186);g.lineTo(48,112);g.closePath();g.fill();g.fillStyle='#fff7cf';g.beginPath();g.moveTo(40,70);g.lineTo(88,70);g.lineTo(108,30);g.lineTo(20,30);g.closePath();g.fill();g.fillStyle='#fff';g.beginPath();g.arc(64,140,7,0,7);g.fill();scrT=new T.CanvasTexture(c);scrT.colorSpace=T.SRGBColorSpace;return scrT};
+let glowT;export const glowPic=()=>{if(glowT)return glowT;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.16,'rgba(236,244,255,.62)');q.addColorStop(.45,'rgba(200,222,255,.16)');q.addColorStop(1,'rgba(180,205,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);glowT=new T.CanvasTexture(c);return glowT};
+export function attachPhone(a){const g=new T.Group(),W=.084,H=.172,b=new T.Mesh(new T.BoxGeometry(W,H,.010),std(0x0c0e10,.35,.5)),s=new T.Mesh(new T.PlaneGeometry(W-.007,H-.010),new T.MeshBasicMaterial({map:screenPic()}));s.position.z=-.0054;s.rotation.y=Math.PI;const f=new T.Mesh(new T.CircleGeometry(.009,14),new T.MeshBasicMaterial({color:0xffffff}));f.position.set(.022,.064,.0056);
+  const rim=new T.Mesh(new T.BoxGeometry(W+.004,H+.004,.0072),new T.MeshBasicMaterial({color:0x8fb9cb}));const halo=new T.Sprite(new T.SpriteMaterial({map:glowPic(),blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));halo.scale.set(.42,.42,1);halo.position.set(.022,.064,.03);
+  g.add(b,s,f,rim,halo);g.position.set(.020,-.098,.026);g.rotation.set(Math.PI/2,0,0);a.b[B.handR].add(g);a.phone=g;g.led=f;g.halo=halo;return g}

@@ -12,7 +12,9 @@ const L={x:0,y:0,z:0,r:0};export const listen=(p,yaw)=>{L.x=p.x;L.y=p.y;L.z=p.z;
 export function place(p,ref=3,max=26){if(!p)return{g:1,pan:0,lp:18000};const dx=p.x-L.x,dy=(p.y||0)-L.y,dz=p.z-L.z,d=Math.hypot(dx,dy*2.2,dz);if(d>max)return{g:0,pan:0,lp:800};const g=Math.min(1,ref/(ref+Math.max(0,d-1)))*Math.min(1,(max-d)/6),c=Math.cos(L.r),s=Math.sin(L.r),rx=(dx*c-dz*s)/Math.max(.8,Math.hypot(dx,dz));return{g,pan:Math.max(-.9,Math.min(.9,-rx*.9)),lp:Math.abs(dy)>2?900+4000/(1+d*.3):18000/(1+d*.12)}}
 function out(p,ref,max,g0=1){const q=place(p,ref,max);if(q.g<.004)return null;const g=C.createGain(),n=C.createStereoPanner?C.createStereoPanner():null,f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=q.lp;g.gain.value=q.g*g0;g.connect(f);if(n){n.pan.value=q.pan;f.connect(n);n.connect(fx)}else f.connect(fx);return g}
 export function play(k,p,o={}){if(!C)return null;if(!buf[k]){wait[k]&&!o.once&&wait[k].then(()=>play(k,p,{...o,once:1}));return null}const g=o.music?C.createGain():out(p,o.ref||4,o.max||34,o.g||1);if(!g)return null;if(o.music){g.gain.value=0;g.gain.linearRampToValueAtTime(o.g||1,C.currentTime+(o.fade||1.5));g.connect(mus)}const s=C.createBufferSource();s.buffer=buf[k];s.loop=!!o.loop;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,o.at||0);if(o.len)s.stop(C.currentTime+o.len);return{s,g,stop(t=.6){try{g.gain.cancelScheduledValues(C.currentTime);g.gain.setTargetAtTime(0,C.currentTime,t/3);s.stop(C.currentTime+t*1.4)}catch(e){}}}}
-let cur=null,curK='';export function music(k,g=1,fade=2){if(!C||curK===k)return;if(cur)cur.stop(fade);cur=null;curK=k;if(!k)return;const go=()=>{if(curK===k&&!cur)cur=play(k,null,{music:1,loop:1,g,fade})};buf[k]?go():wait[k]&&wait[k].then(go)}
+let cur=null,curK='';export function music(k,g=1,fade=2){if(!C||curK===k)return;if(cur)cur.stop(fade);cur=null;curK=k;if(!k)return;const go=()=>{if(curK===k&&!cur){cur=play(k,null,{music:1,loop:1,g,fade});if(cur){cur.mg=g;cur.t0=C.currentTime+fade+.5}}};buf[k]?go():wait[k]&&wait[k].then(go)}
+/** the later the night, the faster and louder the same music: v = 0..1 */
+export const push=v=>{if(!C||!cur||!cur.s||curK!=='explore'||C.currentTime<(cur.t0||0))return;const t=C.currentTime;cur.s.playbackRate.setTargetAtTime(1+.075*v,t,2);if(cur.mg!=null)cur.g.gain.setTargetAtTime(cur.mg*(1+.45*v),t,2)};
 /** waits until sounds are there, but never longer than ms */
 export const ready=(ks,ms=6000)=>C?Promise.race([Promise.all(ks.map(k=>wait[k])),new Promise(r=>setTimeout(r,ms))]):Promise.resolve();
 /** one spoken line; answers how long it is */
@@ -66,6 +68,10 @@ export const S={
  clap(p){const o=out(p,8,40,.8);if(!o)return;for(let i=0;i<9;i++){const t=T(i*.24+Math.random()*.03);hiss(o,1500,1.1,.002,.05,1,'bandpass',900,t);hiss(o,700,.8,.004,.16,.22,'bandpass',null,t)}for(let i=0;i<46;i++)hiss(o,1100+Math.random()*900,1,.003,.05,.10+.10*(i/46),'bandpass',null,T(1.1+Math.random()*2.3))},
  /** four notes before an announcement */
  chime(p){const o=out(p,12,60,.55);if(!o)return;[[660,0],[554,.42],[440,.84],[330,1.26]].forEach(([f,t])=>{for(const[m,v]of[[1,.5],[2.01,.18],[3.02,.07]])tone(o,f*m,.006,.95,v,'sine',null,T(t))})},
+ /** a door that breaks */
+ smash(p){const o=out(p,11,60,1);if(!o)return;for(const[t,v]of[[0,1],[.34,.85],[.62,1.1]]){tone(o,120,.002,.26,1*v,'sine',38,T(t));hiss(o,420,.7,.002,.22,1*v,'lowpass',160,T(t));for(let i=0;i<5;i++)hiss(o,900+Math.random()*2600,2.5,.001,.03+Math.random()*.06,.55*v,'bandpass',null,T(t+.01+Math.random()*.10))}for(let i=0;i<9;i++)tone(o,260+Math.random()*420,.001,.05,.35,'triangle',150,T(.70+Math.random()*.55))},
+ /** thunder: a crack, then it rolls away */
+ boom(v=1){const o=out(null);hiss(o,900,.6,.004,.35,.7*v,'lowpass',220);hiss(o,120,.7,.03,2.6,1.0*v,'lowpass',60,T(.05));hiss(o,70,.7,.5,3.2,.7*v,'lowpass',45,T(.5));tone(o,42,.02,2.2,.5*v,'sine',28)},
  /** the long iron gate on its rail */
  gate(p){const o=out(p,9,60,.9);if(!o)return;hiss(o,210,1.2,.25,2.6,.9,'bandpass',150);for(let i=0;i<16;i++)hiss(o,1700+Math.random()*900,9,.004,.09,.5,'bandpass',null,T(.1+i*.16+Math.random()*.04));tone(o,74,.02,.5,1,'sine',44,T(2.55));hiss(o,900,1,.003,.18,.9,'bandpass',300,T(2.55))},
  ring(p){const o=out(p,5,26,.4);if(!o)return;for(let r=0;r<2;r++)for(let i=0;i<10;i++)tone(o,i%2?1320:1056,.004,.055,.5,'triangle',null,T(r*1.1+i*.06))},
