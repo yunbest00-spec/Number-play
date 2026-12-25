@@ -1,0 +1,5 @@
+# time to draw one picture (software renderer: only the comparison counts)
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+await g.evaluate("""()=>{const G=__G;G.UI.first(0);G.manual=1;G.save.named=1;G.save.intro=1;G.save.tut=1;G.save.seen=new Proxy({},{get:()=>1,set:()=>true});G.pick=['g_cook','g_mask','g_curtain','g_leg','g_lift','g_plaster','g_tag','g_runner'];G.begin(true)}""")
+await g.wait_for_function("__G.mode==='play'",timeout=90000)
+print(await g.evaluate("""()=>{const G=__G,P=G.P,R=G.R,gl=R.getContext(),px=new Uint8Array(4),one=()=>{const t=performance.now();G.frame(.02);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);return performance.now()-t},med=n=>{const a=[];for(let i=0;i<n;i++)a.push(one());a.sort((x,y)=>x-y);return Math.round(a[n>>1])};G.grace=999;G.stalker.sleep();G.stalker.wk=0;Object.assign(P.p,{x:20,y:0,z:36.4});P.cy=Math.PI/2;P.pv=null;const o={};med(4);o.stand=med(12);o.calls=R.info.render.calls;G.api.light(true);med(3);o.light=med(12);G.stalker.wake({x:24,y:0,z:36.6});med(3);o.withHim=med(12);o.tris=R.info.render.triangles;return o}"""))

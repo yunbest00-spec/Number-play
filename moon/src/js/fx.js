@@ -1,0 +1,26 @@
+// Small things in the air: breath in the cold, dust in the light of a lamp, the light of somebody who may go home.
+import*as T from'three';
+const soft=(()=>{let t;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,1,32,32,31);q.addColorStop(0,'rgba(255,255,255,.85)');q.addColorStop(.35,'rgba(255,255,255,.42)');q.addColorStop(.7,'rgba(255,255,255,.10)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return t=new T.CanvasTexture(c)}})();
+/** breath that can be seen. puff(where, direction, strength) */
+export class Breath{
+ constructor(scene,n=10){this.g=new T.Group();scene.add(this.g);this.p=Array.from({length:n},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:soft(),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,color:0xb9c8d6,fog:false}));s.visible=false;s.t=9;this.g.add(s);return s})}
+ puff(p,d,k=1){for(let i=0;i<2;i++){const s=this.p.reduce((a,b)=>b.t>a.t?b:a);s.t=-i*.10;s.k=k*(i?.7:1);s.position.copy(p);s.v=[d.x*(.34+.10*i)+(Math.random()-.5)*.05,d.y*.2+.045+Math.random()*.03,d.z*(.34+.10*i)+(Math.random()-.5)*.05];s.material.rotation=Math.random()*6.28}}
+ update(dt,lit=1){for(const s of this.p){if(s.t>1.9){s.visible=false;continue}s.t+=dt;if(s.t<0)continue;s.visible=true;const u=s.t/1.9,e=Math.exp(-dt*1.5);s.v[0]*=e;s.v[2]*=e;s.position.x+=s.v[0]*dt;s.position.y+=s.v[1]*dt;s.position.z+=s.v[2]*dt;const z=.045+.23*Math.sqrt(Math.max(0,u));s.scale.set(z,z*.86,1);s.material.opacity=.115*s.k*lit*Math.min(1,u*9)*(1-u)*(1-u)}}
+ dispose(){this.g.parent&&this.g.parent.remove(this.g);for(const s of this.p)s.material.dispose()}}
+/** where the mouth of a figure is, and where it blows */
+const M=new T.Vector3(),D=new T.Vector3(),Q=new T.Quaternion();
+export function mouth(a){const h=a.b[4];h.updateWorldMatrix(true,false);M.set(0,.018,.125).applyMatrix4(h.matrixWorld);h.getWorldQuaternion(Q);D.set(0,-.12,1).applyQuaternion(Q);return[M,D]}
+/** dust that can only be seen where a lamp shines: p = lamp, d = its direction, both in the world */
+export class Dust{
+ constructor(scene,n=150){const g=new T.BufferGeometry(),p=new Float32Array(n*3),r=new Float32Array(n);for(let i=0;i<n*3;i++)p[i]=Math.random();for(let i=0;i<n;i++)r[i]=Math.random();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('aR',new T.BufferAttribute(r,1));
+  this.u={uT:{value:0},uC:{value:new T.Vector3()},uL:{value:new T.Vector3()},uD:{value:new T.Vector3(0,0,1)},uI:{value:0},uH:{value:400},uCol:{value:new T.Color(0xe6f0ff)}};
+  this.m=new T.Points(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`uniform float uT,uI,uH;uniform vec3 uC,uL,uD;attribute float aR;varying float vA;
+void main(){const float S=5.;vec3 q=position*S+vec3(sin(uT*.23+aR*40.)*.20+uT*.016,sin(uT*.31+aR*71.)*.13-uT*.010*(aR+.3),cos(uT*.19+aR*23.)*.20);q=mod(q-uC,S)-S*.5;vec3 w=uC+q,l=w-uL;float d=length(l),c=dot(l/max(d,.01),uD);
+vA=uI*smoothstep(.885,.972,c)*smoothstep(.22,.6,d)*(1.-smoothstep(3.0,4.8,d))*(.35+.65*aR)*(.75+.25*sin(uT*1.7+aR*60.));vec4 v=viewMatrix*vec4(w,1.);vA*=smoothstep(.35,.8,-v.z);gl_Position=projectionMatrix*v;gl_PointSize=vA<.004?0.:clamp(uH*(.0050+.0062*aR)/max(.3,-v.z),1.,9.);}`,fragmentShader:`uniform vec3 uCol;varying float vA;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol*vA*1.5*smoothstep(.5,.08,r),1.);}`}));this.m.frustumCulled=false;this.m.visible=false;scene.add(this.m)}
+ update(t,cam,p,d,on,h){this.m.visible=on>0;if(!on)return;const u=this.u;u.uT.value=t;u.uC.value.copy(cam);u.uL.value.copy(p);u.uD.value.copy(d).normalize();u.uI.value=on;u.uH.value=h}}
+/** sparks that rise from somebody who goes home */
+export class Motes{
+ constructor(scene,p,h=1.5,n=70,col=0xffe2a8){const g=new T.BufferGeometry(),a=new Float32Array(n*3),r=new Float32Array(n);for(let i=0;i<n;i++){const q=Math.random()*6.28,l=Math.sqrt(Math.random())*.24;a[i*3]=Math.cos(q)*l;a[i*3+1]=Math.random()*h;a[i*3+2]=Math.sin(q)*l;r[i]=Math.random()}g.setAttribute('position',new T.BufferAttribute(a,3));g.setAttribute('aR',new T.BufferAttribute(r,1));this.u={uT:{value:0},uH:{value:400},uCol:{value:new T.Color(col)}};
+  this.m=new T.Points(g,new T.ShaderMaterial({uniforms:this.u,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`uniform float uT,uH;attribute float aR;varying float vA;void main(){float t=uT-aR*1.1-position.y*.35;vec3 p=position;float k=max(0.,t);p.y+=k*k*.16+k*.10;p.x+=sin(k*2.1+aR*30.)*.07*k;p.z+=cos(k*1.7+aR*50.)*.07*k;vA=smoothstep(0.,.35,t)*(1.-smoothstep(1.3,2.6,t))*(.5+.5*sin(uT*9.+aR*80.)*.5+.25);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=vA<.01?0.:clamp(uH*(.010+.013*aR)/max(.3,-v.z),1.,16.);}`,fragmentShader:`uniform vec3 uCol;varying float vA;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(uCol*vA*(smoothstep(.5,.0,r)*.55+smoothstep(.16,.02,r)),1.);}`}));this.m.position.copy(p);this.m.frustumCulled=false;scene.add(this.m)}
+ update(dt,h){this.u.uT.value+=dt;this.u.uH.value=h}
+ dispose(){this.m.parent&&this.m.parent.remove(this.m);this.m.geometry.dispose();this.m.material.dispose()}}

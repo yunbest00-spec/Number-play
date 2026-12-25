@@ -12,6 +12,18 @@ if __name__=='__main__':
     F('ready','139_03',.3,7.8)     # bent knees, listening
     F('fear','79_73',1.6,5.6)
     F('huddle','139_09',5.42,6.38,fade=8)   # ducked right down, the arms before the face
+    # what she does with what she feels
+    C('creep',['142_16'],6,turn=.7,tol=.45)                 # walks in fear: shoulders up, hands before her
+    F('cold','79_68',2.1,8.2)               # arms round herself, rubbing
+    F('pant','140_01',4.75,6.75)            # hands on the knees, out of breath
+    F('gasp','80_45',2.6,6.6)               # one hand before the mouth
+    F('weep','79_72',1.9,5.3)               # the face in both hands
+    F('giggle','80_44',1.2,6.2)             # holds her belly with laughter
+    F('talk','19_08',1.0,6.4)
+    F('argue','80_48',3.2,6.5)
+    F('upset','79_74',3.3,6.7)
+    F('ear','79_36',1.95,3.35)              # a phone at the right ear
+    F('wave','111_37',.25,1.95)
     # the stalker
     C('hulk',['17_08','17_09'],8,turn=.35)
     C('stern',['104_30'],6,turn=.9)
@@ -26,4 +38,7 @@ if __name__=='__main__':
     def E(n,nm,a,b,by='hips',ky=True):
         o=retarget(nm,31,by=by);y=o['yaw'];y=np.full_like(y,y[int(a*30)]) if ky else y;L,off=pose(o,y,91 if o['n']>91 else o['n']|1);i,j=int(a*30),min(int(b*30),o['n']);put(n,cont(L[i:j].copy()),off[i:j].copy(),legs=1,once=1)
     E('rise','140_01',.4,5.5,by='spine')
+    E('wake','139_16',.7,4.1,by='spine')    # from the floor to her feet
+    E('poke','139_07',.55,3.35)             # down to the floor for something, and up
+    E('curtsy','113_02',.15,2.75)
     write('/home/claude/game/bk/mo.bin')

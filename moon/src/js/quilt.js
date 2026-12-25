@@ -11,7 +11,7 @@ export function quilt(){const root=new T.Group(),body=new T.Group();root.add(bod
  const a={root,meshes:[mesh],mats:{cloth:m},b,part:{},t:Math.random()*9,up:0,face:0,step:0,clear(){},own:1};
  // the hidden shape: radius at a height share v (0 top, 1 hem)
  const R=v=>{const h=1-v;return v<.16?Math.sqrt(Math.max(0,1-((.16-v)/.16)**2))*.150:v<.25?.150-.026*sm(.15,.25,v):.124+(.255-.124)*sm(.23,.36,v)+(.41-.255)*sm(.36,1,v)};
- a.anim=(dt,st)=>{a.t+=dt;const t=a.t,want=st==='idle'?0:1;a.up+=Math.sign(want-a.up)*Math.min(Math.abs(want-a.up),dt*(want?.55:2));const u=a.up,e=u*u*(3-2*u),br=(Math.sin(t*2.3)+1)/2;a.face=st==='attack'?1:br**1.5;const F=a.face*(.35+.65*e)+.0;
+ a.anim=(dt,st)=>{a.t+=dt;const t=a.t,want=st==='idle'?0:1;a.up+=Math.sign(want-a.up)*Math.min(Math.abs(want-a.up),dt*(want?.55:2));const u=a.up,e=u*u*(3-2*u),br=(Math.sin(t*2.9)+1)/2;a.face=st==='attack'?1:br**1.5;const F=a.face*(.35+.65*e)+.0;
   for(let v=0;v<=NV;v++){const q=v/NV,r0=R(q),y=H*(1-q)*(1-.03*(1-e)*0),fold=sm(.30,1,q);for(let k=0;k<=NA;k++){const th=k/NA*PI*2,i=(v*(NA+1)+k)*3,s=Math.sin(th),c=Math.cos(th);let r=r0*(1+fold*(.10*Math.sin(th*7+t*1.3*e+q*3)+.07*Math.sin(th*11-t*.9*e)));let z=0,dy=0;
     // breath lifts the chest
     if(q>.28&&q<.62&&c>0)r+=.030*br*c*Math.sin((q-.28)/.34*PI);
