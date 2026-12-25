@@ -1,5 +1,5 @@
 // 톱장승: he sees what his chest lamp lights, and hears what is loud. The longer the night, the closer he keeps to the child.
-import*as T from'three';import*as L from'./level.js';import*as N from'./nav.js';import{stalkerAnim}from'./chars.js';import{setProbe}from'./world.js';import*as A from'./audio.js';import{UI}from'./ui.js';import{gaze}from'./acting.js';
+import*as T from'three';import*as L from'./level.js';import{hard}from'./chapters.js';import*as N from'./nav.js';import{stalkerAnim}from'./chars.js';import{setProbe}from'./world.js';import*as A from'./audio.js';import{UI}from'./ui.js';import{gaze}from'./acting.js';
 const S=A.S,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),hyp=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)+Math.abs(a.y-b.y)*2.2;
 /** half opening of his lamp; what it lights up is what he can see */
 export const CONE=.78;
@@ -20,6 +20,12 @@ export class Stalker{
  range(low,ch){const G=this.G,lit=G.light||G.phone,hot=this.heat;return((low?ch?12:lit?10.2:6.6:ch?17:lit?14.8:10)+hot*(low?.8:2.6))*(this.easy>0&&!ch?.72:1)+(this.fu>0?low?1.5:3:0)}
  /** nothing in between. He looks over desks and tables, but not at a child who is down behind them */
  open(low){const P=this.G.P;if(low&&N.shield(this.p,P.p))return false;return N.sees({x:this.p.x,y:this.p.y+1.65,z:this.p.z},{x:P.p.x,y:P.p.y+(low?P.flat>.25?.44:.56:1.12),z:P.p.z},null,low)}
+ /** light in the dark. 1. her beam falls on him, from whatever side; 2. he looks along the corridor and sees the lamp itself; 3. he sees the bright patch she throws on a wall.
+  * Answers how strongly he notices it; gp = the place he goes to */
+ glare(){const G=this.G,P=G.P,t=G.torch;this.gp=null;if(!G.light||!t||G.mode!=='play'||G.grace>0||P.hide||G.ride)return 0;const o=t.position,d=this.gd=this.gd||new T.Vector3(),e=this.ge=this.ge||{x:0,y:0,z:0};d.copy(t.target.position).sub(o).normalize();e.x=this.p.x;e.y=this.p.y+1.45;e.z=this.p.z;const x=e.x-o.x,y=e.y-o.y,z=e.z-o.z,l=Math.hypot(x,y,z);
+  if(l<17&&(x*d.x+y*d.y+z*d.z)/Math.max(.01,l)>(l<4?.88:.945)&&N.sees(o,e)){this.gp=P.p;return l<9?3.2:2.2}if(this.easy>0)return 0;
+  const a=Math.abs(wrap(Math.atan2(-x,-z)-this.yaw));if(l<21&&a<1.10&&N.sees(e,o)){this.gp=P.p;return l<14?1.4:.75}
+  const m=N.ray(o,d,13);if(m<12.9){const q={x:o.x+d.x*(m-.15),y:o.y+d.y*(m-.15),z:o.z+d.z*(m-.15)},u=q.x-this.p.x,v=q.z-this.p.z,k=Math.hypot(u,v);if(k<9.5&&Math.abs(q.y-this.p.y-1.1)<2.2&&Math.abs(wrap(Math.atan2(u,v)-this.yaw))<CONE+.30&&N.sees(e,q)){this.gp=N.snap({x:q.x,y:this.p.y,z:q.z})||P.p;return 1.15}}return 0}
  /** what the lamp shows him */
  sight(){const G=this.G,P=G.P,d=hyp(P.p,this.p),low=P.mode==='crouch',ch=this.st==='chase';this.sh=null;if(G.grace>0||d>21||P.hide)return 0;const a=Math.abs(wrap(Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z)-this.yaw));
   // behind a cabinet only the light in her hand can give her away
@@ -33,6 +39,10 @@ export class Stalker{
  loom(b){return{loom:1,b,t:'low',x:(b.x0+b.x1)/2,y:b.y0,z:(b.z0+b.z1)/2,h:b.y1-b.y0}}
  lows(p,r,n){return N.LOW.filter(b=>Math.abs(b.y0-p.y)<.3&&b.y1-b.y0>.8&&!b.cur).map(b=>[Math.hypot((b.x0+b.x1)/2-p.x,(b.z0+b.z1)/2-p.z),b]).filter(q=>q[0]<r).sort((a,b)=>a[0]-b[0]).slice(0,n).map(q=>this.loom(q[1]))}
  update(dt){const G=this.G,P=G.P,a=this.a;if(!this.on)return;this.t+=dt;if(this.fu>0)this.fu-=dt;if(this.easy>0)this.easy-=dt;if(this.over>0)this.over-=dt;const s=G.mode==='play'?this.sight():0,d=hyp(P.p,this.p),hot=this.heat;this.see=Math.max(0,Math.min(1,this.see+(s?s*dt:-dt*.45)));if(s){this.last={...P.p};this.lt=(this.G.t0*1000)}
+  // a light that is not his own
+  if((this.gk=(this.gk||0)-dt)<=0){this.gk=.08;this.gv=this.glare()}this.gl=Math.max(0,Math.min(1,(this.gl||0)+(this.gv?this.gv*dt:-dt*.7)));
+  if(this.gl>=.5&&this.gp&&this.st!=='chase'&&this.st!=='peek'&&!(this.reel>0)&&(this.gn=(this.gn||0)-dt)<=0){this.gn=.7;const q=N.snap(this.gp)||this.gp,first=this.st!=='check'||!this.lit;this.st='check';this.lure=false;this.lit=1;this.goal=q;this.t=0;this.route(q);if(first&&!(this.gt_>G.t0)){this.gt_=G.t0+7;UI.ear('<b>톱장승이 불빛을 봤다</b>',1);setTimeout(()=>UI.ear('',0),2600);A.play('laugh',this.p,{g:.9,ref:9,max:48});G.shake=Math.max(G.shake,.16);G.glared&&G.glared()}}
+  if(this.lit&&this.gv>1.3&&this.st==='check')this.yaw+=wrap(Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z)-this.yaw)*Math.min(1,dt*6);if(this.st!=='check')this.lit=0;
   let sp=0,look='patrol';
   if(this.see>=.62&&this.st!=='chase'){const long=G.t0-(this.lc??-99)>13;this.st='chase';this.t=0;this.path=[];this.todo=[];this.beat=long&&d>4.2?.62:0;this.run=0;A.play('laugh',this.p,{g:1,ref:12,max:50});S.sting(.9);G.shake=Math.max(G.shake,.38);if(long&&d>3.4&&G.meet&&G.meet())return;UI.sub('들켰다! <b>숨거나 멀리 달아나자</b>',2600);A.music('explore',1.0)}
   // in his rage he keeps coming to where she is
@@ -41,7 +51,7 @@ export class Stalker{
    this.reel-=dt;look='over';this.path=[];const k=1.45-this.reel;this.yaw+=dt*(k<.55?4.6:k<.95?.7:0)*this.rd;if(this.reel<=0)this.rp=0}
   else if(this.st==='chase'&&this.beat>0&&!P.hide){ // for the blink of an eye he only looks: the head snaps round, the saw goes up and howls
    this.lc=G.t0;this.beat-=dt;this.run=1.5;look='spot';this.path=[];this.yaw+=wrap(Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z)-this.yaw)*Math.min(1,dt*11)}
-  else if(this.st==='chase'){this.lc=G.t0;sp=3.58+.04*(L.ZID-1)+.24*hot+(this.fu>0?.08:0);if(this.run>0){this.run-=dt;sp*=1.16}look='chase';const seen=(this.G.t0*1000)-(this.lt||0);if(P.hide){if(P.hideSeen){const f=this.front(P.hide);if(Math.hypot(f.x-this.p.x,f.z-this.p.z)<.7&&Math.abs(f.y-this.p.y)<1)return G.caught('saw');this.to(f,dt)}else{this.lose(G.t0*1000-(this.lt||0)<2600?P.hide:null)}}
+  else if(this.st==='chase'){this.lc=G.t0;sp=3.58+.04*hard(L.ZID)+.24*hot+(this.fu>0?.08:0);if(this.run>0){this.run-=dt;sp*=1.16}look='chase';const seen=(this.G.t0*1000)-(this.lt||0);if(P.hide){if(P.hideSeen){const f=this.front(P.hide);if(Math.hypot(f.x-this.p.x,f.z-this.p.z)<.7&&Math.abs(f.y-this.p.y)<1)return G.caught('saw');this.to(f,dt)}else{this.lose(G.t0*1000-(this.lt||0)<2600?P.hide:null)}}
    else if((d>17&&seen>1800)||seen>6400)this.lose();else if(this.sh&&seen>430&&d>1.35)this.lose(null,this.sh);else{const q=seen<3000?P.p:this.last;if(s&&Math.abs(P.p.y-this.p.y)<.1&&N.straight(this.p,P.p))this.path=[{...P.p}];else this.to(q,dt)}
    if(d<.98&&Math.abs(P.p.y-this.p.y)<1&&!P.hide&&G.mode==='play'&&G.grace<=0){if(P.mode!=='crouch'||this.over>0)return G.caught('saw');this.swing()}}
   else if(this.st==='check'){sp=this.fu>0?3.0:this.lure?2.65:2.45;if(!this.path.length){this.st='search';this.t=0;this.wait=1.1;this.home={...this.p};this.todo=this.near(this.p,6,1+(hot>.35?1:0));if(this.sh&&Math.random()<.7)this.todo.unshift(this.loom(this.sh));else if(Math.random()<.45)this.todo.unshift(...this.lows(this.p,5,1));this.span=(this.lure?7:8.5)+this.todo.length*4.5}}
@@ -74,7 +84,7 @@ export class Stalker{
  /** where he stands to look into it: a step back when there is room, so that his face can be seen from inside */
  stand(h){if(h.loom){const b=h.b,P=this.G.P.p,on=N.shield(this.p,P)===b,cl=(v,a,c)=>Math.max(a,Math.min(c,v)),x=cl(on?P.x:h.x,b.x0+.18,b.x1-.18),z=cl(on?P.z:h.z,b.z0+.18,b.z1-.18);let r=null,m=1e9;for(const q of[[x,b.z0-.42],[x,b.z1+.42],[b.x0-.42,z],[b.x1+.42,z]]){const s=N.snap({x:q[0],y:h.y,z:q[1]});if(!s||Math.hypot(s.x-q[0],s.z-q[1])>.36||Math.abs(s.y-h.y)>.1||Math.hypot(s.x-P.x,s.z-P.z)<.95)continue;const d=hyp(s,this.p);if(d<m){m=d;r=s}}return r||{...this.p}}const f=this.front(h),l=Math.hypot(f.x-h.x,f.z-h.z)||1,q={x:f.x+(f.x-h.x)/l*.74,y:f.y,z:f.z+(f.z-h.z)/l*.74},s=N.snap(q);return s&&Math.hypot(s.x-q.x,s.z-q.z)<.35&&Math.abs(s.y-f.y)<.1&&N.straight(s,f)?s:f}
  /** patrol points lean towards the child, more and more, but he does not know where the child is */
- pick(){const P=this.G.P.p,hot=this.heat,c=[];for(let i=0;i<26&&c.length<7;i++){const q=N.randomSpot(Math.random,q=>{const r=L.roomOf(q);return r&&r!=='lift'&&r!=='road'&&!['nurse','art','empty','wc1','wc2','wc3','wc4','wc5','coun','terr','music','council'].includes(r)||Math.random()<.25+.3*hot});if(!q)break;const d=hyp(q,P),me=hyp(q,this.p);if(me>6&&me<36&&d>(this.easy>0?15:4.5))c.push([d,q])}if(!c.length)return{x:L.WAKE[0][0],y:L.WAKE[0][1],z:L.WAKE[0][2]};c.sort((a,b)=>a[0]-b[0]);return(Math.random()<.42+.45*hot&&!(this.easy>0)?c[0]:c[Math.random()*c.length|0])[1]}
+ pick(){const P=this.G.P.p,hot=this.heat,c=[];for(let i=0;i<26&&c.length<7;i++){const q=N.randomSpot(Math.random,q=>{const r=L.roomOf(q);return r&&r!=='lift'&&r!=='road'&&!['nurse','art','empty','wc1','wc2','wc3','wc4','wc5','coun','terr','music','council'].includes(r)&&!/^(\d{3}|n[abk])[msbvh]$/.test(r)||Math.random()<.25+.3*hot});if(!q)break;const d=hyp(q,P),me=hyp(q,this.p);if(me>6&&me<36&&d>(this.easy>0?15:4.5))c.push([d,q])}if(!c.length)return{x:L.WAKE[0][0],y:L.WAKE[0][1],z:L.WAKE[0][2]};c.sort((a,b)=>a[0]-b[0]);return(Math.random()<.42+.45*hot&&!(this.easy>0)?c[0]:c[Math.random()*c.length|0])[1]}
  /** true while a closed door is being pushed open */
  door(x,z,dt){for(const w of this.G.W.doors){const d=w.d,cx=d.ax==='x'?d.p:d.c,cz=d.ax==='x'?d.c:d.p;if(Math.abs(d.y-this.p.y)>1||w.open>.6||d.lift)continue;const l=Math.hypot(cx-this.p.x,cz-this.p.z);if(l<1.25&&((cx-this.p.x)*x+(cz-this.p.z)*z)>0){if(!w.want){w.want=1;w.slow=0;S.door({x:cx,y:d.y,z:cz});S.thud({x:cx,y:d.y,z:cz})}return true}}return false}
 }

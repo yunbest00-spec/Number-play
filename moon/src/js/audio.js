@@ -4,8 +4,11 @@ export const vol={music:.8,fx:1};
 export function unlock(){if(!C){C=new(window.AudioContext||window.webkitAudioContext)();const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;master=C.createGain();master.gain.value=muted?0:1;// loud moments are rounded off instead of being cut
   const pg=C.createGain(),ws=C.createWaveShaper(),cu=new Float32Array(1025);pg.gain.value=1/1.6;for(let i=0;i<1025;i++){const u=(i/512-1)*1.6,a=Math.abs(u),k=.66;cu[i]=Math.sign(u)*(a<k?a:k+(.985-k)*(1-Math.exp(-(a-k)/(.985-k))))}ws.curve=cu;master.connect(cp).connect(pg).connect(ws).connect(C.destination);mus=C.createGain();mus.gain.value=vol.music;mus.connect(master);fx=C.createGain();fx.gain.value=vol.fx;fx.connect(master);
   const n=C.sampleRate*2,b=noiseB=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);let s=9;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1}
-  for(const k of['creak','night','voice','ritual','explore','scream','laugh','saw','stop','keys','hunt','voice2'])wait[k]=fetch(V(`./snd/${k}.mp3`)).then(r=>r.arrayBuffer()).then(a=>C.decodeAudioData(a)).then(b=>buf[k]=b).catch(()=>null)}
+  for(const k of['creak','night','voice','ritual','explore','scream','laugh','saw','stop','keys','hunt','voice2'])get(k);if(chn)chapter(chn)}
  if(C.state==='suspended')C.resume();try{window.speechSynthesis&&window.speechSynthesis.getVoices()}catch(e){}return C}
+const get=k=>wait[k]=fetch(V(`./snd/${k}.mp3`)).then(r=>r.arrayBuffer()).then(a=>C.decodeAudioData(a)).then(b=>{if(wait[k])buf[k]=b;return b}).catch(()=>{delete wait[k];return null});
+/** the voices of a later chapter come with it, those of the others are let go */
+let chn=0;export function chapter(n){chn=n;if(!C)return;for(const k of[2,3,4]){const f='voice'+(k+1);if(k===n){if(!wait[f])get(f)}else if(wait[f]){delete wait[f];delete buf[f]}}}
 export const mute=v=>{muted=v;if(master)master.gain.setTargetAtTime(v?0:1,C.currentTime,.05)};
 export const setVol=(k,v)=>{vol[k]=v;const g=k==='music'?mus:fx;if(g)g.gain.setTargetAtTime(v,C.currentTime,.05)};
 // listener: position and facing, for left/right and distance
@@ -24,7 +27,7 @@ export const raw=()=>({C,mus,buf});
 /** waits until sounds are there, but never longer than ms */
 export const ready=(ks,ms=6000)=>C?Promise.race([Promise.all(ks.map(k=>wait[k])),new Promise(r=>setTimeout(r,ms))]):Promise.resolve();
 /** one spoken line; answers how long it is */
-export function line(id,o={}){const q=LN[id];if(!q)return 0;const f=q[2]?'voice2':'voice';if(buf[f])play(f,o.p,{ref:o.ref||9,max:60,g:o.g||1,rate:o.rate||1,at:Math.max(0,q[0]-.02),len:q[1]/(o.rate||1)+.02});return q[1]/(o.rate||1)}
+export function line(id,o={}){const q=LN[id];if(!q)return 0;const f=['voice','voice2','voice3','voice4','voice5'][q[2]||0];if(buf[f])play(f,o.p,{ref:o.ref||9,max:60,g:o.g||1,rate:o.rate||1,at:Math.max(0,q[0]-.02),len:q[1]/(o.rate||1)+.02});return q[1]/(o.rate||1)}
 export const duck=(v,t=.3)=>mus&&mus.gain.setTargetAtTime(vol.music*v,C.currentTime,t);
 const env=(g,a,d,v=1,t=C.currentTime)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 function hiss(o,f,q,a,d,v,type='bandpass',f2,t=C.currentTime){const s=C.createBufferSource();s.buffer=noiseB;const b=C.createBiquadFilter();b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);b.Q.value=q;const g=C.createGain();env(g,a,d,v,t);s.connect(b).connect(g).connect(o);s.start(t,Math.random()*1.5);s.stop(t+a+d+.05)}
@@ -50,7 +53,17 @@ export const S={
  coin(){const o=out(null);tone(o,1568,.003,.10,.16,'triangle');tone(o,2093,.003,.22,.16,'triangle',null,T(.075))},
  snuff(){const o=out(null);tone(o,70,.004,.9,.8,'sine',30);hiss(o,200,.8,.01,.8,.5,'lowpass',80)},
  rattle(p){const o=out(p,4,20,.7);if(!o)return;for(let i=0;i<4;i++){hiss(o,900+i*160,2,.003,.06,.8,'bandpass',null,T(i*.09));tone(o,190,.003,.05,.4,'square',120,T(i*.09))}},
- bell(p){const o=out(p,9,40,.55);if(!o)return;for(let i=0;i<5;i++)for(const[f,v]of[[2100,1],[3380,.6],[5230,.35]])tone(o,f*(1+i*.004),.002,.55,v*.5,'sine',null,T(i*.13+Math.random()*.02))},
+ clink(p){const o=out(p,3,12,.30);if(!o)return;for(let i=0;i<2;i++){const f=2300+Math.random()*900;tone(o,f,.002,.16,.5,'sine',0,T(i*.13));tone(o,f*2.41,.002,.09,.22,'sine',0,T(i*.13))}},
+  /** something heavy comes out of the water */
+  splash(p,v=1){const o=out(p,4,20,.55*v);if(!o)return;hiss(o,700,.8,.03,.40,.9,'lowpass',240);hiss(o,2600,1,.02,.22,.35,'bandpass',900,T(.05));for(let i=0;i<6;i++)tone(o,420+Math.random()*700,.004,.07,.16,'sine',260,T(.16+Math.random()*.6))},
+  /** dry wood that is turned */
+  wood(p,v=1){const o=out(p,3,16,.5*v);if(!o)return;for(let i=0;i<9;i++){const t=T(i*.055+Math.random()*.02);hiss(o,900+Math.random()*700,6,.002,.028,.9,'bandpass',null,t);tone(o,170+Math.random()*60,.002,.03,.3,'square',120,t)}},
+  /** the hand bell that goes before a bier */
+  hbell(p){const o=out(p,5,26,.34);if(!o)return;for(const d of[0,.17]){tone(o,2093,.002,.55,.5,'sine',null,T(d));tone(o,3140,.002,.32,.25,'sine',null,T(d));tone(o,4710,.002,.16,.12,'sine',null,T(d))}},
+  /** a wheel that wants oil */
+  squeak(p){const o=out(p,3,17,.22);if(!o)return;tone(o,1500+Math.random()*240,.05,.16,.6,'sine',2250);tone(o,1180,.03,.12,.3,'triangle',1500,T(.26))},
+  honk(p){const o=out(p,6,40,.5);if(!o)return;for(const f of[392,494])tone(o,f,.02,.55,.4,'sawtooth',0)},
+  bell(p){const o=out(p,9,40,.55);if(!o)return;for(let i=0;i<5;i++)for(const[f,v]of[[2100,1],[3380,.6],[5230,.35]])tone(o,f*(1+i*.004),.002,.55,v*.5,'sine',null,T(i*.13+Math.random()*.02))},
  can(p){const o=out(p,8,36,.7);if(!o)return;let t=0;for(let i=0;i<6;i++){for(const f of[1450,2230,3710])tone(o,f*(.94+Math.random()*.12),.001,.09,.5,'triangle',null,T(t));hiss(o,3200,3,.001,.05,.6,'bandpass',null,T(t));t+=.10+.05*i}},
  broom(p){const o=out(p,8,34,.8);if(!o)return;for(const t of[0,.16,.27]){tone(o,320,.001,.10,.9,'triangle',210,T(t));hiss(o,1400,1.5,.001,.06,.7,'bandpass',null,T(t))}},
  glass(p){const o=out(p,8,36,.55);if(!o)return;for(let i=0;i<14;i++)tone(o,2600+Math.random()*5200,.001,.08+Math.random()*.12,.3,'sine',null,T(Math.random()*.32));hiss(o,6500,1,.001,.2,.8,'highpass')},

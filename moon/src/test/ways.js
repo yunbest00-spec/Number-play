@@ -1,0 +1,5 @@
+// what the automatic player does at the end of the parts that have no ordinary lift
+window.wayOut=async({G,z,go,step,say,P,L,In,adv,settle})=>{
+ if(z===6&&!G.lift){const o=G.ch.notes().find(n=>n.id==='a3');say('goal '+JSON.stringify(G.ch.goal()));await go({x:o.x+.9,y:o.y,z:o.z},0,.4);P.cy=Math.atan2(o.x-P.p.x,o.z-P.p.z);await step(5);const a=G.act();say('action '+(a&&a.k));if(a&&a.k==='read'){G.onAct();await adv(3);const b=document.querySelector('#dlg .btn');b&&b.click();await step(60)}say('lift '+G.lift);if(!G.lift)return true;return false}
+ if(z===7){say('way '+G.ch.way());await go({x:16.6,y:3.9,z:41},1,.4);P.cy=Math.PI;await step(6);const a=G.act();say('action '+(a&&a.k)+' at '+[P.p.x,P.p.y,P.p.z].map(v=>v.toFixed(1)));if(a&&a.k==='gate'){G.onAct();await step(40)}P.cy=Math.PI;In.y=1;In.run=1;for(let k=0;k<260&&G.mode==='play';k++)await step(1);In.y=0;In.run=0;say('out '+G.mode+' at '+[P.p.x,P.p.y,P.p.z].map(v=>v.toFixed(1)));for(let k=0;k<4200&&G.mode!=='fin'&&G.mode!=='play';k++)await adv(1,1/30,0);say('mode '+G.mode);return true}
+ return false};

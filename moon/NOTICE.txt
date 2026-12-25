@@ -9,5 +9,5 @@ MakeHuman 기본 인체와 시스템 자산(머리카락, 속눈썹) - CC0 1.0 (
 걷기, 뛰기, 기어가기 같은 몸동작 - CMU Graphics Lab Motion Capture Database (http://mocap.cs.cmu.edu)
   The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
-학교 무대, 소품, 옷, 가방, 귀신, 빛, 음악, 효과음은 이 게임을 위해 새로 만들었습니다.
-달그늘 초등학교와 등장인물은 모두 가상입니다.
+무대, 소품, 옷, 가방, 귀신, 빛, 음악, 효과음은 이 게임을 위해 새로 만들었습니다.
+이 게임에 나오는 장소와 등장인물은 모두 가상입니다.

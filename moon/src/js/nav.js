@@ -27,7 +27,7 @@ export function build(){const g=L.GRID;W=g.w;H=g.h;X0=g.x0;Z0=g.z0;N=W*H;BOX=L.b
  BW=Math.ceil(W*C/B)+3;BH=Math.ceil(H*C/B)+3;bk=Array.from({length:BW*BH},()=>[]);
  for(const b of BOX)for(let i=Math.max(0,Math.floor((b.x0-.6-X0)/B)+1);i<=Math.min(BW-1,Math.floor((b.x1+.6-X0)/B)+1);i++)for(let j=Math.max(0,Math.floor((b.z0-.6-Z0)/B)+1);j<=Math.min(BH-1,Math.floor((b.z1+.6-Z0)/B)+1);j++)bk[j*BW+i].push(b);
  // where a look upwards is not stopped by a ceiling
- CO=[...L.HOLES,...L.USTAIR.map(t=>t.dir?[t.ox+1,t.oz-t.w/2,t.ox+t.d,t.oz+t.w/2]:[t.ox-t.w/2,t.oz+1,t.ox+t.w/2,t.oz+t.d]),...L.RECTS.filter(r=>r[1]==='terr').map(r=>r.slice(2)),...(L.SOLO?L.HOLES0:[])];
+ CO=[...L.HOLES,...L.USTAIR.map(t=>t.dir?[t.ox+1,t.oz-t.w/2,t.ox+t.d,t.oz+t.w/2]:[t.ox-t.w/2,t.oz+1,t.ox+t.w/2,t.oz+t.d]),...L.open().map(r=>r.slice(2)),...(L.SOLO?L.HOLES0:[])];
  HT=[new Float32Array(N).fill(NaN),new Float32Array(N).fill(NaN)];
  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=X0+(i+.5)*C,z=Z0+(j+.5)*C;for(const[l,r,f]of L.SURF)if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3]){const h=f(x,z),a=HT[l],k=j*W+i;if(!(a[k]>=h))a[k]=h}
   for(let l=0;l<2;l++){const k=j*W+i,h=HT[l][k];if(h!==h)continue;for(const b of near(x,z))if(b.y1>h+.35&&b.y0<h+1.5&&x>b.x0-.33&&x<b.x1+.33&&z>b.z0-.33&&z<b.z1+.33){HT[l][k]=NaN;break}}}

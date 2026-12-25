@@ -1,12 +1,10 @@
 // Chapter 1, the school in zones: 1 = floors 1 and 2, 2 = floors 3 and 4 with the gym, 3 = floor 5 with the roof garden, 4 = the school yard.
 // Only one zone is in memory at a time. Every zone starts at height 0; BASE is how high it really lies.
+import{D,kit,lines}from'./zkit.js';import{NAMES2,z5,z6,z7}from'./zones2.js';import{NAMES3,z8,z9,z10}from'./zones3.js';import{NAMES4,z11,z12}from'./zones4.js';
 const FH=3.9,CH=3.2,N=Math.PI,E=N/2,Wt=-E,G=[.1,1,.45],R=[1,.1,.05];
-export const NAMES={lib1:'도서관 1층',hall:'중앙 홀',cwl:'1층 왼쪽 복도',cwr:'1층 오른쪽 복도',nurse:'보건실',wc1:'1층 화장실',sa:'왼쪽 계단',sc:'오른쪽 계단',lift:'엘리베이터',lib2:'도서관 2층',cafe:'식당',br:'2층 홀',cl2:'2층 왼쪽 복도',cr2:'2층 오른쪽 복도',empty:'빈 교실',art:'다목적실 1',wc2:'2층 화장실',
+export const NAMES={...NAMES2,...NAMES3,...NAMES4,lib1:'도서관 1층',hall:'중앙 홀',cwl:'1층 왼쪽 복도',cwr:'1층 오른쪽 복도',nurse:'보건실',wc1:'1층 화장실',sa:'왼쪽 계단',sc:'오른쪽 계단',lift:'엘리베이터',lib2:'도서관 2층',cafe:'식당',br:'2층 홀',cl2:'2층 왼쪽 복도',cr2:'2층 오른쪽 복도',empty:'빈 교실',art:'다목적실 1',wc2:'2층 화장실',
  lib3:'도서관 3층',gym:'강당',br3:'3층 홀',cl3:'3층 왼쪽 복도',cr3:'3층 오른쪽 복도',r24:'2학년 4반',coun:'상담실',wc3:'3층 화장실',cn4:'과학실 복도',sci1:'과학실 1',sci2:'과학실 2',club:'동아리실',br4:'4층 홀',noname:'이름 없는 방',cl4:'4층 왼쪽 복도',cr4:'4층 오른쪽 복도',r44:'4학년 4반',r31:'3학년 1반',wc4:'4층 화장실',
  cn5:'미술실 복도',art5:'미술실',terr:'옥상',music:'음악실',council:'학생자치회실',br5:'5층 홀',cook:'실과실',cl5:'5층 긴 복도',r52:'5학년 2반',r51:'5학년 1반',wc5:'5층 화장실',cr5:'5층 오른쪽 복도',r61:'6학년 1반',yard:'운동장',front:'본관 앞',field:'운동장',play:'놀이터',road:'교문 밖'};
-const D=(id,f,room,ax,c,p,w=1.3,o={})=>({id,f,room,ax,c,p,w,y:f*FH,...o});
-const kit=()=>{const PROPS=[],WINS=[];let seed=5;return{PROPS,WINS,P:(f,t,x,z,r=0,o={})=>PROPS.push({f,t,x,z,r,y:f*FH,...o}),win:(f,ax,c,s,y0,y1,k='ext')=>{for(const[a,b]of s)WINS.push([f,ax,c,a,b,y0,y1,k])},rnd:()=>(seed=(seed*16807)%2147483647)/2147483647,sow:s=>{seed=s}}};
-const lines=a=>a.map(([f,ax,c,a,b])=>({f,ax,c,a,b}));
 /** the open shaft over the hall from the ceiling of the last storey up to the glass */
 const shaft=({vert},y,TOP,n)=>{for(let k=0;k<n;k++){const a=k?y-CH+FH*k+1.1:y,b=k<n-1?y-CH+FH*(k+1)+1.1:TOP;for(const[X,s,c,p,r]of[[true,1,27,11.2,28],[true,-1,35.6,11.2,28],[false,1,11.2,27,35.6],[false,-1,28,27,35.6]]){if(k===0)vert(X,s,c,p,r,y,Math.min(TOP,y-CH+FH+1.1),'panel');else{vert(X,s,c,p,r,a,Math.min(TOP,a+2.8),'paint');if(a+2.8<TOP)vert(X,s,c,p,r,a+2.8,Math.min(TOP,b),'panel')}}}};
 function z1(){const{P,PROPS,win,WINS,rnd}=kit(),TOP=19.5;
@@ -209,4 +207,4 @@ const SAVES=[['front',0,-5.35,5.9,E,'본관 앞',[0,.26]],['front',0,5.35,28.4,W
 return{BASE:0,TOP:20,FL0:0,SOLO:1,SKY:1,RECTS,DOORS,DUMMY:[],SHUT:[],OPEN:[],WINS:[],WALLS:[],PROPS,SIGNS:[],SAVES,LAMPS:[],CEIL:[],SPOTS:{},BOXES,
  LABELS:[[['본관',10,-3],['운동장',29.7,20],['놀이터',-20,25],['교문',0,31.4]]],SURFX:[0,1,2].map(i=>[0,[-4.7+i*.25,0,4.7-i*.25,3.75-i*.55],()=>.16*(i+1)]),
  START:[0,0,5.2],LIFT:{x:0,z:0},GRID:{x0:-30,z0:0,w:202,h:98},PROBE:{flat:1},TRAPS:['front','field','play'],WAKE:[[0,0,6],[-5,0,18],[5.4,0,26],[-14,0,12],[9,0,8]]}}
-export const ZONES={1:z1,2:z2,3:z3,4:z4};
+export const ZONES={1:z1,2:z2,3:z3,4:z4,5:z5,6:z6,7:z7,8:z8,9:z9,10:z10,11:z11,12:z12};

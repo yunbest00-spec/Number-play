@@ -18,6 +18,7 @@ const GROUND=`{vec3 p=vYp;nw_=vec3(0.,1.,0.);vec3 g=texture2D(uGr,p.xz*.051+.31)
 const SHINE=`{vec3 V=normalize(cameraPosition-vYp),R=reflect(-V,nw_);R.y=abs(R.y);float f=.035+.965*pow(1.-clamp(dot(V,nw_),0.,1.),5.);vec3 c=mix(vec3(.040,.058,.092),vec3(.006,.011,.024),clamp(R.y*1.5,0.,1.));
  if(R.z<-.001){vec3 h=vYp+R*(-vYp.z/R.z);vec2 u=vec2(h.x/60.+.5,h.y/19.4);if(u.x>0.&&u.x<1.&&u.y<1.)c=texture2D(uFa,u,mix(5.,1.2,wet_)).rgb*vec3(.20,.24,.33);}
  float m=max(0.,dot(R,uMd));c+=vec3(.75,.85,1.)*(pow(m,420.)*3.+pow(m,28.)*.10);totalEmissiveRadiance+=c*f*mix(.16,1.,wet_)*uLi;}`;
+const EARTH=GROUND.replace('float way=step(abs(p.x),4.)*step(0.,p.z)*step(p.z,46.)','float way=0.'),SHINE2=SHINE.replace('if(R.z<-.001)','if(false)').replace('pow(m,420.)*3.+pow(m,28.)*.10','pow(m,420.)*.9+pow(m,28.)*.07');
 const PLAIN=`{nw_=normalize(vYn);float g=texture2D(uGr,(abs(nw_.y)>.6?vYp.xz:vec2(vYp.x+vYp.z,vYp.y))*.21).r;diffuseColor.rgb*=mix(1.,.55,smoothstep(.45,.9,g)*uRot)*mix(.70,1.,smoothstep(0.,.30,vYp.y+step(.6,nw_.y)));}`;
 const MIST=`#ifdef USE_FOG
  {float ff=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth),lo=exp(-max(0.,vYp.y)*.95),n_=texture2D(uGr,vYp.xz*.019+vec2(uT*.0040,uT*.0026)).b+.7*texture2D(uGr,vYp.xz*.047-vec2(uT*.0062,uT*.0015)).r;ff=clamp(ff+lo*uMi*(1.-exp(-vFogDepth*.060))*smoothstep(.55,1.18,n_)*.92,0.,1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(fogColor,fogColor*1.2+vec3(.036,.048,.068),lo),ff);}
@@ -25,8 +26,8 @@ const MIST=`#ifdef USE_FOG
 /** kind: front, brick, stone, ground, plain */
 export function weather(m,kind='plain'){ask();const old=m.onBeforeCompile;m.customProgramCacheKey=()=>'Y'+kind+(m.userData.k||'');m.onBeforeCompile=(s,r)=>{old&&old.call(m,s,r);for(const k in WU)s.uniforms[k]=WU[k];
   s.vertexShader='varying vec3 vYp,vYn;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 w_=vec4(transformed,1.);vec3 n_=normal;\n#ifdef USE_INSTANCING\n w_=instanceMatrix*w_;n_=mat3(instanceMatrix)*n_;\n#endif\n vYp=(modelMatrix*w_).xyz;vYn=mat3(modelMatrix)*n_;}');
-  const body=kind==='front'?WALL('smoothstep(.012,.055,diffuseColor.r-diffuseColor.b*1.25)'):kind==='brick'?WALL('1.'):kind==='stone'?WALL('0.'):kind==='ground'?GROUND:PLAIN;
-  s.fragmentShader=HEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n '+body).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n '+(kind==='plain'?'':'normal=normalize((viewMatrix*vec4(nw_,0.)).xyz);')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n '+(kind==='ground'?SHINE:'')).replace('#include <fog_fragment>',MIST)};return m}
+  const body=kind==='front'?WALL('smoothstep(.012,.055,diffuseColor.r-diffuseColor.b*1.25)'):kind==='brick'?WALL('1.'):kind==='stone'?WALL('0.'):kind==='ground'?GROUND:kind==='earth'?EARTH:PLAIN;
+  s.fragmentShader=HEAD+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n '+body).replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n '+(kind==='plain'?'':'normal=normalize((viewMatrix*vec4(nw_,0.)).xyz);')).replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n '+(kind==='ground'?SHINE:kind==='earth'?SHINE2:'')).replace('#include <fog_fragment>',MIST)};return m}
 
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 /** what the front looks like once the school has been left alone: broken panes, boards, dead climbers, long stains. 60 x 19.4 metres, clear where nothing is */

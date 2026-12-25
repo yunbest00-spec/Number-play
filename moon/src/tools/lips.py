@@ -1,14 +1,14 @@
-# listens to snd/voice.mp3 and voice2.mp3 and writes how far and how wide the mouth is open in every line: js/lips.js, 20 pictures a second.
+# listens to snd/voice.mp3, voice2.mp3 ... voice5.mp3 and writes how far and how wide the mouth is open in every line: js/lips.js, 20 pictures a second.
 # one letter = opening 0..7 * 4 + shape 0..3 (0 = round like "o", 3 = wide like "i")
 import json,re,subprocess,numpy as np
 R='/home/claude/game/';SR=16000;FPS=20
-rd=lambda f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',R+'snd/'+f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32);X=[rd('voice.mp3'),rd('voice2.mp3')]
+rd=lambda f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',R+'snd/'+f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32);X=[rd('voice.mp3'),rd('voice2.mp3'),rd('voice3.mp3'),rd('voice4.mp3'),rd('voice5.mp3')]
 LN=json.loads(re.search(r'LN=(\{.*?\});',open(R+'js/lines.js').read(),re.S).group(1))
 ABC='0123456789abcdefghijklmnopqrstuv';W=int(SR*.040);win=np.hanning(W);fr=np.fft.rfftfreq(W*2,1/SR)
 def band(P,a,b):m=(fr>=a)&(fr<b);return (P[:,m]*fr[m]).sum(1)/np.maximum(P[:,m].sum(1),1e-12)
 out={}
 for k,(t0,l,*v2) in LN.items():
-    x=X[1 if v2 else 0]
+    x=X[v2[0] if v2 else 0]
     n=int(np.ceil(l*FPS))+1;F=[]
     for i in range(n):
         c=int((t0+i/FPS)*SR);s=x[max(0,c-W//2):c+W//2];s=np.pad(s,(0,W-len(s)));F.append(np.diff(s,prepend=s[:1])*win)

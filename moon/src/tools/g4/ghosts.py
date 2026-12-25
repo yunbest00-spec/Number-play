@@ -569,10 +569,11 @@ def mk_quilt():
     f=np.ones((32,32,3));return [C],v,H,(f*.5,f*.5,f*.1,cl.done()),1.72,dict(body=dict(r=.80,ns=.22)),None,top+.10
 def make(k):
     ret=globals()['mk_'+k]();parts,v,H,pics,height=ret[:5];parts=[P_ for P_ in parts if P_.n];n=k if k=='stalker' else 'g_'+k;mt=basic(n,'c_'+n+'.webp')
-    for t,o in(ret[5] if len(ret)>5 else {}).items(): mt[t].update(o)
+    for t,o in(ret[5] if len(ret)>5 else {}).items(): mt.setdefault(t,{}).update(o)
     mt={t:mt[t] for t in {P_.tag for P_ in parts if P_.n}};shade([P_ for P_ in parts if not getattr(P_,'keep',0)]) if not all(getattr(P_,'keep',0) for P_ in parts) else None;save(n,parts,H,height,mt,ret[7] if len(ret)>7 else v[:NB,1].max(),ret[6] if len(ret)>6 else None,y0=min(x[:,1].min() for P_ in parts if P_.tag not in('hair','void') for x in P_.p) if k!='lock' else v[:NB,1].min())
     
     if any(P_.tag=='skin' for P_ in parts): pic(n+'_f.webp',pics[0]);pic(n+'_n.webp',pics[1],74);pic(n+'_e.webp',pics[2])
+    elif any(P_.tag=='eye' for P_ in parts): pic(n+'_e.webp',pics[2])
     pic('c_'+n+'.webp',pics[3])
 if __name__=='__main__':
     for k in lib._a: make(k)

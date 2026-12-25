@@ -1,6 +1,6 @@
 import{writeFileSync}from'fs';import*as L from'../js/level.js';import{buildProps}from'../js/props.js';import{LM,pack}from'../js/lightmap.js';
 const ZN=+process.argv[2]||1;L.use(ZN);const D='/home/claude/work/bake'+(ZN>1?ZN:'')+'/',F=(n,a)=>writeFileSync(D+n,Buffer.from(new Float32Array(a).buffer));
-const ALB={terrazzo:[.33,.31,.28],wood:[.26,.15,.075],vinyl:[.32,.36,.34],tile:[.045,.048,.052],wtile:[.42,.43,.42],paint:[.38,.35,.29],panel:[.33,.19,.09],brick:[.17,.08,.055],ceil:[.42,.42,.40],slat:[.10,.09,.08],trim:[.14,.08,.04]};
+const ALB={terrazzo:[.33,.31,.28],wood:[.26,.15,.075],vinyl:[.32,.36,.34],tile:[.045,.048,.052],wtile:[.42,.43,.42],paint:[.38,.35,.29],panel:[.33,.19,.09],brick:[.17,.08,.055],ceil:[.42,.42,.40],slat:[.10,.09,.08],trim:[.14,.08,.04],conc:[.19,.186,.169],epox:[.041,.086,.055],stuc:[.261,.263,.227],wallp:[.252,.202,.114],jang:[.262,.13,.028],mint:[.281,.309,.266],lino:[.172,.194,.152],steel:[.182,.195,.2],otile:[.058,.146,.108]};
 const Q=L.buildQuads(),R=pack(Q),T=[],add=(o,s,k)=>o.map((v,i)=>v+s[i]*k);
 for(const q of Q){const a=q.o,b=add(a,q.u,1),d=add(a,q.v,1),c=add(b,q.v,1),k=ALB[q.m];T.push(...a,...b,...c,...k,...a,...c,...d,...k)}
 const P=buildProps(),lin=v=>Math.min(.8,v**2.2*.75);for(let i=0;i<P.i.length;i+=3){const t=[P.i[i],P.i[i+1],P.i[i+2]];for(const j of t)T.push(P.p[j*3],P.p[j*3+1],P.p[j*3+2]);T.push(lin(P.c[t[0]*3]),lin(P.c[t[0]*3+1]),lin(P.c[t[0]*3+2]))}

@@ -1,0 +1,6 @@
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+await g.evaluate("""()=>{const G=__G;window.err=[];addEventListener('error',e=>err.push(e.message));G.UI.first(0);G.manual=1;G.nodraw=1;G.save.named=1;G.save.intro=1;G.save.tut=1;G.save.seen={book:1,low:1,duck:2};G.pick=['g_cook','g_mask','g_curtain','g_leg','g_lift','g_plaster','g_tag','g_runner'];G.begin(true)}""")
+await g.wait_for_function("__G.mode==='play'",timeout=90000)
+await g.evaluate("""()=>{const G=__G,P=G.P,N=G.N,k=G.stalker;G.UI.fade(0,1);G.night.sc=G.night.ur=1e9;for(const q of G.ghosts)q.cool=1e9;k.sleep();k.wake(N.snap({x:9.6,y:0,z:38.6}));Object.assign(P.p,N.snap({x:16,y:0,z:38.6}));P.pv=null;P.cy=P.yaw=-Math.PI/2;P.cp=-.02;k.yaw=-Math.PI/2;k.path=[];k.wait=99;G.batt=100;G.grace=0;G.api.light(true);for(let i=0;i<14;i++){G.nodraw=i<13;G.frame(1/30)}G.nodraw=0}""");await snap('sq1')
+print(await g.evaluate("[__G.stalker.st,__G.stalker.gv,document.getElementById('bLight').className,document.getElementById('ear')&&document.getElementById('ear').textContent,document.querySelector('#sub p').textContent,err]"))
+await g.evaluate("()=>{__G.fps=58;__G.api.pause()}");await asyncio.sleep(1.0);await snap('sq2');print(await g.evaluate("document.getElementById('dlg')&&document.getElementById('dlg').innerText.slice(0,500)"))

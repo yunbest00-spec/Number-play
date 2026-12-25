@@ -1,14 +1,14 @@
 // The school as pure data and geometry rules: shared by the game, the path finder and the light baker.
 // metres: x east, z south, y up. One storey is FH high, ceilings hang at CH. The house is loaded in zones of two storeys (zones.js).
-import{ZONES,NAMES}from'./zones.js';export{NAMES};
+import{ZONES,NAMES}from'./zones.js';import{FOOT2}from'./props2.js';import{FOOT3}from'./props3.js';import{FOOT4}from'./props4.js';export{NAMES};
 export const FH=3.9,CH=3.2;
-export let ZID=0,BASE=0,TOP=0,FL0=1,RECTS,HOLES,HOLES0,TALL,WOOD,ATR,YARD,FLOORS,USTAIR,SURF=[],DOORS,DUMMY,SHUT,OPEN,WINS,WALLS,PROPS,SIGNS,SAVES,LAMPS,CEIL,GLOWS,SPOTS,START,LIFT,LABELS,WAKE,GRID,PROBE,TRAPS,BOXES,SOLO,SKY,HOOK;
+export let ZID=0,BASE=0,TOP=0,FL0=1,RECTS,HOLES,HOLES0,TALL,WOOD,ATR,YARD,FLOORS,USTAIR,SURF=[],DOORS,DUMMY,SHUT,OPEN,WINS,WALLS,PROPS,SIGNS,SAVES,LAMPS,CEIL,GLOWS,SPOTS,START,LIFT,LABELS,WAKE,GRID,PROBE,TRAPS,BOXES,SOLO,SKY,HOOK,MAT={},FLN=null,LOCK=null,CARS=null;
 const made={};
 /** furniture a child fits into, under or behind, besides the lockers, stalls and beds: how many of a kind in one room */
 const HIDES={podium:2,table:3,lunch:4,otable:2,lab:2,counter:2,servery:1,cabinet:2,stand:1,vent:1,bikes:1,crate:1};
 /** switches to another part of the school; everything below answers for that part from then on */
 export function use(id){const z=made[id]=made[id]||ZONES[id]();ZID=id;
- BASE=z.BASE||0;TOP=z.TOP;FL0=z.FL0;RECTS=z.RECTS;HOLES=z.HOLES||[];HOLES0=z.HOLES0||[];TALL=z.TALL||{};WOOD=z.WOOD||null;ATR=z.ATR||null;YARD=z.YARD||[];FLOORS=z.FLOORS||{};USTAIR=z.USTAIR||[];DOORS=z.DOORS;DUMMY=z.DUMMY;SHUT=z.SHUT;OPEN=z.OPEN;WINS=z.WINS;WALLS=z.WALLS;PROPS=z.PROPS;SIGNS=z.SIGNS;SAVES=z.SAVES;LAMPS=z.LAMPS;CEIL=z.CEIL;GLOWS=z.GLOWS||[];SPOTS=z.SPOTS;START=z.START;LIFT=z.LIFT;LABELS=z.LABELS;WAKE=z.WAKE;GRID=z.GRID;PROBE=z.PROBE;TRAPS=z.TRAPS;BOXES=z.BOXES||[];SOLO=!!z.SOLO;SKY=!!z.SKY;HOOK=z.HOOK||{};
+ BASE=z.BASE||0;TOP=z.TOP;FL0=z.FL0;RECTS=z.RECTS;HOLES=z.HOLES||[];HOLES0=z.HOLES0||[];TALL=z.TALL||{};WOOD=z.WOOD||null;ATR=z.ATR||null;YARD=z.YARD||[];FLOORS=z.FLOORS||{};USTAIR=z.USTAIR||[];DOORS=z.DOORS;DUMMY=z.DUMMY;SHUT=z.SHUT;OPEN=z.OPEN;WINS=z.WINS;WALLS=z.WALLS;PROPS=z.PROPS;SIGNS=z.SIGNS;SAVES=z.SAVES;LAMPS=z.LAMPS;CEIL=z.CEIL;GLOWS=z.GLOWS||[];SPOTS=z.SPOTS;START=z.START;LIFT=z.LIFT;LABELS=z.LABELS;WAKE=z.WAKE;GRID=z.GRID;PROBE=z.PROBE;TRAPS=z.TRAPS;BOXES=z.BOXES||[];SOLO=!!z.SOLO;SKY=!!z.SKY;HOOK=z.HOOK||{};MAT=z.MAT||{};FLN=z.FLN||null;LOCK=z.LOCK||null;CARS=z.CARS||null;
  {const c={};for(const p of PROPS)if(p.hide==null&&HIDES[p.t]){const k=p.f+(roomAt(p.f,p.x,p.z)||'')+p.t;p.hide=(c[k]=(c[k]||0)+1)<=HIDES[p.t]?2:0}}
  SURF=[];const sf=(l,r,f)=>SURF.push([l,r,f]);let C0=HOLES0;
  for(const r of RECTS)if(r[0]===0&&r[1]!=='sa'&&r[1]!=='sc'){let L=WOOD?cut(r.slice(2),WOOD):[r.slice(2)];for(const h of C0)L=L.flatMap(a=>cut(a,h));for(const a of L)sf(0,a,()=>0)}
@@ -26,6 +26,8 @@ const loc=(t,x,z)=>t.dir?[t.oz-z,x-t.ox]:[x-t.ox,z-t.oz];      // -> local x (fl
 const wor=(t,a,b)=>t.dir?[t.ox+b,t.oz-a]:[t.ox+a,t.oz+b];
 const uRect=(t,a0,b0,a1,b1)=>{const p=wor(t,a0,b0),q=wor(t,a1,b1);return[Math.min(p[0],q[0]),Math.min(p[1],q[1]),Math.max(p[0],q[0]),Math.max(p[1],q[1])]};
 export function cut(a,h){const[x0,z0,x1,z1]=a,[p,q,r,s]=h;if(p>=x1-1e-6||r<=x0+1e-6||q>=z1-1e-6||s<=z0+1e-6)return[a];const o=[];if(q>z0)o.push([x0,z0,x1,q]);if(s<z1)o.push([x0,s,x1,z1]);const c=Math.max(z0,q),d=Math.min(z1,s);if(p>x0)o.push([x0,c,p,d]);if(r<x1)o.push([r,c,x1,d]);return o}
+/** rooms under the open sky */
+export const open=()=>RECTS.filter(r=>CM(r[1])==='none');
 /** highest ground not more than a step above y; -1 when there is none */
 export function ground(x,z,y,up=.5){let b=-1;for(const[,r,f]of SURF)if(inR(r,x,z,.001)){const h=f(x,z);if(h<=y+up&&h>b)b=h}return b}
 /** where a sole comes to rest: like ground, but on stairs it is the top of the step and not the slope the body follows.
@@ -35,7 +37,7 @@ export function tread(x,z,y,o){let b=-1,q=null;for(const s of SURF)if(inR(s[1],x
 const holesOf=w=>[...DOORS.filter(d=>d.f===w.f&&d.ax===w.ax&&Math.abs(d.c-w.c)<.01).map(d=>({a:d.p-d.w/2,b:d.p+d.w/2,y0:0,y1:2.25,k:'door'})),...OPEN.filter(o=>o[0]===w.f&&o[1]===w.ax&&Math.abs(o[2]-w.c)<.01).map(o=>({a:o[3]-o[4]/2,b:o[3]+o[4]/2,y0:0,y1:o[5],k:'open'})),...WINS.filter(o=>o[0]===w.f&&o[1]===w.ax&&Math.abs(o[2]-w.c)<.01&&o[7]!=='dark').map(o=>({a:o[3],b:o[4],y0:o[5],y1:o[6],k:o[7]}))].filter(g=>g.b>w.a&&g.a<w.b).sort((a,b)=>a.a-b.a);
 // ---- collision boxes {x0,z0,x1,z1,y0,y1,k}
 export const FOOT={desk:[.68,.48,.74],chair:[.4,.4,.8],podium:[.7,.5,1.1],cubby:[.8,.42,1],locker:[.62,.56,1.95],sinks:[4.2,.62,.85],bucket:[.32,.32,.3],bed:[1,2.05,.6],curtain:[.08,2.1,2.1],cabinet:[1.1,.45,1.9],scale:[.4,.4,1.4],table:[1.7,.9,.76],stool:[.34,.34,.48],easel:[.6,.5,1.5],bust:[.4,.4,1.5],shelf:[3,.4,1.9],wbook:[4,.62,1.75],low:[4,.42,.95],half:[1.8,.52,1.06],rtable:[1.1,1.1,.45],otable:[1.9,1,.72],counter:[2.6,.7,1],trophy:[1.6,.45,1.9],sofa:[1.9,.8,.8],plant:[.45,.45,1.3],vend:[1,.8,1.85],lunch:[3.2,1.5,.76],servery:[4,.8,1],bin:[.5,.5,.8],ext:[.26,.26,.6],bench:[1.7,.42,.45],fount:[1.8,.5,.95],pillar:[.62,.62,3.9],rail:[4,.1,1.15],trays:[1.5,.5,1.2],cart:[.9,.5,1],cseat:[1.2,.9,1.2],stall:[0,0,0],
- vault:[1,.66,1.16],mats:[1.95,1.2,.7],roll:[1.85,1.65,.8],balls:[1.2,.75,.95],folds:[.5,.95,.95],lonely:[.45,.45,.85],lab:[2.4,1.05,.85],jars:[1.5,.45,1.9],bones:[.5,.5,1.75],piano:[1.5,.75,1.25],mstand:[.4,.35,1.2],drum:[.75,.75,.85],vent:[1.3,.8,1.3],tank:[2.4,2.4,2.8],bed2:[2.2,.8,.45],shed:[2.6,2.0,2.4],stand:[4.4,2.6,1.15],goal:[4.2,.3,2.1],hedge:[3,1.0,1.1],pipes:[2.6,1.7,1.5],slide:[.9,3.2,1.9],jungle:[1.9,1.9,1.9],hbar:[3.6,.16,1.9],swing:[3.4,.5,2.2],bikes:[3.6,1.4,1.05],taps:[2.6,.6,.95],crate:[.9,.7,.7],stump:[.95,.95,.55]};
+ vault:[1,.66,1.16],mats:[1.95,1.2,.7],roll:[1.85,1.65,.8],balls:[1.2,.75,.95],folds:[.5,.95,.95],lonely:[.45,.45,.85],lab:[2.4,1.05,.85],jars:[1.5,.45,1.9],bones:[.5,.5,1.75],piano:[1.5,.75,1.25],mstand:[.4,.35,1.2],drum:[.75,.75,.85],vent:[1.3,.8,1.3],tank:[2.4,2.4,2.8],bed2:[2.2,.8,.45],shed:[2.6,2.0,2.4],stand:[4.4,2.6,1.15],goal:[4.2,.3,2.1],hedge:[3,1.0,1.1],pipes:[2.6,1.7,1.5],slide:[.9,3.2,1.9],jungle:[1.9,1.9,1.9],hbar:[3.6,.16,1.9],swing:[3.4,.5,2.2],bikes:[3.6,1.4,1.05],taps:[2.6,.6,.95],crate:[.9,.7,.7],stump:[.95,.95,.55],...FOOT2,...FOOT3,...FOOT4};
 export function buildCollision(){
  const B=[],add=(f,x0,z0,x1,z1,h=3.9,k='wall',y=f*FH,o)=>B.push({x0:Math.min(x0,x1),z0:Math.min(z0,z1),x1:Math.max(x0,x1),z1:Math.max(z0,z1),y0:y,y1:y+h,k,...o});
  for(const w of WALLS){let p=w.a;const X=w.ax==='x';for(const g of[...holesOf(w).filter(h=>h.k==='door'||h.k==='open'),{a:w.b,b:w.b}]){if(g.a>p+.01)X?add(w.f,p,w.c-.1,g.a,w.c+.1):add(w.f,w.c-.1,p,w.c+.1,g.a);p=Math.max(p,g.b)}}
@@ -54,20 +56,21 @@ const FL={lib1:'vinyl',lib2:'vinyl',hall:'terrazzo',br:'terrazzo',cwl:'terrazzo'
  lib3:'wood',gym:'wood',br3:'terrazzo',cl3:'terrazzo',cr3:'terrazzo',r24:'wood',coun:'vinyl',wc3:'tile',cn4:'terrazzo',sci1:'vinyl',sci2:'vinyl',club:'vinyl',br4:'terrazzo',noname:'vinyl',cl4:'terrazzo',cr4:'terrazzo',r44:'wood',r31:'wood',wc4:'tile',
  cn5:'terrazzo',art5:'wood',terr:'terrazzo',music:'wood',council:'vinyl',br5:'terrazzo',cook:'vinyl',cl5:'terrazzo',r52:'wood',r51:'wood',wc5:'tile',cr5:'terrazzo',r61:'wood'};
 const WL={wc3:'wtile',wc4:'wtile',wc5:'wtile',lib3:'panel',gym:'panel',br3:'panel',br4:'panel',br5:'panel',music:'panel',terr:'brick',sci1:'paint',wc1:'wtile',wc2:'wtile',hall:'panel',br:'panel',lib1:'panel',lib2:'panel',cafe:'brick',lift:'trim'},CL={lib3:'slat',br3:'slat',br4:'slat',br5:'slat',music:'slat',terr:'none',lib1:'slat',lib2:'slat',hall:'slat',br:'slat',cafe:'slat'};
+const FM=k=>(MAT[k]||[])[0]||FL[k]||'terrazzo',WM=k=>(MAT[k]||[])[1]||WL[k]||'paint',CM=k=>(MAT[k]||[])[2]||CL[k]||'ceil';
 const yard=(x,z)=>YARD.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3]);
 export function buildQuads(){
  const Q=[],q=(o,u,v,m)=>Q.push({o,u,v,m});
  const flat=(r,y,m,up)=>up?q([r[0],y,r[3]],[r[2]-r[0],0,0],[0,0,r[1]-r[3]],m):q([r[0],y,r[1]],[r[2]-r[0],0,0],[0,0,r[3]-r[1]],m);
- for(const[f,id,...r]of RECTS){const y=f*FH;if(id==='sa'||id==='sc'){const t=USTAIR.find(t=>t.id===id),w=t.w/2;if(f===0)flat(uRect(t,-w,0,w,1),0,FL[id],1);else flat(r,FH+CH,'ceil',0);continue}
+ for(const[f,id,...r]of RECTS){const y=f*FH;if(id==='sa'||id==='sc'){const t=USTAIR.find(t=>t.id===id),w=t.w/2;if(f===0)flat(uRect(t,-w,0,w,1),0,FM(id),1);else flat(r,FH+CH,'ceil',0);continue}
   let fl=[r],ce=[r];for(const h of HOLES){if(f===1)fl=fl.flatMap(a=>cut(a,h));else ce=ce.flatMap(a=>cut(a,h))}if(f===0){if(WOOD)fl=fl.flatMap(a=>cut(a,WOOD));for(const h of HOLES0)fl=fl.flatMap(a=>cut(a,h))}if((f===1||SOLO)&&ATR)ce=ce.flatMap(a=>cut(a,ATR));
-  if(FLOORS[id])for(const[a,b,c,d,m]of FLOORS[id])flat([a,b,c,d],y,m,1);else for(const a of fl)flat(a,y,FL[id],1);
-  if(TALL[id]){flat(r,y+TALL[id],'slat',0);continue}if(CL[id]!=='none')for(const a of ce)flat(a,y+CH,CL[id]||'ceil',0)}
+  if(FLOORS[id])for(const[a,b,c,d,m]of FLOORS[id])flat([a,b,c,d],y,m,1);else for(const a of fl)flat(a,y,FM(id),1);
+  if(TALL[id]){flat(r,y+TALL[id],'slat',0);continue}if(CM(id)!=='none')for(const a of ce)flat(a,y+CH,CM(id),0)}
  const T=.1,vert=(X,s,c,a,b,y0,y1,m)=>{if(b-a<.005||y1-y0<.005)return;const h=[0,y1-y0,0];X?s>0?q([a,y0,c],[b-a,0,0],h,m):q([b,y0,c],[a-b,0,0],h,m):s>0?q([c,y0,b],[0,0,a-b],h,m):q([c,y0,a],[0,0,b-a],h,m)};
  const K={q,flat,vert,T,Q};if(HOOK.ground)HOOK.ground(K);
  for(const w of WALLS){const X=w.ax==='x',B=w.f*FH,holes=holesOf(w);
   for(const s of[-1,1]){const cs=new Set([w.a,w.b]);const ed=r=>{if(X){cs.add(r[0]);cs.add(r[2])}else{cs.add(r[1]);cs.add(r[3])}};for(const r of RECTS)if(r[0]===w.f)ed(r.slice(2));if(w.f===0)HOLES.forEach(ed);
    const c=[...cs].filter(v=>v>=w.a-.001&&v<=w.b+.001).sort((a,b)=>a-b);
-   for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];if(b-a<.02)continue;const m0=(a+b)/2,px=X?m0:w.c+s*.2,pz=X?w.c+s*.2:m0,k=roomAt(w.f,px,pz)||(yard(px,pz)?'yard':null);if(!k)continue;const vo=w.f===0&&(HOLES.some(h=>inR(h,px,pz))||k==='sa'||k==='sc'),H=TALL[k]&&w.f===0?CH:vo||k==='yard'?FH:CH,m=k==='yard'?'brick':WL[k]||'paint',cc=w.c+s*T;
+   for(let i=0;i<c.length-1;i++){const a=c[i],b=c[i+1];if(b-a<.02)continue;const m0=(a+b)/2,px=X?m0:w.c+s*.2,pz=X?w.c+s*.2:m0,k=roomAt(w.f,px,pz)||(yard(px,pz)?'yard':null);if(!k)continue;const vo=w.f===0&&(HOLES.some(h=>inR(h,px,pz))||k==='sa'||k==='sc'),H=TALL[k]&&w.f===0?CH:vo||k==='yard'?FH:CH,m=k==='yard'?'brick':WM(k),cc=w.c+s*T;
     let p=a;for(const h of holes.filter(h=>h.b>a&&h.a<b)){const ha=Math.max(a,h.a),hb=Math.min(b,h.b);vert(X,s,cc,p,ha,B,B+H,m);vert(X,s,cc,ha,hb,B,B+Math.min(h.y0,H),m);vert(X,s,cc,ha,hb,B+Math.min(h.y1,H),B+H,m);p=hb}vert(X,s,cc,p,b,B,B+H,m);
     // a room of several storeys: paint above the panels, with its own high windows
     if(TALL[k]&&w.f===0){let p=a;const Y=CH,Z=TALL[k];for(const h of holes.filter(h=>h.b>a&&h.a<b&&h.y1>Y)){const ha=Math.max(a,h.a),hb=Math.min(b,h.b);vert(X,s,cc,p,ha,Y,Z,'paint');vert(X,s,cc,ha,hb,Y,Math.max(Y,h.y0),'paint');vert(X,s,cc,ha,hb,h.y1,Z,'paint');p=hb}vert(X,s,cc,p,b,Y,Z,'paint')}}}

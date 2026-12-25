@@ -34,6 +34,8 @@ function stainTex(kind){const c=document.createElement('canvas');c.width=512;c.h
  else{for(let i=0;i<46;i++){const a=r()*6.28,l=r()**1.7*210;dab(256+Math.cos(a)*l,256+Math.sin(a)*l,3+r()*13*(1-l/300),3+r()*11*(1-l/300),a,.62)}dab(256,256,74,60,.4,.80);dab(292,286,44,50,.9,.74)}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
 const stain=(kind,w,h,x,y,z,r)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h).rotateX(-PI/2),new T.MeshBasicMaterial({map:stainTex(kind),transparent:true,depthWrite:false,toneMapped:false,fog:false,blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.ZeroFactor,blendDst:T.SrcColorFactor,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));m.position.set(x,y,z);m.rotation.y=r;m.renderOrder=2;return m};
+/** what the three friends look like: a serious girl, a joker, a quiet girl */
+export const FRIENDS=[{sex:'girl',hair:'long',bangs:'see',hairColor:'#2b2020',top:'uniform',topColor:['#343c5a','#7b2436'],bottom:'uskirt',bottomColor:['#1f2740','#5d638a'],shoes:'sneakers',shoesColor:['#e8e4de','#e8e4de'],bag:'basic',bagColor:['#7a3040','#8d4452']},{sex:'boy',hair:'s1',bangs:'full',hairColor:'#241d1c',top:'uniform2',topColor:['#272c42','#2f5a4c'],bottom:'slacks',bottomColor:['#3c3e43','#e8e4de'],shoes:'sneakers',shoesColor:['#8a2f2a','#3b3d42'],bag:'basic',bagColor:['#2f4a5e','#3f5f74']},{sex:'girl',hair:'bob',bangs:'full',hairColor:'#5a3826',top:'uniform3',topColor:['#272c42','#a5283a'],bottom:'uskirt',bottomColor:['#1f2740','#5d638a'],shoes:'sneakers',shoesColor:['#3b3d42','#e8e4de'],bag:'basic',bagColor:['#b08a3a','#c49c4a']}];
 // ---- one child
 const v1=V(),v2=V(),v3=V(),v4=V(),hd=V();
 class Kid{
@@ -74,7 +76,7 @@ Kid.air=null;Kid.cold=0;
 export async function opening(c){const{scene,cam,draw,torch,save,G}=c,sex=save.look.sex==='boy'?'m':'g',set=G.after=new T.Group();scene.add(set);let skip=false,T0=0,Y=null,big=null;const len=id=>(LN[id]||LN[id+sex]||[0,2])[1];
  const next=()=>new Promise(r=>{if(G.manual){G.pump=dt=>{G.pump=null;r(dt)};return}const l=performance.now();requestAnimationFrame(()=>r(Math.min(.05,(performance.now()-l)/1000||.016)))});
  // ---- friends
- const F=[{sex:'girl',hair:'long',bangs:'see',hairColor:'#2b2020',top:'uniform',topColor:['#343c5a','#7b2436'],bottom:'uskirt',bottomColor:['#1f2740','#5d638a'],shoes:'sneakers',shoesColor:['#e8e4de','#e8e4de'],bag:'basic',bagColor:['#7a3040','#8d4452']},{sex:'boy',hair:'s1',bangs:'full',hairColor:'#241d1c',top:'uniform2',topColor:['#272c42','#2f5a4c'],bottom:'slacks',bottomColor:['#3c3e43','#e8e4de'],shoes:'sneakers',shoesColor:['#8a2f2a','#3b3d42'],bag:'basic',bagColor:['#2f4a5e','#3f5f74']},{sex:'girl',hair:'bob',bangs:'full',hairColor:'#5a3826',top:'uniform3',topColor:['#272c42','#a5283a'],bottom:'uskirt',bottomColor:['#1f2740','#5d638a'],shoes:'sneakers',shoesColor:['#3b3d42','#e8e4de'],bag:'basic',bagColor:['#b08a3a','#c49c4a']}];
+ const F=FRIENDS;
  const load=Promise.all([import('./yard.js'),...F.map(l=>avatar(l).then(c.lit))]);
  const spot=new T.SpotLight(0xffd3a0,0,7.5,1.22,.75,1.35);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.camera.near=.05;spot.shadow.bias=-.0012;spot.shadow.normalBias=.012;spot.shadow.radius=3;const fill=new T.PointLight(0xffb676,0,4.6,1.5),fire=new T.PointLight(0xff9a45,0,4.2,1.6),bounce=new T.PointLight(0xffd9a8,0,2.4,1.3);
  const flat=c.flat;                                            // the first picture hides the loading
