@@ -1,7 +1,7 @@
 // the medal machine of the old arcades: the hand in the lamp field flickers, the player stops it with a button.
 // A win sets the light running round the ring and pays the number it stops on, a draw plays the same go again, a loss ends the go.
 import * as A from './audio.js';
-export const RING=[40,10,20,70,40,20,200,10,20,40,70,20],LOSE=10;
+export const RING=[80,50,60,50,80,50,200,50,60,50,80,60],LOSE=10;
 const N={s:'가위',r:'바위',p:'보'},BEAT={s:'p',r:'s',p:'r'},ALL=['s','r','p'];
 // a robot's glove, drawn: thick rounded fingers with a dark rim and knuckle plates
 const F={s:[[[62,96],[42,22]],[[92,96],[112,22]]],r:[],p:[[[50,92],[30,30]],[[68,88],[60,14]],[[88,88],[94,14]],[[106,92],[126,30]]]};
