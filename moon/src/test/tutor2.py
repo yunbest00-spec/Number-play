@@ -25,7 +25,7 @@ await go(20);await snap('u2');print('2',await g.evaluate("stat()"))
 bx,by=await mid('#bSoft')
 await touch('touchStart',[(3,bx,by)]);await touch('touchStart',[(3,bx,by),(1,jx,jy)]);await touch('touchMove',[(3,bx,by),(1,jx+50,jy)]);await go(30);await snap('u3');await go(40);await touch('touchEnd',[]);await go(10);print('3',await g.evaluate("stat()"))
 # 4 down behind the furniture, 5 up again
-await press('#bLow');await go(30);await snap('u3a');print('low',await g.evaluate("[__G.In.low,__G.P.mode,+__G.P.downT.toFixed(2)]"));await go(30);await snap('u3b');print('4',await g.evaluate("stat()"));await press('#bLow');await go(12);await snap('u3c');print('5',await g.evaluate("stat()"))
+await g.evaluate("()=>{const G=__G,k=G.N.snap({x:7.4,y:G.P.p.y,z:19.7});Object.assign(G.P.p,k)}");await go(10);await press('#bLow');await go(30);await snap('u3a');print('low',await g.evaluate("[__G.In.low,__G.P.mode,+__G.P.downT.toFixed(2)]"));await go(30);await snap('u3b');print('4',await g.evaluate("stat()"));await press('#bLow');await go(12);await snap('u3c');print('5',await g.evaluate("stat()"))
 # 4 locker
 await g.evaluate("()=>{const G=__G,h=G.HIDE.map((q,i)=>[Math.hypot(q.x-18.55,q.z-17.2),i,q]).sort((a,b)=>a[0]-b[0])[0];console.log(h[0]);const q=h[2];const s=G.N.snap({x:q.x+Math.sin(q.r)*1.0,y:0,z:q.z+Math.cos(q.r)*1.0});Object.assign(G.P.p,s||{x:17.4,y:0,z:17.2});G.P.cy=G.P.yaw=q.r+Math.PI;G.P.cp=0}")
 await go(20);await snap('u4');print('at locker',await g.evaluate("[document.querySelector('#bAct').textContent,document.querySelector('#bAct').className]"))

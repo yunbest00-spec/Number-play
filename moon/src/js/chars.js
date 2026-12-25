@@ -1,7 +1,7 @@
 // Characters: decode mesh data, build skinned meshes, procedural animation
 import{V}from'./ver.js';import * as T from 'three';
 export const B={hips:0,spine:1,chest:2,neck:3,head:4,jaw:5,armL:6,foreL:7,handL:8,armR:9,foreR:10,handR:11,thighL:12,shinL:13,footL:14,thighR:15,shinR:16,footR:17,clavL:18,clavR:19};
-import{Gait}from'./gait.js';import{MO,Mover,loadMotion,twist,blend,whole,alive}from'./mocap.js';import{hang}from'./sway.js';import{gaze,startle,gesture,reach,grip}from'./acting.js';
+import{Gait}from'./gait.js';import{MO,Mover,loadMotion,twist,blend,whole,alive}from'./mocap.js';import{hang,Hang,swayMat}from'./sway.js';import{gaze,startle,gesture,reach,grip}from'./acting.js';
 const PAR=[-1,0,1,2,3,4,18,6,7,19,9,10,0,12,13,0,15,16,2,2];
 const cache={};let hairTex,longTex;
 const texLoader=new T.TextureLoader();
@@ -18,12 +18,21 @@ export function decode(meta,data){
     const P=new Float32Array(n*3);for(let i=0;i<n*3;i++)P[i]=p[i]/32767*m.sc;
     const C=new Float32Array(n*3);for(let i=0;i<n*3;i++)C[i]=(c[i]/255)**2.2;
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(nr,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));
+    if(m.mo!=null){const d=new Int16Array(buf,m.mo,n*3),D=new Float32Array(n*3);for(let i=0;i<n*3;i++)D[i]=d[i]/32767*m.ms;g.morphAttributes.position=[new T.BufferAttribute(D,3)];g.morphTargetsRelative=true}
+    if(m.alt){g.morphTargetsRelative=true;const A={position:[],normal:[],color:[]};for(const[q,ms]of m.alt){const d=new Int16Array(buf,q,n*3),e=new Int8Array(buf,q+al(n*6),n*3),f=new Uint8Array(buf,q+al(n*6)+al(n*3),n*3),D=new Float32Array(n*3),N=new Float32Array(n*3),K=new Float32Array(n*3);for(let i=0;i<n*3;i++){D[i]=d[i]/32767*ms;N[i]=(e[i]-nr[i])/127;K[i]=(f[i]/255)**2.2-C[i]}A.position.push(new T.BufferAttribute(D,3));A.normal.push(new T.BufferAttribute(N,3));A.color.push(new T.BufferAttribute(K,3))}Object.assign(g.morphAttributes,A)}
     g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4,true));g.setAttribute('color',new T.BufferAttribute(C,3));g.setIndex(new T.BufferAttribute(ix,1));
     return {tag:m.tag,g};
   });
 }
+/** pictures that several figures use are fetched once */
+const pics={};const picOf=f=>pics[f]=pics[f]||loadTex('./img/'+f,!/_n\./.test(f)).then(t=>{t.flipY=false;t.needsUpdate=true;return t},e=>{delete pics[f];throw e});
+/** the figures of the second making say themselves what they are made of */
+const FOUR=new Set(['g_mask','g_pool','g_lib','g_cook','g_curtain','g_plaster','g_face','g_lock','g_leg','g_blink','g_runner','g_tag','g_lifta','g_liftb','g_quilt','stalker']);
+async function load4(name){const[{meta,data}]=await Promise.all([mod(`./ch/${name}.js`),loadMotion()]),tx={};await Promise.all([...new Set(Object.values(meta.mats).flatMap(m=>[m.map,m.nm].filter(Boolean)))].map(async f=>{const t=tx[f]=await picOf(f);if(f==='cl_n.webp'&&t.wrapS!==T.RepeatWrapping){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);t.needsUpdate=true}}));const mats={};
+  for(const k in meta.mats){const m=meta.mats[k];if(m.flat){mats[k]=new T.MeshBasicMaterial({color:0x010101});continue}const o={vertexColors:true,roughness:m.r??.8,metalness:m.me||0,map:tx[m.map]};if(m.nm){o.normalMap=tx[m.nm];o.normalScale=new T.Vector2(m.ns||1,m.ns||1)}if(m.cut)Object.assign(o,{alphaTest:.38,alphaToCoverage:true,side:T.DoubleSide});mats[k]=new T.MeshStandardMaterial(o)}
+  return cache[name]={meta,geos:decode(meta,data),mats,four:1}}
 export async function loadChar(name){
-  if(cache[name])return cache[name];
+  if(cache[name])return cache[name];if(FOUR.has(name))return load4(name);
   const [{meta,data},map]=await Promise.all([mod(`./ch/${name}.js`),loadTex(`./img/c_${name}.jpg`),loadMotion()]);
   hairTex=hairTex||await loadTex('./img/hair.png');
   map.flipY=false;map.needsUpdate=true;hairTex.flipY=false;hairTex.needsUpdate=true;
@@ -33,13 +42,19 @@ export async function loadChar(name){
     body,face:body,hairL:new T.MeshStandardMaterial({map:longTex||null,vertexColors:true,roughness:.6,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide}),mask:new T.MeshStandardMaterial({map,vertexColors:true,roughness:.9,side:T.DoubleSide}),
     hair:new T.MeshLambertMaterial({map:hairTex,vertexColors:true,alphaTest:.45,alphaToCoverage:true,side:T.DoubleSide})}};
 }
+/** hair, straw and wide skirts of the second making follow late. The share of a point comes from where it is: the further from the head, or from the hips, the looser */
+function swing(a){const M=a.def.meta,hd=M.bones[B.head],hy=M.bones[B.hips][1],add=(m,fn,bone,at,k,c,air,max)=>{const g=m.geometry;if(!g.attributes.aSw){const p=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,o=new Float32Array(p.count);for(let i=0;i<p.count;i++)o[i]=fn(p.getX(i),p.getY(i),p.getZ(i),i,si,sw);g.setAttribute('aSw',new T.BufferAttribute(o,1))}const h=new Hang(a.b[bone],at,k,c,air,max);swayMat(m.material,h.u);(a.hangs=a.hangs||[]).push(h)},cl=v=>Math.max(0,Math.min(1,v));
+  for(const t of['hair','straw']){const m=a.part&&a.part[t];if(m)add(m,(x,y,z)=>cl((Math.hypot(x-hd[0],y-hd[1]-.10,z-hd[2])-.17)/.62)**1.35,t==='hair'?B.head:B.chest,[0,-.22,-.05],t==='hair'?44:70,t==='hair'?3.2:5,1.5,t==='hair'?.16:.07)}
+  // cloth that hangs from the hips has nothing to do with the shins
+  const b=a.part&&a.part.body;if(b&&!M.meshes.some(q=>q.alt))add(b,(x,y,z,i,si,sw)=>{let leg=0;for(let k=0;k<4;k++){const j=si.getComponent(i,k);if(j===B.shinL||j===B.shinR||j===B.footL||j===B.footR||j>=B.neck&&j<=B.handR||j>=B.clavL)leg+=sw.getComponent(i,k)}return leg>.02?0:cl((hy-.12-y)/(hy*.85))**1.5},B.hips,[0,-.40,0],58,5.2,2.2,.13)}
 export class Actor{
   constructor(def){
     this.def=def;this.root=new T.Group();const H=def.meta.bones;this.h=def.meta.h;
     this.b=H.map(()=>new T.Bone());H.forEach((p,i)=>{const q=PAR[i];if(q<0){this.b[i].position.set(...p);this.root.add(this.b[i])}else{this.b[i].position.set(p[0]-H[q][0],p[1]-H[q][1],p[2]-H[q][2]);this.b[q].add(this.b[i])}});
     this.hipY=H[0][1];this.hipZ=H[0][2];this.legLen=H[0][1]-H[14][1];
     this.root.updateMatrixWorld(true);const sk=new T.Skeleton(this.b);this.meshes=[];this.mats={};
-    for(const{tag,g}of def.geos){const mt=this.mats[tag]=def.own?def.mats[tag]:def.mats[tag].clone();const m=new T.SkinnedMesh(g,mt);m.bind(sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=true;m.receiveShadow=tag==='body';this.root.add(m);this.meshes.push(m);(this.part=this.part||{})[tag]=m}
+    for(const{tag,g}of def.geos){const mt=this.mats[tag]=def.own?def.mats[tag]:def.mats[tag].clone();const m=new T.SkinnedMesh(g,mt);m.bind(sk,new T.Matrix4());m.frustumCulled=false;m.castShadow=true;m.receiveShadow=tag==='body';if(g.morphAttributes.position)(this.morphs=this.morphs||[]).push(m);this.root.add(m);this.meshes.push(m);(this.part=this.part||{})[tag]=m}
+    if(def.four){swing(this);for(const k of['hair','straw','eye','void'])if(this.part[k])this.part[k].castShadow=false}
     this.cur=new Float32Array(60);this.tar=new Float32Array(60);this.hy=0;this.hz=0;this.thy=0;this.thz=0;this.ph=0;this.t=Math.random()*9;
   }
   set(b,x=0,y=0,z=0){const i=B[b]*3;this.tar[i]=x;this.tar[i+1]=y;this.tar[i+2]=z}
@@ -96,6 +111,7 @@ export function stalkerAnim(a,dt,st,speed){a.t+=dt;const t=a.t,b=a.b,g=a.gait=a.
   // bent down to look into something; or drawn up to his full height because he has seen her
   if(pk>.01){const dp=a.deep??.55;twist(b[1],(.06+.44*dp)*pk,0,Math.sin(t*.8)*.05*pk);twist(b[2],(.08+.46*dp)*pk,0,0);twist(b[3],-(.04+.14*dp)*pk,0,0);twist(b[4],-(.08+.32*dp)*pk,0,(.20+Math.sin(t*1.3)*.14)*pk)}
   if(su>.01){const q=Math.sin(t*47)*.022*su;twist(b[1],-.15*su,0,q);twist(b[2],-.17*su,0,-q);twist(b[3],.12*su,0,.10*su);twist(b[4],.18*su+q,0,.16*su)}
+  {b[0].updateMatrixWorld(true);TD.set(0,0,1).transformDirection(b[4].matrixWorld);const p=Math.atan2(-TD.y,Math.hypot(TD.x,TD.z)),to=pk>.01?lerp(.14,.34,pk):su>.3?.02:.14;twist(b[4],(to-p)*.62,0,0);twist(b[3],(to-p)*.30,0,0)}
   // both hands stay with the saw; it shakes while it runs
   const j=Math.sin(t*(run?61:37))*(.003+.009*rn),sw=soft(a,'sw',st==='swing'?1:0,dt,16),A=[lerp(-.28-ph*.07*w,-1.15-ph*.07,rn)+j,.15*rn,-.16-.02*rn,lerp(-.95,-.85,rn)+j],E=[lerp(-.62-ph*.05*w,-1.25-ph*.07,rn)+j,-.2*rn,-.38-.04*rn,lerp(-.82,-.72,rn)];
   if(sw>.01){const k=(t*1.35)%1,u=ease(k/.42),r=ease((k-.42)/.2),z=ease((k-.66)/.34),q=(v,o)=>lerp(v,o,sw);A[0]=q(A[0],lerp(lerp(-1.0,-2.45,u),-.85,r)-.15*z);A[1]=q(A[1],.1);A[2]=q(A[2],-.2);A[3]=q(A[3],lerp(-.9,-.55,r));E[0]=q(E[0],lerp(lerp(-.9,-2.15,u),-.75,r)-.15*z);E[1]=q(E[1],-.1);E[2]=q(E[2],-.5);E[3]=q(E[3],-.85);twist(b[1],lerp(-.08*u,.16,r)*(1-z)*sw,0,0);twist(b[2],lerp(-.12*u,.22,r)*(1-z)*sw,lerp(.30*u,-.34,r)*(1-z)*sw,0)}
@@ -105,10 +121,10 @@ export function stalkerAnim(a,dt,st,speed){a.t+=dt;const t=a.t,b=a.b,g=a.gait=a.
   if(ov>.01){const k=st==='over'?a.ovt:1.45,u=ease((k-.04)/.34),r=ease((k-.42)/.30),z=ease((k-.92)/.45),q=(v,o)=>lerp(v,o,ov);A[0]=q(A[0],lerp(lerp(-1.48,-1.36,u),-.62,r));A[1]=q(A[1],0);A[2]=q(A[2],lerp(lerp(-.72,.42,u),.10,r));A[3]=q(A[3],lerp(-.22,-.50,r));E[0]=q(E[0],lerp(lerp(-1.30,-1.42,u),-.55,r));E[1]=q(E[1],0);E[2]=q(E[2],lerp(lerp(-.62,.30,u),-.20,r));E[3]=q(E[3],lerp(-.95,-.45,u));
    const y=lerp(lerp(-.62,.74,u),.50,r)*(1-z)*ov,x=lerp(lerp(.02,.16,u),.52,r)*(1-z)*ov;twist(b[1],x*.55,y*.5,-.10*u*(1-z)*ov);twist(b[2],x*.5,y*.6,-.12*u*(1-z)*ov);twist(b[3],-x*.3,-y*.3,0);twist(b[4],-x*.25,-y*.4,.12*r*(1-z)*ov)}
   blend(b[9],A[0],A[1],A[2],.95);blend(b[10],A[3],0,0,.95);blend(b[11],.35,0,0,.95);blend(b[6],E[0],E[1],E[2],.95);blend(b[7],E[3],0,0,.95);blend(b[8],0,0,0,.95);
-  const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'charge':'heavy',{ground:a.floor||floorFn,pel:{q:PQ,x:X[0],y:X[1]*.55,z:X[2]},leg:c.leg,speed:a.tread?speed:0,pitch:run?.06:.02})}
+  const O=m.out,X=m.px;PQ.set(O[0],O[1],O[2],O[3]);g.step(dt,run?'charge':'heavy',{ground:a.floor||floorFn,pel:{q:PQ,x:X[0],y:X[1]*.55,z:X[2]},leg:c.leg,speed:a.tread?speed:0,pitch:run?.06:.02});hang(a,dt)}
 /** ghosts that touch the ground: way of walking when they wander and when they come */
 const LEG={g_mask:['walk','walk'],g_cook:['walk','drag'],g_curtain:['walk','walk'],g_runner:['run','run'],g_tag:['walk','run'],g_face:['walk','drag'],g_pool:['walk','drag'],g_blink:['walk','drag'],g_lift:['walk','walk']};
-const jaw=(a,v,dt,k=14)=>{a.jw=(a.jw||0)+(v-(a.jw||0))*(1-Math.exp(-k*dt));a.b[5].rotation.set(a.jw,0,0)};
+const jaw=(a,v,dt,k=14)=>{a.jw=(a.jw||0)+(v-(a.jw||0))*(1-Math.exp(-k*dt));if(a.morphs){const q=Math.min(1.15,a.jw*1.15);for(const m of a.morphs)m.morphTargetInfluences[0]=q;a.b[5].rotation.set(a.jw*.30,0,0)}else a.b[5].rotation.set(a.jw,0,0)};
 const stand=(a,dt,kind,st)=>{const k=LEG[kind];if(!k)return;const p=a.cur[0];walkOn(a,dt,k[st==='attack'?1:0],{pitch:p,ground:floorFn,hz:-Math.max(0,p-.12)*.32,calm:kind==='g_lift'||kind==='g_blink'?0:1})};
 /** how they come once they are awake: motion of real people, only faster, on all fours, or played backwards. v = speed over the floor */
 const rt=(a,n,v,lo,hi)=>Math.max(lo,Math.min(hi,v/((MO[n].v||.5)*(a.mv&&a.mv.k1||1))));
@@ -152,8 +168,11 @@ export function ghostAnim(a,dt,kind,st,v=0){if(a.anim)return a.anim(dt,st);feel(
   else if(kind==='g_blink'){const k=a.step||0,r=i=>((Math.sin(k*12.9+i*78.2)*43758.5)%1);a.set('hips',.02,r(1)*.1);a.set('spine',.10,r(2)*.14,r(3)*.10);a.set('chest',.08,r(4)*.12);a.set('neck',.18-k*.03,0,r(5)*.06*k);a.set('head',.48-k*.14,r(6)*.10,(k%2?-1:1)*k*.085+tw);a.set('armL',st==='attack'?-1.45:.04,0,st==='attack'?-.05:.05);a.set('foreL',-.08);a.set('armR',st==='attack'?-1.35:.0,0,st==='attack'?.05:-.05);a.set('foreR',-.10);a.set('thighL',0,0,-.05);a.set('thighR',-.04,0,.04);a.apply(dt,st==='attack'?14:60);return stand(a,dt,kind,st)}
   else if(kind==='g_tag'){const w=st==='attack',s=gc;a.set('hips',w?.1:.02);a.set('spine',w?.16:.14,ty*.5);a.set('chest',.06,w?ty*.5+s*.08:Math.sin(t*2)*.03);if(st==='turn'){a.set('spine',.05,.18);a.set('chest',.0,.2);a.set('armL',.05,0,.25);a.set('armR',.05,0,-.25);a.set('foreL',-.5);a.set('foreR',-.5)}else if(w){a.set('armL',-1.5+s*.2,0,-.05);a.set('armR',-1.5-s*.2,0,.05);a.set('foreL',-.3);a.set('foreR',-.3)}else{a.set('armL',-2.05,0,-.28);a.set('foreL',-1.75,0,-.35);a.set('armR',-2.05,0,.28);a.set('foreR',-1.75,0,.35)}}
   else{a.set('spine',Math.sin(t*.7)*.06,0,Math.sin(t*.5)*.08);a.set('neck',-.25,0,0);a.set('head',st==='idle'?-.3:-.55,Math.sin(t*.9)*.3,tw);a.set('jaw',st==='attack'?.55:.05);a.set('armL',st==='attack'?-2.2:-2.85+Math.sin(t)*.1,0,.2);a.set('armR',st==='attack'?-2.1:-2.75-Math.sin(t*.8)*.1,0,-.2);a.set('foreL',-.25);a.set('foreR',-.3);a.set('thighL',0,0,-.05);a.set('thighR',-.3);a.set('shinR',.6)}
-  a.apply(dt,9);stand(a,dt,kind,st);if(!a.face&&kind!=='g_lock'&&kind!=='g_plaster')jaw(a,st==='attack'?.85:st==='aware'?.16:0,dt,st==='attack'?9:2.5);hang(a,dt)}
-export function chainsaw(){const g=new T.Group(),M=(c,r=.5,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m}),teal=M(0x23584c,.48,.15),cream=M(0xb9a982,.6),dk=M(0x17191b,.62,.2),st=M(0x9ba0a3,.32,.9),rust=M(0x5a3622,.85,.3);
+  a.apply(dt,9);stand(a,dt,kind,st);if(!a.face&&kind!=='g_lock'&&kind!=='g_plaster')jaw(a,kind==='g_lift'?.95*Math.max(0,(a.turned||0)-.35)/.65:st==='attack'?.85:st==='aware'?.16:0,dt,st==='attack'?9:2.5);hang(a,dt)}
+let rustT;const rustPic=()=>{if(rustT)return rustT;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647;g.fillStyle='#8d8f86';g.fillRect(0,0,256,256);const blot=(n,f,a,b,k)=>{for(let i=0;i<n;i++){const x=r()*256,y=r()*256,s=a+r()*b;g.globalAlpha=k*(.4+.6*r());g.fillStyle=f[i%f.length];g.beginPath();for(let w=0;w<9;w++){const u=w/9*6.283,d=s*(.55+.6*r());g.lineTo(x+Math.cos(u)*d,y+Math.sin(u)*d)}g.fill()}};
+  blot(60,['#5a4a3a','#6b6d66','#3d3a34'],10,30,.35);blot(150,['#5b2f17','#7a421f','#43210f'],3,13,.75);blot(260,['#8a5a30','#2a1a10','#a8703c'],1,3,.8);blot(90,['#191713','#0f0e0c'],2,9,.55);g.globalAlpha=.55;g.strokeStyle='#c9c6ba';for(let i=0;i<46;i++){const x=r()*256,y=r()*256,a=r()*6.3,l=6+r()*30;g.lineWidth=.5+r();g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+  rustT=new T.CanvasTexture(c);rustT.colorSpace=T.SRGBColorSpace;rustT.wrapS=rustT.wrapT=T.RepeatWrapping;rustT.repeat.set(3.1,3.1);return rustT};
+export function chainsaw(){const g=new T.Group(),M=(c,r=.5,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,map:rustPic()}),teal=M(0x4d5a48,.72,.25),cream=M(0x8d8068,.8),dk=new T.MeshStandardMaterial({color:0x121110,roughness:.75,metalness:.2}),st=M(0xb8aea0,.46,.62),rust=M(0x7a4a2c,.9,.3);
   const put=(ge,m,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(ge,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;g.add(o);return o};
   // side profile extruded across the machine: shape x = forward, y = up
   const slab=(pts,w,m,x,bv=.012)=>{const s=new T.Shape();s.moveTo(...pts[0]);for(let i=1;i<=pts.length;i++){const p=pts[i%pts.length],q=pts[(i+1)%pts.length],h=[(p[0]+q[0])/2,(p[1]+q[1])/2];s.quadraticCurveTo(p[0],p[1],h[0],h[1])}const e=new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelSegments:3,curveSegments:5});e.translate(0,0,-w/2);e.rotateY(-Math.PI/2);return put(e,m,x)};
@@ -162,8 +181,10 @@ export function chainsaw(){const g=new T.Group(),M=(c,r=.5,m=.1)=>new T.MeshStan
   put(new T.CylinderGeometry(.074,.080,.03,26),cream,.080,.005,.02,0,0,Math.PI/2);put(new T.CylinderGeometry(.024,.024,.036,14),dk,.082,.005,.02,0,0,Math.PI/2);for(let i=0;i<10;i++){const q=i/10*Math.PI*2;put(new T.BoxGeometry(.004,.030,.007),dk,.0965,.005+Math.cos(q)*.049,.02+Math.sin(q)*.049,-q)}
   put(new T.BoxGeometry(.07,.055,.03),rust,.035,-.045,.195);tube([[0,.075,-.09],[0,.082,-.19],[0,.03,-.255],[0,-.045,-.225],[0,-.066,-.10]],.0145,dk);tube([[.092,-.045,.075],[.108,.06,.07],[.085,.165,.065],[0,.185,.062],[-.085,.165,.065],[-.108,.06,.07],[-.092,-.045,.075]],.0115,dk);
   {const s=new T.Shape();s.moveTo(-.085,0);s.quadraticCurveTo(0,.03,.085,0);s.lineTo(.07,.07);s.quadraticCurveTo(0,.10,-.07,.07);s.closePath();put(new T.ExtrudeGeometry(s,{depth:.006,bevelEnabled:false}),dk,0,.125,.145,-.25)}
-  const L=.66,H=.036,z0=.17,bar=new T.Shape();bar.moveTo(0,-.030);bar.quadraticCurveTo(L*.45,-H-.006,L-.03,-H+.004);bar.quadraticCurveTo(L+.012,-H*.6,L+.012,0);bar.quadraticCurveTo(L+.012,H*.6,L-.03,H-.004);bar.quadraticCurveTo(L*.45,H+.006,0,.030);const bg=new T.ExtrudeGeometry(bar,{depth:.007,bevelEnabled:false});bg.translate(0,0,-.0035);bg.rotateY(-Math.PI/2);put(bg,st,-.045,-.005,z0);put(new T.BoxGeometry(.0085,.006,L*.72),dk,-.045,-.005,z0+L*.45);
-  const n=58,tg=new T.InstancedMesh(new T.BoxGeometry(.013,.011,.012),dk,n);tg.castShadow=true;g.add(tg);const m4=new T.Matrix4(),P=2*L+Math.PI*H;g.userData.spin=t=>{for(let i=0;i<n;i++){let u=((i/n+t)%1)*P,y,z;const tall=i%2?.0045:.0015;if(u<L){y=H+tall;z=z0+u}else if(u<L+Math.PI*H){const a=(u-L)/H;y=(H+tall)*Math.cos(a);z=z0+L-.022+(H+tall)*Math.sin(a)}else{y=-H-tall;z=z0+L-(u-L-Math.PI*H)}m4.makeTranslation(-.045,y-.005,z);tg.setMatrixAt(i,m4)}tg.instanceMatrix.needsUpdate=true};g.userData.spin(0);return g}
+  const L=.90,H=.044,z0=.17,bar=new T.Shape();bar.moveTo(0,-.030);bar.quadraticCurveTo(L*.45,-H-.006,L-.03,-H+.004);bar.quadraticCurveTo(L+.012,-H*.6,L+.012,0);bar.quadraticCurveTo(L+.012,H*.6,L-.03,H-.004);bar.quadraticCurveTo(L*.45,H+.006,0,.030);const bg=new T.ExtrudeGeometry(bar,{depth:.007,bevelEnabled:false});bg.translate(0,0,-.0035);bg.rotateY(-Math.PI/2);put(bg,st,-.045,-.005,z0);put(new T.BoxGeometry(.0085,.006,L*.72),dk,-.045,-.005,z0+L*.45);
+  const n=76,tg=new T.InstancedMesh(new T.BoxGeometry(.013,.011,.012),dk,n);tg.castShadow=true;g.add(tg);const m4=new T.Matrix4(),P=2*L+Math.PI*H;g.userData.spin=t=>{for(let i=0;i<n;i++){let u=((i/n+t)%1)*P,y,z;const tall=i%2?.0045:.0015;if(u<L){y=H+tall;z=z0+u}else if(u<L+Math.PI*H){const a=(u-L)/H;y=(H+tall)*Math.cos(a);z=z0+L-.022+(H+tall)*Math.sin(a)}else{y=-H-tall;z=z0+L-(u-L-Math.PI*H)}m4.makeTranslation(-.045,y-.005,z);tg.setMatrixAt(i,m4)}tg.instanceMatrix.needsUpdate=true};g.userData.spin(0);
+  // a rag tied round the handle, drops of old oil along the bar
+  const rg=M(0x4a4236,.95);for(let i=0;i<4;i++){const o=new T.Mesh(new T.TorusGeometry(.021+.002*(i%2),.008,6,12),rg);o.position.set(0,.185-.002*i,.050+i*.009);o.rotation.y=Math.PI/2*(i%2?.93:1.04);g.add(o)}for(const[x,z,l]of[[.016,.05,.12],[-.012,.075,.085]]){const o=new T.Mesh(new T.PlaneGeometry(.022,l).translate(0,-l/2,0),rg);rg.side=T.DoubleSide;o.position.set(x,.17,z);o.rotation.set(.1,1.1*x*40,.12);g.add(o)}return g}
 export function attachSaw(a){const s=chainsaw();s.position.set(.0,-.10,.20);s.rotation.set(1.15,0,0);a.b[B.handR].add(s);a.saw=s;return s}
 /** round work lamp on the stalker's chest; its light is what he can see */
 export function attachLamp(a){const g=new T.Group(),p=a.def.meta.pts.lamp,b=a.def.meta.bones[B.chest];const dk=new T.MeshStandardMaterial({color:0x2a2620,roughness:.6,metalness:.4}),gl=new T.MeshBasicMaterial({color:0xffe2ae});

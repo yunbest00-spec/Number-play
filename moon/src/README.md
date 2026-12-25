@@ -24,7 +24,9 @@
 | `headb.py` | 남자 주인공 머리, 얼굴 그림, 머리 모양 5종, 앞머리 |
 | `tailor.py` | 교복 조끼, 재킷, 리본, 주름치마, 바지, 책가방 |
 | `wardrobe.py` | 후드티, 패딩, 니트, 야구 점퍼, 청바지, 조거, 치마, 신발, 토끼 가방, 크로스백, 손 |
-| `make_chars.py`, `ghosts2.py`, `ghosts3.py`, `chars.py`, `hero2.py` | 톱장승과 귀신(`ghosts3.py`는 배식원과 커튼콜) |
+| `g4/ghosts.py` | 톱장승과 귀신 전부. `gcc -O3 -march=native -ffast-math g4/ao.c -o g4/ao -lm` 뒤에 `python3 g4/ghosts.py mask pool …`. `mk_<이름>`이 한 명씩 만든다. 결과는 `js/ch/g_<이름>.js`(모양)와 `img/g_<이름>_f/_n/_e.webp`(얼굴 그림, 굴곡, 눈), `img/c_g_<이름>.webp`(옷) |
+| `g4/lib.py` | 위에서 쓰는 것: 비명 지르는 얼굴, 이빨, 귀까지 찢어진 입, 젖은 머리카락, 주름진 천, 갈라진 석고, 그늘(`ao.c`) |
+| `make_chars.py`, `chars.py`, `hero2.py`, `ghosts2.py`, `ghosts3.py` | 인체의 바탕과 자세. `ghosts2.py`, `ghosts3.py`는 전에 쓰던 귀신 |
 | `tex.py`, `tex2.py` | 벽, 소품, 표지판 그림(`tex2.py`는 3~5층에서 더한 그림과 방 이름) |
 | `bakez.sh <구역> <표본 수>` | 미리 계산한 빛. 벽이나 가구를 바꾸면 그 구역만 다시(표본 40에 10~25분) |
 | `sound.py`, `sound2.py` | 음악과 효과음 |
@@ -62,7 +64,13 @@
 | `js/sway.js` | 머리카락, 치마, 가방의 흔들림 |
 | `js/scare.js` | 귀신마다 제한 시간(`LIMIT`), 달그늘, 놀래키는 장면, 뒤로 갈수록 잦아지는 위기 |
 | `js/stalker.js` | 톱장승의 시야, 속도, 숨은 곳 뒤지기 |
-| `gview.html` | 귀신 한 명을 등불 아래에서 보는 시험 화면 |
+| `gview.html`, `sview.html` | 귀신 한 명, 톱장승을 등불 아래에서 보는 시험 화면. `test/gv.py`, `test/sv.py`가 여러 장을 한 번에 찍는다 |
+
+### 놀래키는 장면(`js/scare.js`)
+
+`glimpse` 복도 끝에 잠깐, `cross` 가로질러 뛰기, `peer` 문틀 옆으로 고개 내밀기, `beam` 전등이 꺼졌다 켜지면 앞에 서 있음, `eyes` 어둠 속의 두 눈, `hands` 유리창에 찍히는 손자국, `opened` 문을 열면 바로 앞에(한 밤에 세 번까지), `behind` 등 뒤 발소리, `rattle` 사물함, `door` 저절로 움직이는 문, `call` 부재중 전화, `face` 휴대폰 화면에만, `flashes` 운동장의 번개. 큰 것 앞에서는 음악이 1초쯤 끊긴다(`hush`). 다음 장면까지의 간격은 `this.sc`.
+
+귀신의 얼굴만 어둠 속에서 떠오르게 하는 빛은 `js/ghosts.js`의 `GLOOM`과 `phoneOnly()`.
 
 ## 서 있을 때와 움크렸을 때
 
@@ -71,12 +79,16 @@
 | 판정 | 서 있을 때 | 움크렸을 때 | 위치 |
 |---|---|---|---|
 | 톱장승 눈에 띄는 거리(전등 끔 / 켬) | 10m / 14.8m | 6.6m / 10.2m, 알아채는 속도 0.55배 | `stalker.js` `range()`, `sight()` |
-| 낮은 가구 | 가려 주지 못함 | 높이 0.7m가 넘는 가구 뒤면 안 보임 | `stalker.js` `open()`, `nav.js` `sees(…, all)` |
+| 낮은 가구(반수납장, 책장, 책상, 화분) | 가려 주지 못함 | 뒤에 있으면 안 보임. 전등이나 휴대폰 불빛이 새면 들킴 | `nav.js` `shield()`, `stalker.js` `open()`, `sight()` |
+| 낮은 가구 뒤를 뒤지기 | | 톱장승이 가구 위로 몸을 숙여 내려다봄. 움직이거나 불을 켜면 들킴. 가끔 가구를 돌아서 옴 | `stalker.js` `loom()`, 상태 `peek`과 `round`, `game.js` `G.loom` |
+| 쫓아오는 귀신 | 계속 쫓아옴 | 낮은 가구 뒤에 5초쯤 있으면 놓침(바닥을 기는 셋째 줄 3번과 천장의 사서는 빼고) | `ghosts.js` `this.hd` |
 | 톱 | 바로 잡힘 | 한 번은 머리 위로 지나감, 8초 안에 다시 오면 잡힘 | `stalker.js` `swing()` |
-| 귀신의 손 | 바로 잡힘 | 한 번 지나감(배식원 2번, 거꾸로 사서 3번). 셋째 줄 3번은 더 멀리서 잡고, 점프로 넘을 수 있음 | `ghosts.js` `reach()`, 귀신마다 `miss`와 `hit` |
+| 귀신의 손 | 바로 잡힘 | 한 번 지나감(배식원 2번, 거꾸로 사서 3번). 셋째 줄 3번은 더 멀리서 잡고, 가까이 왔을 때 나오는 ‘뛰어넘기’로 넘을 수 있음 | `ghosts.js` `reach()`, 귀신마다 `miss`와 `hit` |
 | 발소리와 함정 | 걷기 3.5m, 뛰기 16m | 없음 | `game.js` `move()` |
 
-시험: `crouchA.py`(시야, 가구, 톱), `crouchD.py`(귀신 열셋), `lowview.py`와 `hud5.py`(화면), `hints.py`(처음 한 번 나오는 안내), `bot4.js`(움크리고 뛰어넘으며 챕터 1을 끝까지).
+반수납장은 `props.js`의 `half()`, 놓는 자리는 `zones.js`의 구역마다 마지막에 모아 적었다. 종류 `s`: b 책, s 신발, c 문 달린 장, m 식판, p 화분. 자리를 바꾸면 빛을 다시 계산해야 한다.
+
+시험: `loom.py`(들여다보는 장면), `crouchA.py`(시야, 가구, 톱), `crouchD.py`(귀신 열셋), `lowview.py`와 `hud5.py`(화면), `hints.py`(처음 한 번 나오는 안내), `bot4.js`(움크리고 뛰어넘으며 챕터 1을 끝까지).
 
 ## 몸짓, 표정, 연출
 

@@ -3,7 +3,7 @@ import*as T from'three';import*as L from'./level.js';import*as N from'./nav.js';
 const PI=Math.PI,{FH}=L,S=A.S;
 /** at = fixed place in a zone, roam = rooms (SPOTS) it can be found in. real = the name it gets back when its picture is taken */
 export const GHOSTS={
- g_pool:{n:'셋째 줄 3번',real:'김수진',at:{1:{room:'wc2',x:14.69,z:50.75,f:1,r:PI,c:[14.8,49.3],rad:5.6}},sp:2.2,wind:5,video:1,hit:'low',tip:'물 떨어지는 소리가 난다. 바닥을 기니 움크리지 말고 점프로 뛰어넘자'},
+ g_pool:{n:'셋째 줄 3번',real:'김수진',at:{1:{room:'wc2',x:14.69,z:50.75,f:1,r:PI,c:[14.8,49.3],rad:5.6}},sp:2.2,wind:5,video:1,hit:'low',tip:'물 떨어지는 소리가 난다. 바닥을 기어 오니 움크리지 말고 <b>뛰어넘기</b>를 누르자'},
  g_lib:{n:'거꾸로 사서',real:'오미령',at:{1:{room:'lib2',x:14.4,z:12.2,f:1,r:0,c:[14.6,15],rad:9.5}},up:1,sp:2.5,wind:5,video:1,miss:3,tip:'천장에 매달려 있다. 움크리면 손이 잘 닿지 않는다'},
  g_quilt:{n:'빈 이불',br:1.3,real:'송아영',at:{1:{room:'nurse',x:31.62,z:44.2,f:0,r:PI/2,c:[34.4,44.7],rad:6.2}},sp:2.3,wind:7,video:1,tip:'숨을 들이쉴 때만 얼굴이 드러난다'},
  g_cook:{n:'긴 팔 배식원',br:.5,real:'강말자',at:{1:{room:'cafe',x:41.6,z:10.9,f:1,r:0,c:[38.5,15.5],rad:10.6}},sp:2.0,wind:4.6,miss:2,tip:'팔이 길다. 움크리면 두 번까지 머리 위로 지나간다'},
@@ -24,36 +24,37 @@ const STARE={g_pool:[.8,5],g_lib:[.8,4],g_cook:[.8,5],g_curtain:[.9,6],g_plaster
 export const PLACE=id=>L.NAMES[id];
 export const clip={value:new T.Vector4(-9,-9,-8,-8)};
 /** a lamp never bleaches a ghost: x = how bright it gets, y = how much colour is left, z = how much of the shading. The edges of the figure stay in the dark */
-export const GLOOM={value:new T.Vector3(.115,.62,.46)};
+export const GLOOM={value:new T.Vector3(.200,.68,.60)};
+const HV=new T.Vector3();
+/** where the face is: only what is near to it stands in the light. id = whose, a = the figure, o = the place in the world */
+function faceOf(id,a,o){if(id==='g_face'){const p=a.b[B.chest],m=a.def.meta,f=m.pts.face,h=m.bones[B.chest];return o.set(f[0]-h[0],f[1]-h[1],f[2]-h[2]).applyMatrix4(p.matrixWorld)}const b=a.b[id==='g_tag'?B.neck:B.head];return o.set(0,id==='g_tag'?.04:.08,.02).applyMatrix4(b.matrixWorld)}
 /** ghosts are cut to the phone screen; show=1 lets the bare eye see them, dith makes them thin */
-function phoneOnly(m){m.userData.k=(m.userData.k||'')+'C';m.customProgramCacheKey=()=>m.userData.k;m.userData.v={value:new T.Vector2(0,0)};const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{old&&old.call(m,s,r);s.uniforms.uClip=clip;s.uniforms.uShow=m.userData.v;s.uniforms.uGl=GLOOM;s.fragmentShader='uniform vec4 uClip;uniform vec2 uShow;uniform vec3 uGl;\n'+s.fragmentShader.replace('void main() {','void main() {\n if(uShow.x<.5&&(gl_FragCoord.x<uClip.x||gl_FragCoord.y<uClip.y||gl_FragCoord.x>uClip.z||gl_FragCoord.y>uClip.w))discard;\n if(uShow.y>0.&&fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.9898,78.233)))*43758.5453)<uShow.y)discard;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
- {vec3 dd=reflectedLight.directDiffuse;float L_=dot(dd,vec3(.30,.59,.11))+1e-5,nz=clamp(dot(normal,normalize(vViewPosition)),0.,1.),ed=mix(.30,1.,pow(nz,1.3));
- dd*=min(uGl.x*pow(L_,uGl.z),uGl.x*1.55)/L_;dd=mix(vec3(dot(dd,vec3(.30,.59,.11))),dd,uGl.y)*vec3(.90,1.,1.02);reflectedLight.directDiffuse=dd*ed;reflectedLight.directSpecular*=.30;
- reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.060,.082,.090)*ed;}`)};return m}
+function phoneOnly(m,hd){m.userData.k=(m.userData.k||'')+'C';m.customProgramCacheKey=()=>m.userData.k;m.userData.v={value:new T.Vector2(0,0)};const old=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{old&&old.call(m,s,r);s.uniforms.uClip=clip;s.uniforms.uShow=m.userData.v;s.uniforms.uGl=GLOOM;s.uniforms.uHd=hd;s.fragmentShader='uniform vec4 uClip;uniform vec2 uShow;uniform vec3 uGl,uHd;\n'+s.fragmentShader.replace('void main() {','void main() {\n if(uShow.x<.5&&(gl_FragCoord.x<uClip.x||gl_FragCoord.y<uClip.y||gl_FragCoord.x>uClip.z||gl_FragCoord.y>uClip.w))discard;\n if(uShow.y>0.&&fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.9898,78.233)))*43758.5453)<uShow.y)discard;').replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ {vec3 dd=reflectedLight.directDiffuse;float L_=dot(dd,vec3(.30,.59,.11))+1e-5,nz=clamp(dot(normal,normalize(vViewPosition)),0.,1.),ed=mix(.22,1.,pow(nz,1.2)),
+ fd=1.-smoothstep(.26,1.15,length((-vViewPosition-uHd)*vec3(1.,.86,1.))),ul=smoothstep(-.30,.86,dot(normal,normalize(vec3(-.42,-.50,.76))));
+ dd*=min(uGl.x*pow(L_,uGl.z),uGl.x*1.55)/L_;dd=mix(vec3(dot(dd,vec3(.30,.59,.11))),dd,uGl.y)*vec3(.92,1.,1.01);reflectedLight.directDiffuse=dd*ed*mix(.20,1.55,ul)*mix(.13,1.,fd);reflectedLight.directSpecular*=.55*mix(.2,1.,fd);
+ reflectedLight.indirectDiffuse=reflectedLight.indirectDiffuse*mix(.35,1.,fd)+diffuseColor.rgb*vec3(.034,.050,.058)*ed*mix(.35,1.,fd)+diffuseColor.rgb*vec3(.085,.105,.110)*step(.5,uShow.x)*fd*fd*mix(.25,1.4,ul);}`)};return m}
 export async function makeGhost(id){let a;
- if(id==='g_blink')a=await avatar({sex:'girl',ghost:1,hair:'long',bangs:'full',hairColor:'#17171a',top:'uniform3',topColor:['#23262b','#5b6468'],bottom:'uskirt',bottomColor:['#1d2024','#3a4144'],shoes:'sneakers',shoesColor:['#15171a','#25292c'],bag:'none'}),a.face.dead('black');
- else if(id==='g_tag')a=await avatar({sex:'boy',ghost:1,nohead:1,top:'varsity',topColor:['#2f5a58','#d5dad4'],bottom:'jogger',bottomColor:['#2f5a58','#d5dad4'],shoes:'sneakers',shoesColor:['#b9bfba','#3b5a58'],bag:'none'});
- else if(id==='g_quilt')a=quilt();
+ if(id==='g_quilt')a=await quilt();
  else if(id==='g_lift')a=await crowd();
- else if(id==='g_runner'){a=await avatar({sex:'girl',ghost:1,hair:'pony',bangs:'side',hairColor:'#17171a',top:'varsity',topColor:['#8e2a2c','#c9cfca'],bottom:'jogger',bottomColor:['#34383c','#c9cfcc'],shoes:'sneakers',shoesColor:['#b9bfba','#8a8f8c'],bag:'none'});a.runs=1;a.face.dead('pin');
-  const st=new T.MeshStandardMaterial({color:0xd6d9d2,roughness:.4}),bt=new T.Mesh(new T.CylinderGeometry(.017,.017,.30,12),st);bt.position.set(0,-.07,.02);bt.rotation.x=1.2;a.b[B.handR].add(bt);const hb=new T.MeshStandardMaterial({color:0x8a1f26,roughness:.8}),hm=new T.Mesh(new T.CylinderGeometry(.0775,.0795,.021,30,1,true),hb);hb.side=T.DoubleSide;hm.scale.set(1,1,1.26);hm.rotation.x=.13;hm.position.set(0,.092,.004);a.b[B.head].add(hm);a.mats.bat=st;a.mats.band=hb}
  else a=new Actor(await loadChar(id));
+ if(id==='g_runner'){a.runs=1;const st=new T.MeshStandardMaterial({color:0x8f9189,roughness:.4}),bt=new T.Mesh(new T.CylinderGeometry(.017,.017,.30,12),st);bt.position.set(0,-.07,.02);bt.rotation.x=1.2;a.b[B.handR].add(bt);a.mats.bat=st}
  if(id==='g_cook'){const f=['foreL','foreR','handL','handR'].map(k=>a.b[B[k]]),p=f.map(o=>o.position.clone());a.arms=k=>f.forEach((o,i)=>o.position.copy(p[i]).multiplyScalar(i<2?1+(k-1)*.8:k));a.arms(a.al=1.5)}
- for(const k in a.mats){const m=a.mats[k];if(m.userData.gd)continue;m.userData.gd=1;if(!m.isMeshBasicMaterial)probeLit(m);phoneOnly(m)}
- for(const m of a.meshes){m.castShadow=false;m.receiveShadow=false}
- if(a.look||a.crew)a.root.traverse(o=>{if(o.isMesh&&o.material.isMeshBasicMaterial&&!o.material.userData.v)phoneOnly(o.material)});a.root.visible=false;return a}
+ const hd={value:new T.Vector3(0,0,-2)};let fr=-1;for(const k in a.mats){const m=a.mats[k];if(m.userData.gd)continue;m.userData.gd=1;if(!m.isMeshBasicMaterial)probeLit(m);phoneOnly(m,hd)}
+ for(const m of a.meshes){m.castShadow=false;m.receiveShadow=false;m.onBeforeRender=(R,s,cam)=>{if(fr!==R.info.render.frame){fr=R.info.render.frame;hd.value.copy(faceOf(id,a,HV)).applyMatrix4(cam.matrixWorldInverse)}}}
+ a.root.visible=false;return a}
 /** four people in the lift who are only on the picture. One of them looks round */
-async function crowd(){const L_=[{sex:'girl',hair:'long',bangs:'',top:'uniform3',topColor:['#4a525c','#8b9498'],bottom:'uskirt',bottomColor:['#3a4048','#5a6468']},{sex:'boy',hair:'s1',bangs:'full',top:'uniform2',topColor:['#4a5058','#8a9498'],bottom:'slacks',bottomColor:['#2a2d30','#4a5458']},{sex:'girl',hair:'bob',bangs:'full',top:'hoodie',topColor:['#66726e','#4a5452'],bottom:'jogger',bottomColor:['#25292b','#4a5458']},{sex:'boy',hair:'s4',bangs:'',top:'puffer',topColor:['#5a666a','#3c4648'],bottom:'jogger',bottomColor:['#25292b','#4a5458']}],
- A_=await Promise.all(L_.map(l=>avatar({...l,ghost:1,hairColor:'#141416',shoes:'sneakers',shoesColor:['#1c1f21','#2a2e30'],bag:'none'}))),root=new T.Group(),mats={},at=[[-1.12,1.02,1.12],[1.12,1.04,1.16],[-1.18,-.86,1.20],[1.16,-.92,1.14]];
- A_.forEach((c,i)=>{const[x,z,k]=at[i];c.root.scale.multiplyScalar(k);c.root.position.set(x,0,z);c.root.rotation.y=Math.atan2(x,z)+(i%2?.12:-.12);c.seed=i*1.7+1;c.face.dead(i%2?'pin':'black');c.side=i%2?-1:1;c.turned=0;root.add(c.root);for(const m in c.mats)mats[i+m]=c.mats[m]});
+async function crowd(){const D=await Promise.all(['g_lifta','g_liftb'].map(loadChar)),A_=[0,1,0,1].map(k=>new Actor(D[k])),root=new T.Group(),mats={},at=[[-1.12,1.02,1],[1.12,1.04,1.02],[-1.18,-.86,1.05],[1.16,-.92,.95]],tint=[0xffffff,0xffffff,0x8d9aa6,0x9a8f80];
+ A_.forEach((c,i)=>{const[x,z,k]=at[i];c.root.scale.multiplyScalar(k);c.root.position.set(x,0,z);c.root.rotation.y=Math.atan2(x,z)+(i%2?.12:-.12);c.seed=i*1.7+1;c.side=i%2?-1:1;c.turned=0;c.mats.body.color.set(tint[i]);root.add(c.root);for(const m in c.mats)mats[i+m]=c.mats[m]});
  const a={root,mats,meshes:A_.flatMap(c=>c.meshes),crew:A_,cur:0,part:{},t:0,step:0,look:1,get b(){return A_[a.cur].b},clear(){},all:0,anim(dt,st){a.t+=dt;A_.forEach((c,i)=>{const w=i===a.cur||a.all?1:0;c.turned+=(w-c.turned)*Math.min(1,dt*(w?2.2:5));ghostAnim(c,dt,'g_lift',st)})}};return a}
+const G_phone=G=>G.phone&&G.tab==='cam';
 const V=new T.Vector3(),V2=new T.Vector3(),QA=new T.Quaternion(),QB=new T.Quaternion(),EU=new T.Euler(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Ghost{
  constructor(id,a,G,spot,key){Object.assign(this,GHOSTS[id],{id,a,G,key,room:spot.room,roam:GHOSTS[id].roam&&GHOSTS[id].roam[L.ZID]});this.def=GHOSTS[id];this.done=0;this.v=0;this.p={x:0,y:0,z:0};this.t=0;this.focus=0;this.vis=0;this.put(spot);G.scene.add(a.root)}
  put(s){if(this.asking)UI.askEnd();this.s=s;this.p.x=s.x;this.p.z=s.z;this.p.y=s.f*FH+(s.h||0);this.r=s.r;this.asked=0;this.st='idle';this.wt=this.def.wind;this.focus=0;this.seenT=0;this.ph=0;this.say=0;this.a.step=0;this.path=null;this.gp=0;this.sk=0;this.skT=0;this.wp=null;if(this.a.part&&this.a.part.mask)this.a.part.mask.visible=true;if(this.locker!==undefined)this.locker=null;
   if(this.id==='g_lock'){let b=null,d=1e9;for(const q of L.PROPS)if(q.t==='locker'&&q.hide&&q.f===s.f){const e=Math.hypot(q.x-s.x,q.z-s.z);if(e<d&&L.roomAt(q.f,q.x,q.z)===this.room){d=e;b=q}}if(b){this.locker=b;this.p.x=b.x;this.p.z=b.z;this.r=b.r;this.box=N.BOX.find(o=>o.k==='hide'&&b.x>o.x0&&b.x<o.x1&&b.z>o.z0&&b.z<o.z1&&Math.abs(o.y0-b.y)<.1)}}this.show(0)}
  /** the part that has to be in the picture */
- target(o){const k=this.id;if(k==='g_tag'){this.a.b[B.neck].getWorldPosition(o);return o}if(k==='g_face'&&this.a.part.face){const p=this.a.b[B.chest];p.updateWorldMatrix(true,false);o.set(0,.16,.20).applyMatrix4(p.matrixWorld);return o}this.a.b[B.head].getWorldPosition(o);const u=this.up?-1:1;o.y+=.09*u;return o}
+ target(o){const k=this.id;if(k==='g_tag'){this.a.b[B.neck].getWorldPosition(o);return o}if(k==='g_face'){this.a.b[B.chest].updateWorldMatrix(true,false);return faceOf(k,this.a,o)}this.a.b[B.head].getWorldPosition(o);const u=this.up?-1:1;o.y+=.09*u;return o}
  show(v,d=0){this.vis=v;for(const k in this.a.mats){const u=this.a.mats[k].userData.v;if(u)u.value.set(v?1:0,d)}}
  /** solid, with short drop-outs like a bad film */
  flick(dt){this.fk=(this.fk??.6)-dt;if(this.fk<0)this.fk=.35+Math.random()*1.0;this.show(1,this.fk<.07?.90:this.fk<.13?.45:0)}
@@ -70,7 +71,7 @@ export class Ghost{
  async askMask(){const G=this.G;A.line('g_mask1');this.wt=8;this.asking=1;const v=await UI.ask('“나 예뻐?”',['예쁘다','안 예쁘다'],3700);this.asking=0;if(this.st!=='aware'||v===-2)return;this.a.part.mask.visible=false;A.line(v===0?'g_mask2':v===1?'g_mask3':'g_mask4');S.sting(1);A.play('scream',null,{g:.35,rate:1.15});this.wt=2.8;UI.sub(v===0?'“거짓말.” 마스크를 벗는다. <b>지금 찍자!</b>':v===1?'“그럼 너도 똑같이 만들어 줄게.” <b>지금 찍자!</b>':'“대답해.” 마스크를 벗는다. <b>지금 찍자!</b>',3000,1)}
  /** applause holds her still for a while, but it is heard far away */
  async askClap(){const G=this.G;if(this.asked>=3)return;this.asked++;A.line('g_clap',{g:1});this.wt=Math.max(this.wt,4.6);this.asking=1;const v=await UI.ask('“박수… 쳐 줘.”',['박수를 친다','가만히 있는다'],3400);this.asking=0;if(this.st!=='aware'||v===-2)return;if(v===0){S.clap(null);this.still=3.3;this.wt=3.9;G.noise(G.P.p,24);UI.sub('그녀가 멈춰 서서 웃는다. <b>지금 찍자!</b>',2600,1)}else{S.sting(.8);this.wt=1.25;UI.sub('웃음이 사라졌다. <b>빨리!</b>',2000,1)}}
- attack(rage){if(this.st==='attack'||this.st==='rage')return;if(this.ride){if(rage)this.save();return}if(this.asking)UI.askEnd();this.st=rage?'rage':'attack';this.t=0;this.path=null;this.miss=this.mt=this.past=0;this.pt=0;this.nx=.8;this.stuck=0;this.show(1,0);A.play('scream',this.p,{g:.9,ref:9,rate:rage?1.1:.95});this.G.shake=.6;if(this.id==='g_leg')A.line('g_leg',{p:this.p,ref:7});if(this.id==='g_mask')this.a.part.mask.visible=false;if(this.locker){const q=this.locker;this.p.x=q.x+Math.sin(q.r)*.55;this.p.z=q.z+Math.cos(q.r)*.55;this.box=null}
+ attack(rage){if(this.st==='attack'||this.st==='rage')return;if(this.ride){if(rage)this.save();return}if(this.asking)UI.askEnd();this.st=rage?'rage':'attack';this.t=0;this.path=null;this.miss=this.mt=this.past=0;this.pt=0;this.nx=.8;this.stuck=0;this.show(1,0);A.play('scream',this.p,{g:.9,ref:9,rate:rage?1.1:.95});this.G.shake=.9;if(G_phone(this.G))UI.glitch(.55);if(this.id==='g_leg')A.line('g_leg',{p:this.p,ref:7});if(this.id==='g_mask')this.a.part.mask.visible=false;if(this.locker){const q=this.locker;this.p.x=q.x+Math.sin(q.r)*.55;this.p.z=q.z+Math.cos(q.r)*.55;this.box=null}
   UI.sub(rage?'찍었다! <b>방 밖으로</b> 나가야 저장된다. 잡히면 사라진다':josa(this.n,'이','가')+' 쫓아온다! <b>방 밖으로</b>',3200)}
  escaped(){const G=this.G,r=this.st==='rage';if(r){this.save()}else{UI.sub('더는 따라오지 않는다',1800);this.move()}}
  save(){this.done=1;this.st='gone';this.a.root.visible=false;this.G.saved(this)}
@@ -130,8 +131,11 @@ export class Ghost{
   else{this.pose='turn';const to=Math.atan2(P.p.x-this.p.x,P.p.z-this.p.z);this.r+=wrap(to-this.r)*Math.min(1,dt*12);this.gr-=dt;if(this.gr<0&&P.sp>.25){this.phase=null;this.away=undefined;this.round=0;UI.sub('움직였다!',1200,1);this.attack();return}if(this.tt<=0){this.phase=null;if(this.round>=7){this.round=0;this.away=undefined;this.attack();return}}}
   if(!this.inside(P.p,3)){this.phase=null;this.away=undefined;this.round=0;this.put(this.s);this.cool=2;UI.sub('놀이가 끝났다',1500)}}
  chase(dt,d){const G=this.G,P=G.P;if((this.mt=(this.mt||0)-dt)<0)this.miss=0;if(this.past>0&&!P.hide&&this.inside(P.p,this.st==='rage'?0:.6))return this.carry(dt);let sp=this.def.sp*(this.st==='rage'?1.1:1)*(this.t<.7?.15:1);const rage=this.st==='rage';if(!this.inside(P.p,rage?0:.6)||(P.hide&&!rage&&this.t>4&&d>2)){this.escaped();return}
+  // down behind something low she is out of its sight; only the one on the floor and the one under the ceiling still see her
+  const shd=P.mode==='crouch'&&!this.up&&this.def.hit!=='low'&&this.t>.7&&!!N.shield(this.p,P.p);this.hd=shd?(this.hd||0)+dt:Math.max(0,(this.hd||0)-dt*2.5);const lost=this.hd>.55;
+  if(lost){if(!this.hdT){this.hdT=1;UI.sub(rage?'귀신이 놓쳤다. <b>움크린 채</b> 방 밖으로 나가자':'귀신이 놓쳤다. <b>움직이지 말자</b>',2600)}if(!rage&&this.hd>5.5){this.escaped();return}}else if(this.hd<=0)this.hdT=0;
   // somebody who hides with the picture in the phone has not got away yet: she goes round the room, and in the end she looks inside
-  let go=P.p;if(P.hide&&rage){this.sk+=dt;if(!this.skT){this.skT=1;UI.sub('숨기만 해서는 저장되지 않는다. 틈을 봐서 <b>방 밖으로</b> 나가자',3600)}const o=P.hide;
+  let go=P.p;if(lost&&!P.hide){this.wt2=(this.wt2||0)-dt;if(!this.wp||this.wt2<0||Math.hypot(this.wp.x-this.p.x,this.wp.z-this.p.z)<.4){this.wt2=2.8;this.path=null;const c=this.s.c,R=this.s.rad;this.wp=null;for(let i=0;i<14&&!this.wp;i++){const w=N.snap({x:c[0]+(Math.random()-.5)*R*1.5,y:this.p.y,z:c[1]+(Math.random()-.5)*R*1.5});if(w&&this.inside(w,-.8)&&N.shield(w,P.p)&&Math.hypot(w.x-P.p.x,w.z-P.p.z)>1.6)this.wp=w}}go=this.wp||{...this.p};sp*=.55}else if(P.hide&&rage){this.sk+=dt;if(!this.skT){this.skT=1;UI.sub('숨기만 해서는 저장되지 않는다. 틈을 봐서 <b>방 밖으로</b> 나가자',3600)}const o=P.hide;
    if(this.sk>12){go={x:o.fx,y:o.y,z:o.fz};if(this.skT<2){this.skT=2;S.whisper(this.p,.9);UI.sub('이쪽으로 온다! <b>나오자</b>',2200)}if(Math.hypot(this.p.x-o.fx,this.p.z-o.fz)<.75){G.caught(this);return}}
    else{this.wt2=(this.wt2||0)-dt;if(!this.wp||this.wt2<0||Math.hypot(this.wp.x-this.p.x,this.wp.z-this.p.z)<.4){this.wt2=2.6;this.path=null;const c=this.s.c,R=this.s.rad;this.wp=null;for(let i=0;i<14&&!this.wp;i++){const w=N.snap({x:c[0]+(Math.random()-.5)*R*1.5,y:this.up?P.p.y:this.p.y,z:c[1]+(Math.random()-.5)*R*1.5});if(w&&this.inside({...w,y:this.p.y},-.8)&&Math.hypot(w.x-o.fx,w.z-o.fz)>1.0)this.wp=w}}go=this.wp||P.p;sp*=.62}}else this.sk=Math.max(0,this.sk-dt)
   this.pt=(this.pt||0)-dt;const q=this.p,on={x:q.x,y:q.y,z:q.z};let tx=go.x,tz=go.z;
@@ -142,14 +146,14 @@ export class Ghost{
   this.reach(d)}
  /** what her hands get. They come at the height of a standing child: over one who is down the first grip goes past, the next one does not.
   * She who crawls gets a child on the floor even sooner, but one who jumps is over her */
- reach(d){const G=this.G,P=G.P,k=this.id,low=P.mode==='crouch',fl=this.def.hit==='low',free=(this.miss||0)<(this.def.miss||1),over=free&&(fl?P.air:low);
-  if(P.hide||G.mode!=='play'||this.t<.7||d>=(over?k==='g_cook'?1.35:.95:fl?low?1.05:.78:k==='g_cook'?low?.70:1.75:low?.66:.78))return;
+ reach(d){const G=this.G,P=G.P,k=this.id,low=P.mode==='crouch',fl=this.def.hit==='low',free=(this.miss||0)<(this.def.miss||1),over=free&&(fl?P.air||G.t0<(P.leap||0):low);
+  if(P.hide||this.hd>.55||G.mode!=='play'||this.t<.7||d>=(over?k==='g_cook'?1.35:.95:fl?low?1.05:.78:k==='g_cook'?low?.70:1.75:low?.66:.78))return;
   if(!over)return G.caught(this);this.miss=(this.miss||0)+1;this.mt=6.5;this.past=1.15;this.pr=this.r;S.whoosh(P.p,.9);S.whisper(this.p,1);G.shake=.4;UI.sub(fl?'<b>발밑으로</b> 지나갔다! 지금 나가자':'손이 <b>머리 위로</b> 지나갔다! 지금 나가자',2200)}
  /** carried on past the child before she can turn round */
  carry(dt){const q=this.p;this.past-=dt;if(this.past>.35){const v=(this.def.sp+.7)*Math.min(1,this.past*1.6)*dt,x=q.x+Math.sin(this.pr)*v,z=q.z+Math.cos(this.pr)*v,s=this.up?{x,z,y:q.y}:N.snap({x,y:q.y,z});if(s&&Math.hypot(s.x-x,s.z-z)<.32&&Math.abs(s.y-q.y)<.25&&this.inside({x,y:q.y,z},.4)){q.x=x;q.z=z}}else this.path=null}
  // ---- time-stop scene: three short shots, returned as [seconds, camera(k), pose, jerk]
  scene(){const a=this.a,p=this.p,f=(d,s,y)=>[p.x+Math.sin(this.r)*d-Math.cos(this.r)*s,p.y+y,p.z+Math.cos(this.r)*d+Math.sin(this.r)*s],mix=(u,v,k)=>u.map((x,i)=>x+(v[i]-x)*k),e=k=>k*k*(3-2*k),k=this.id;
-  if(k==='g_pool')return[[2.3,t=>({c:f(1.9,.5,.28),t:mix(f(0,0,.12),f(0,0,.95),e(t)),v:40}),'idle',0],[2.0,t=>({c:mix(f(1.0,.1,1.0),f(.62,.02,1.22),t),t:f(0,0,1.22),v:38}),'idle',1],[1.5,t=>({c:f(1.7-t*1.1,0,1.1),t:f(0,0,1.12),v:50+t*16}),'attack',2]];
+  if(k==='g_pool')return[[2.3,t=>({c:f(1.9,.5,.28),t:mix(f(0,0,.12),f(0,0,.95),e(t)),v:40}),'idle',0],[2.2,t=>({c:mix(f(.95,.12,.80),f(.60,.02,1.02),e(t)),t:f(0,0,1.16),v:40}),t=>t<.42?'idle':'aware',1],[1.5,t=>({c:f(1.7-t*1.1,0,1.1),t:f(0,0,1.12),v:50+t*16}),'attack',2]];
   if(k==='g_lib'){const H=L.CH;return[[2.4,t=>({c:f(2.4,1.0,.5),t:mix(f(0,0,H*.55),f(0,0,H-1.2),e(t)),v:52}),'idle',0],[2.1,t=>({c:mix(f(1.1,.35,H-1.75),f(.6,.05,H-1.62),e(t)),t:f(0,0,H-1.56),v:40,r:PI*e(t)*.5}),'idle',1],[1.5,t=>({c:f(2.6-t*2.0,0,1.45),t:f(0,0,H-1.5),v:56+t*14}),'attack',2]]}
   if(k==='g_quilt')return[[2.8,t=>({c:f(2.5-t*.5,1.5,1.25),t:f(.0,0,.72),v:36}),'idle',0],[2.4,t=>({c:mix(f(.55,.55,1.35),f(.05,.32,1.12),e(t)),t:f(-.55,0,.72),v:36}),'idle',1],[2.0,t=>({c:f(2.3-t*.7,.12,1.15),t:mix(f(-.2,0,.8),f(0,0,1.25),e(t)),v:46+t*8}),'aware',2]];
   if(k==='g_curtain')return[[3.0,t=>({c:f(8.4-t*1.6,1.6,.62),t:f(0,0,1.0),v:30}),'bow',0],[2.4,t=>({c:mix(f(1.5,.32,1.15),f(1.0,.06,1.42),e(t)),t:mix(f(.45,0,.95),f(0,0,1.50),e(t)),v:36}),t=>t<.35?'bow':'aware',1],[1.5,t=>({c:f(2.0-t*.8,.05,1.48),t:f(0,0,1.48),v:42+t*14}),'attack',2]];

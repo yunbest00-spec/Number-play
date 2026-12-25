@@ -5,7 +5,7 @@ for d in(O,T): shutil.rmtree(d,ignore_errors=True)
 os.makedirs(O+'/js/av');os.makedirs(O+'/js/ch');os.makedirs(O+'/img');os.makedirs(O+'/snd');os.makedirs(O+'/css');os.makedirs(O+'/bk')
 girl=['long','pony','bob','wave','braid','mini'];boy=['s1','s2','s4','mini','bob']
 av=['h_girl','h_boy']+['hr_girl_'+h for h in girl]+['hr_boy_'+h for h in boy]+[f'bg_{s}_{b}' for s in('girl','boy') for b in('see','full','side')]+[f[:-3] for f in sorted(os.listdir(G+'/js/av')) if f[:2] in('c_','b_')]
-ch=['stalker','g_pool','g_lib','g_plaster','g_face','g_mask','g_lock','g_leg','g_cook','g_curtain']
+ch=['stalker','g_pool','g_lib','g_plaster','g_face','g_mask','g_lock','g_leg','g_cook','g_curtain','g_blink','g_runner','g_tag','g_lifta','g_liftb','g_quilt']
 img=[f for f in sorted(os.listdir(G+'/img')) if f not in('c_boy.jpg','c_girl.jpg','c_guard.jpg','e_boy.webp','e_girl.webp','e_girl_g.webp','logo_old.webp')]
 mark={}
 def put(src,key,dst):
@@ -28,7 +28,7 @@ m=json.load(open(G+'/manifest.json'));m.update({'id':'./','start_url':'./','scop
 url=lambda k:('js/'+k[2:] if k[2:5] in('av/','ch/') else k[2:])+'?v='+mark[k]
 lst=[url(k) for k in mark]+[gj,cs]
 # what the very first start needs; everything else is kept as soon as it has been used
-first=['./ch/stalker.js','./bk/mo.bin','./av/c_grip.js','./av/h_girl.js','./av/hr_girl_pony.js','./av/bg_girl_side.js','./av/c_skin.js','./av/c_uniform.js','./av/c_uskirt.js','./av/c_sneakers.js','./av/b_basic_s.js','./av/h_boy.js','./av/hr_girl_long.js','./av/bg_girl_see.js','./av/hr_girl_bob.js','./av/bg_girl_full.js','./av/hr_boy_s1.js','./av/bg_boy_full.js','./av/c_uniform2.js','./av/c_uniform3.js','./av/c_slacks.js']+['./img/'+n for n in('lm.jpg','atlas.jpg','signs.jpg','c_stalker.jpg','h_girl.webp','h_boy.webp','hr_long.webp','hr_pony.webp','hr_bob.webp','hr_s1.webp','c_uniform2.webp','c_uniform3.webp','c_slacks.webp','hair.png','c_uniform.webp','c_uskirt.webp','logo.webp','icon192.png','brick.jpg','ceil.jpg','paint.jpg','panel.jpg','slat.jpg','terrazzo.jpg','tile.jpg','trim.jpg','vinyl.jpg','wood.jpg','wtile.jpg')]+['./bk/b1.bin']+['./snd/'+n for n in sorted(os.listdir(G+'/snd'))]
+first=['./ch/stalker.js','./bk/mo.bin','./av/c_grip.js','./av/h_girl.js','./av/hr_girl_pony.js','./av/bg_girl_side.js','./av/c_skin.js','./av/c_uniform.js','./av/c_uskirt.js','./av/c_sneakers.js','./av/b_basic_s.js','./av/h_boy.js','./av/hr_girl_long.js','./av/bg_girl_see.js','./av/hr_girl_bob.js','./av/bg_girl_full.js','./av/hr_boy_s1.js','./av/bg_boy_full.js','./av/c_uniform2.js','./av/c_uniform3.js','./av/c_slacks.js']+['./img/'+n for n in('lm.jpg','atlas.jpg','signs.jpg','c_stalker.webp','stalker_f.webp','stalker_n.webp','stalker_e.webp','hr_wet.webp','h_girl.webp','h_boy.webp','hr_long.webp','hr_pony.webp','hr_bob.webp','hr_s1.webp','c_uniform2.webp','c_uniform3.webp','c_slacks.webp','hair.png','c_uniform.webp','c_uskirt.webp','logo.webp','icon192.png','brick.jpg','ceil.jpg','paint.jpg','panel.jpg','slat.jpg','terrazzo.jpg','tile.jpg','trim.jpg','vinyl.jpg','wood.jpg','wtile.jpg')]+['./bk/b1.bin']+['./snd/'+n for n in sorted(os.listdir(G+'/snd'))]
 core=['./','manifest.json',gj,cs]+[url(k) for k in first]
 open(O+'/sw.js','w').write('''// 달그늘: keeps the game on the phone. A file is fetched again only when its mark (?v=) changes.
 const NAME='dalgeuneul',CORE=%s,LIST=%s;

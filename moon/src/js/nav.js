@@ -11,10 +11,17 @@ export function ray(o,d,m,tall,skip){let t=m;for(const b of BOX){if(b===skip)con
  if(Math.abs(d.y)>1e-6)for(const y of L.SKY?[]:[FH-.68,FH,FH+3.18]){const s=(y-o.y)/d.y;if(s>0&&s<t){const x=o.x+d.x*s,z=o.z+d.z*s;if(y>FH+1||!CO.some(h=>x>h[0]&&x<h[2]&&z>h[1]&&z<h[3]))t=s}}return t}
 /** all = low furniture hides as well (for a child who is down) */
 export function sees(a,b,skip,all){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz);if(l<.01)return true;return ray(a,{x:dx/l,y:dy/l,z:dz/l},l,!all,skip)>=l-.02}
+/** low furniture a child can get down behind: high enough for her back, low enough for him to look over */
+export let LOW=[];
+const cross=(b,a,p)=>{const x=p.x-a.x,z=p.z-a.z;let t0=0,t1=1;for(const[o,d,lo,hi]of[[a.x,x,b.x0,b.x1],[a.z,z,b.z0,b.z1]]){if(Math.abs(d)<1e-9){if(o<lo||o>hi)return false;continue}let u=(lo-o)/d,v=(hi-o)/d;if(u>v)[u,v]=[v,u];if(u>t0)t0=u;if(v<t1)t1=v;if(t0>t1)return false}return true};
+/** the pieces next to p, the nearest first: [distance, box] */
+export function beside(p,r=.86){const o=[];for(const b of LOW){if(Math.abs(b.y0-p.y)>.16)continue;const dx=Math.max(b.x0-p.x,0,p.x-b.x1),dz=Math.max(b.z0-p.z,0,p.z-b.z1);if(dx>r||dz>r)continue;const d=Math.hypot(dx,dz);if(d<r)o.push([d,b])}return o.length>1?o.sort((a,b)=>a[0]-b[0]):o}
+/** the piece she has her back to, when it stands between her and somebody at the place from. Down behind it she cannot be seen from there, however near he is */
+export function shield(from,p,r=.86){for(const[,b]of beside(p,r))if(cross(b,from,p))return b;return null}
 // ---- grid: two layers of heights, NaN where nobody can stand
 let HT,G,FR,ST,hk,CO=[],run=0;export const locked=new Set();let doorCell=new Map();
 /** reads the zone that level.js has switched to */
-export function build(){const g=L.GRID;W=g.w;H=g.h;X0=g.x0;Z0=g.z0;N=W*H;BOX=L.buildCollision();doorBox={};locked.clear();
+export function build(){const g=L.GRID;W=g.w;H=g.h;X0=g.x0;Z0=g.z0;N=W*H;BOX=L.buildCollision();LOW=BOX.filter(b=>{const h=b.y1-b.y0;return b.k!=='wall'&&h>.68&&h<1.46&&(b.cur||Math.max(b.x1-b.x0,b.z1-b.z0)>=.9)});doorBox={};locked.clear();
  for(const d of L.DOORS){const w=d.w/2;doorBox[d.id]=d.ax==='x'?{x0:d.p-w,x1:d.p+w,z0:d.c-.09,z1:d.c+.09,y0:d.y,y1:d.y+2.3,k:'door',on:1,id:d.id}:{x0:d.c-.09,x1:d.c+.09,z0:d.p-w,z1:d.p+w,y0:d.y,y1:d.y+2.3,k:'door',on:1,id:d.id}}DB=Object.values(doorBox);
  // coarse buckets keep the per-frame collision cost flat
  BW=Math.ceil(W*C/B)+3;BH=Math.ceil(H*C/B)+3;bk=Array.from({length:BW*BH},()=>[]);
