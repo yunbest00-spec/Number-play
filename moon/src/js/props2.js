@@ -2,7 +2,7 @@
 // Cells named in CELL2 lie on the second picture sheet (img/atlas2.webp, tools/atlas3.py): rows 8-15.
 export const CELL2={sdoor:[0,8,1,2],sdoor2:[1,8,1,2],mail:[2,8,2,2],tv:[4,8,2,1],cal:[6,8,1,1],photo:[7,8,1,1],elev:[4,9,2,1],apn:[6,9,2,1],jagae:[0,10,2,2],ward:[2,10,2,2],fridge:[4,10,1,2],wash:[5,10,1,1],range:[5,11,1,1],screen:[6,10,2,2],
  xray:[0,12,2,1],chart:[2,12,1,1],mdrw:[3,12,1,1],ecg:[4,12,1,1],emerg:[5,12,1,1],pills:[6,12,2,1],hn1:[0,13,2,1],hn2:[2,13,2,1],kid:[4,13,1,1],kid2:[5,13,1,1],floorB:[6,13,1,1],plate:[7,13,1,1],
- pmap:[0,14,2,1],st1:[2,14,1,1],st2:[3,14,1,1],st3:[4,14,1,1],lant:[5,14,1,1],bier:[6,14,2,1],quilt:[0,15,2,1],wphoto:[2,15,2,1],moving:[4,15,1,1],curt:[5,15,1,1],diary:[6,15,1,1],floorX:[7,15,1,1]};
+ pmap:[0,14,2,1],st1:[2,14,1,1],st2:[3,14,1,1],st3:[4,14,1,1],stn1:[2.25,14,.5,1],stn2:[3.25,14,.5,1],stn3:[4.25,14,.5,1],lant:[5,14,1,1],bier:[6,14,2,1],quilt:[0,15,2,1],wphoto:[2,15,2,1],moving:[4,15,1,1],curt:[5,15,1,1],diary:[6,15,1,1],floorX:[7,15,1,1]};
 const W=[1,1,1],G=[.34,.35,.37],DK=[.08,.08,.09],ST=[.62,.64,.66],WD=[.52,.36,.23],WH=[.84,.84,.81],CR=[.80,.76,.66],BK=[.045,.045,.05],RB=[.06,.06,.065];
 let sd=17;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rn();export const reseed=()=>{sd=17};
 const PI=Math.PI,sn=Math.sin,co=Math.cos;
