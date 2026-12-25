@@ -171,8 +171,8 @@ def bangs(kind,h):
             for i in range(S+1):
                 t=i/S;el=el0+(e1-el0)*t**.94;az=az0+(az1-az0)*t**.7;d=np.array([np.sin(az)*np.cos(el),np.sin(el),np.cos(az)*np.cos(el)]);C.append(h.c+d*(h.rad(h.c+d)[0]+np.interp(t,[0,.16,.45,.78,1],[top,top+.035,lift,lift*.86,lift*.46])));NN.append(d)
             W_=np.interp(np.linspace(0,1,S+1),[0,.12,.45,.8,1],[.02,.42,.95,.62+.38*(tip>.6),tip])*wd*r.uniform(.9,1.1);uu=r.uniform(.075,.215) if r.random()<.5 else r.uniform(.335,.475);strip(m,np.array(C),np.array(NN),W_,(uu-.031,uu+.031),.36,.985,sh*r.uniform(.93,1.05),dome=.10)
-    if kind=='full': lay(9,39,4.165,4.04,.225,.100,.145);lay(10,37,4.17,4.06,.200,.108,.163,sh=1.04);lay(7,32,4.18,4.13,.12,.115,.180,sh=1.06)
-    if kind=='see': lay(8,39,4.17,4.04,.185,.100,.135,tip=.42);lay(7,35,4.15,4.08,.110,.108,.152,sh=1.05,tip=.45)
+    if kind=='full': lay(9,39,4.165,4.04,.225,.100,.145);lay(10,37,4.17,4.06,.200,.108,.163,sh=1.04);lay(7,32,4.18,4.13,.12,.115,.180,sh=1.06);lay(13,41,4.150,4.05,.275,.078,.110,sh=.40)   # the last lies under the others and closes the gaps
+    if kind=='see': lay(8,39,4.17,4.04,.185,.100,.135,tip=.42);lay(7,35,4.15,4.08,.110,.108,.152,sh=1.05,tip=.45);lay(17,40,4.165,4.075,.105,.080,.112,sh=.62,tip=.40)   # fine hair behind the gaps
     if kind=='side':
         def sweep(a0,a1,ye,wd,lift,top,tip,sh=1.,hook=0.,rise=-.10):
             az1,az0,el0,e1=np.radians(a1),np.radians(a0),np.radians(76),0.
