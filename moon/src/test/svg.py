@@ -1,0 +1,10 @@
+import os
+# a night that was left just before the way out of a part: is the way still open after loading? L='[[C,z,"js before"],...]'
+LL=json.loads(os.environ['LL'])
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+await g.evaluate("""()=>{const G=__G;window.err=[];addEventListener('unhandledrejection',e=>err.push(String(e.reason&&e.reason.stack||e.reason)));addEventListener('error',e=>err.push(e.message));G.UI.first(0);G.manual=1;G.nodraw=1;G.save.named=1;G.save.intro=1;G.save.tut=1;G.save.all=1;G.save.seen=new Proxy({},{get:()=>1,set:()=>true});window.run=(n,dt=1/30)=>{G.nodraw=1;for(let i=0;i<n;i++)G.frame(dt)};window.st=()=>JSON.stringify([G.L.ZID,G.mode,G.lift,G.ch.ev,G.ghosts.filter(g=>!g.done).length,G.ch.goal?G.ch.goal():0,document.querySelector('#goal')?document.querySelector('#goal').textContent:''])}""")
+for C,z,js in LL:
+    await g.evaluate("c=>{const G=__G;G.UI.first(0);G.mode='title';G.begin(true,null,c)}",C);await g.wait_for_function("__G.mode==='play'",timeout=90000)
+    await g.evaluate("""async([z,js])=>{const G=__G;for(const r of G.book)if(r.z<z)r.done=1;if(G.L.ZID!==z){G.mode='load';await G.ch.c.go(z)}G.mode='play';G.grace=99;G.stalker.sleep();G.stalker.wk=0;run(5);for(const r of G.book)if(r.z===z&&!r.ride){r.done=1;r.img='data:,x'}for(const q of G.ghosts){q.done=1;q.st='gone'}if(js)await(0,eval)('(async(G)=>{'+js+'})')(G);else G.ch.s?G.ch.s.cleared(G.ch):G.ch.liftOn();run(10);await new Promise(r=>setTimeout(r,300));run(10)}""",[z,js]);a=await g.evaluate("st()")
+    await g.evaluate("()=>{__G.api.pause&&0;__G.api.quit()}");await g.wait_for_function("__G.mode==='title'",timeout=30000);await g.evaluate("()=>{const G=__G;G.begin(false,G.save.slots.find(s=>s.k==='auto'))}");await g.wait_for_function("__G.mode==='play'",timeout=90000);await g.evaluate("run(20)");await asyncio.sleep(5.6);await g.evaluate("run(5)");b=await g.evaluate("st()");print(C,z,'\n   before',a,'\n   after ',b);await g.evaluate("__G.api.quit()");await g.wait_for_function("__G.mode==='title'",timeout=30000)
+print(await g.evaluate("err"))

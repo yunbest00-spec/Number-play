@@ -1,6 +1,6 @@
 // The four chapters: which parts of the world belong to each of them, and what they are called.
 export const CHAP={1:{n:'달그늘 초등학교',s:'학교',z:[1,2,3,4],next:'달그늘 아파트'},2:{n:'달그늘 아파트',s:'아파트',z:[5,6,7],next:'달그늘 병원'},3:{n:'달그늘 병원',s:'병원',z:[8,9,10],next:'달그늘 공원'},4:{n:'달그늘 공원묘지',s:'공원묘지',z:[11,12],next:''}};
-export const LAST=2;            // the last chapter that is finished
+export const LAST=3;            // the last chapter that is finished
 export const chOf=z=>z<5?1:z<8?2:z<11?3:4;
 /** which part of its chapter: 1, 2, 3 ... */
 export const ord=z=>CHAP[chOf(z)].z.indexOf(z)+1;

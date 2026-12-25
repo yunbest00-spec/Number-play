@@ -10,4 +10,4 @@ n=[i for i,x in enumerate(b) if '챕터' in x]
 if n:
     await g.evaluate("i=>document.querySelectorAll('#fin button')[i].click()",n[0]);t0=time.time();await g.wait_for_function("__G.mode==='cine'||__G.mode==='play'",timeout=90000);print('next after',round(time.time()-t0,1),await g.evaluate("[__G.mode,__G.cn,err]"))
 else:
-    await g.evaluate("()=>{const q=document.querySelectorAll('#fin button');q[q.length-1].click()}");await g.wait_for_function("__G.mode==='title'",timeout=60000);print('title',await g.evaluate("err"))
+    await g.evaluate("()=>{[...document.querySelectorAll('#fin button')].find(b=>b.innerText.includes('메뉴')).click()}");await g.wait_for_function("__G.mode==='title'",timeout=60000);print('title',await g.evaluate("err"))

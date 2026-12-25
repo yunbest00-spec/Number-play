@@ -10,6 +10,7 @@ export class Emit{
  zone(k){this.zs.push([k,this.i.length]);return this}
  at(x,z,r,y=0){this.m=[Math.cos(r),Math.sin(r),x,y,z];return this}
  v(x,y,z,nx,ny,nz,c,uv){const[C,S,X,Y,Z]=this.m;this.p.push(x*C+z*S+X,y+Y,-x*S+z*C+Z);this.n.push(nx*C+nz*S,ny,-nx*S+nz*C);this.c.push(...c);this.uv.push(...uv);this.s.push(x*C+z*S+X,y+Y,-x*S+z*C+Z);return this.p.length/3-1}
+ cuv(c,u,v){return uvc(c,u,v)}
  quad(a,b,c,d,n,col,cell){const k=[[0,0],[1,0],[1,1],[0,1]],t=[a,b,c,d].map((q,i)=>this.v(...q,...n,col,uvc(cell,...k[i])));this.i.push(t[0],t[1],t[2],t[0],t[2],t[3]);for(let k=0;k<3;k++){let m=0;for(const j of t)m+=this.s[j*3+k]/4;for(const j of t)this.s[j*3+k]+=(m-this.s[j*3+k])*.14}}
  // box centred at x,z with base y; tilt = [rx] rotates about local x axis; f = cell for the front (+z)
  box(x,y,z,w,h,d,col=[1,1,1],cell='white',o={}){const X=w/2,Z=d/2,s=[[[-X,0,Z],[X,0,Z],[X,h,Z],[-X,h,Z],[0,0,1],'f'],[[X,0,-Z],[-X,0,-Z],[-X,h,-Z],[X,h,-Z],[0,0,-1],'b'],[[X,0,Z],[X,0,-Z],[X,h,-Z],[X,h,Z],[1,0,0],'s'],[[-X,0,-Z],[-X,0,Z],[-X,h,Z],[-X,h,-Z],[-1,0,0],'s'],[[-X,h,Z],[X,h,Z],[X,h,-Z],[-X,h,-Z],[0,1,0],'t'],[[-X,0,-Z],[X,0,-Z],[X,0,Z],[-X,0,Z],[0,-1,0],'u']];
