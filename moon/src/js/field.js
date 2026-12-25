@@ -1,10 +1,10 @@
 // The yard as a part of the game: the scenery of the first screen, now with furniture, a sliding gate and things to hide behind
-import*as T from'three';import*as L from'./level.js';import{buildProps,Emit}from'./props.js';import{flatProbe}from'./world.js';
-const box=(w,h,d)=>new T.BoxGeometry(w,h,d),lam=c=>new T.MeshLambertMaterial({color:c});
+import*as T from'three';import*as L from'./level.js';import{buildProps,Emit}from'./props.js';import{flatProbe}from'./world.js';import{weather}from'./weather.js';
+const box=(w,h,d)=>new T.BoxGeometry(w,h,d),lam=c=>weather(new T.MeshLambertMaterial({color:c}));
 export function openField(scene,Y,{atlas,mk}){const root=new T.Group(),was=[...Y.scene.children],fog=scene.fog,add=new T.Group();for(const o of was)root.add(o);root.add(add);scene.add(root);scene.fog=Y.scene.fog.clone();scene.fog.density=.017;Y.sz=0;for(const g of Y.gates)g.visible=false;
  // light that reaches a figure from the open sky: east, west, up, down, south, north
  flatProbe([[.030,.038,.055],[.075,.092,.125],[.070,.088,.125],[.014,.016,.020],[.080,.098,.135],[.020,.026,.040]]);
- const pr=buildProps(),pm=new T.MeshLambertMaterial({map:atlas,vertexColors:true}),m=new T.Mesh(mk(pr),pm);m.castShadow=m.receiveShadow=true;add.add(m);
+ const pr=buildProps(),pm=weather(new T.MeshLambertMaterial({map:atlas,vertexColors:true})),m=new T.Mesh(mk(pr),pm);m.castShadow=m.receiveShadow=true;add.add(m);
  const put=(g,q,x,y,z,ry=0)=>{const o=new T.Mesh(g,q);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=o.receiveShadow=true;add.add(o);return o},dk=lam(0x1c1f23),gy=lam(0x55565a);
  // the fence goes on round the field
  const rail=(x,z,l,r)=>{put(box(l,.7,.42),gy,x,.35,z,r);for(const y of[.95,2.12])put(box(l,.06,.07),dk,x,y,z,r);const n=Math.round(l/.36),b=new T.InstancedMesh(box(.045,1.5,.045),dk,n),q=new T.Matrix4();for(let i=0;i<n;i++){const t=(i+.5)/n*l-l/2;b.setMatrixAt(i,q.makeTranslation(x+Math.cos(r)*t,1.45,z-Math.sin(r)*t))}b.castShadow=true;add.add(b)};

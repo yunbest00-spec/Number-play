@@ -3,18 +3,30 @@ import * as T from 'three';
 import*as L from'./level.js';import{V}from'./ver.js';
 import{buildProps,doorMesh,CELL}from'./props.js';
 import{pack,lmuv}from'./lightmap.js';
-import{loadTex}from'./chars.js';
+import{loadTex}from'./chars.js';import{decals}from'./decals.js';
 const SC={terrazzo:[1.2,1.2],wood:[1.6,1.6],vinyl:[2,2],tile:[1.2,1.2],wtile:[1.2,1.2],paint:[3,3],panel:[2,3],brick:[1.5,1.5],ceil:[1.2,1.2],slat:[1.6,1.6],trim:[1,1]};
 const ROUGH={terrazzo:.34,wood:.42,vinyl:.40,tile:.36,wtile:.38};
 export const amb={value:new T.Vector3(.010,.012,.017)},gain={value:1};   // tiny floor so black never swallows the picture; gain = power flicker
 /** a front of darkness that walks through the building: everything with x*dir.x+z*dir.y beyond the limit z loses its light by the share w */
 /** how much of the house light is left while one plays: dim corners lose most of it, pools of light under a lamp keep more */
 export const night={value:1};
+/** how far the school has decayed: 0 = the school of the day, 1 = what it is once the game has been played */
+export const rot={value:1},decay=v=>{rot.value=v;if(keep.dm){keep.dm.opacity=v;keep.dm.visible=v>.01}};
 const NT='uniform float uNt;vec3 nt(vec3 c){float l=max(c.r,max(c.g,c.b));return c*mix(uNt,1.,.32*smoothstep(.05,.42,l))*step(0.,l);}\n';
 export const dark={value:new T.Vector4(0,1,1e5,0)};
 const DK='(1.-.98*uDk.w*smoothstep(-.8,.8,dot(vWp.xz,uDk.xy)-uDk.z))',VW=s=>{s.uniforms.uDk=dark;s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWp=(modelMatrix*vec4(position,1.)).xyz;')};
+/** strength of the relief of every surface */
+const REL={terrazzo:.55,wood:.85,vinyl:.6,tile:.9,wtile:.7,paint:1,panel:.85,brick:1.1,ceil:.8,slat:.9,trim:.7};
+/** dirt that lies over everything (img/grime.webp): floors are worn and have wet places, walls are streaked from the ceiling and damp at the foot */
+/* a lamp held close must not bleach what it shines on */
+const KNEE='{vec3 d_=reflectedLight.directDiffuse;float m_=max(d_.r,max(d_.g,d_.b));reflectedLight.directDiffuse=d_/(1.+.42*max(0.,m_-.35));}';
+const GR_V='varying vec3 vWn;\n',GR_F=`uniform sampler2D uGr;uniform float uRot;varying vec3 vWn;float gWet=0.;
+vec3 grime(vec3 c,vec3 p,vec3 n){bool f=n.y>.5,o=n.y<-.5;float h=min(mod(p.y+.02,3.9)/3.22,.994);vec2 q=f?p.xz*.117+.21:o?p.zx*.087+.6:vec2((abs(n.x)>abs(n.z)?p.z:p.x+19.7)*.119,h);vec3 t=texture2D(uGr,q).rgb;float b=t.b-.5;
+ if(f){float g=t.r+.16*b,d=smoothstep(.40,.88,g);gWet=smoothstep(.70,.82,g)*uRot;return c*mix(vec3(1.),vec3(.50,.45,.37),d*.56*uRot)*(1.-.36*gWet)*(1.+.34*b*uRot);}
+ if(o)return c*mix(vec3(1.),vec3(.52,.45,.34),smoothstep(.62,.95,t.r+.2*b)*.7*uRot)*(1.+.24*b*uRot);
+ return c*mix(vec3(1.),vec3(.34,.325,.25),t.g*.74*uRot)*(1.+.34*b*uRot);}\n`;
 const RANGE=3.2,{FH}=L,names=['5-1','1학년','다목적실','화장실','보건실','행정실','도서관','식당','비상구','승강기','교무실','경비실','강당','2-4','상담실','과학실 1','과학실 2','준비실','동아리실','4-4','3-1','미술실','옥상','음악실','자치회실','실과실','빈 교실','5-4','5-3','5-2','교사실','6-1'];
-const keep={mats:{},tex:{}};const tex1=(u,srgb)=>keep.tex[u]=keep.tex[u]||loadTex(u,srgb).catch(e=>{delete keep.tex[u];throw e});
+const keep={mats:{},tex:{}};export const tex1=(u,srgb)=>keep.tex[u]=keep.tex[u]||loadTex(u,srgb).catch(e=>{delete keep.tex[u];throw e});
 /** baked light of a zone: furniture vertices, then the probe grid */
 export async function loadBake(z){const r=await fetch(V(`./bk/b${z}.bin`));if(!r.ok)throw new Error('bk'+z);return new Uint8Array(await r.arrayBuffer())}
 /** builds the zone that level.js has switched to; dispose() frees it again */
@@ -23,18 +35,21 @@ export async function buildWorld(into,B,o={}){
  const Q=L.buildQuads(),R=pack(Q),by={};
  const lm=await loadTex(ZID===1?'./img/lm.jpg':`./img/lm${ZID}.jpg`,true);lm.channel=1;lm.generateMipmaps=false;lm.minFilter=T.LinearFilter;
  Q.forEach((q,i)=>{const g=by[q.m]=by[q.m]||{p:[],n:[],uv:[],uv1:[],i:[]},n=[q.u[1]*q.v[2]-q.u[2]*q.v[1],q.u[2]*q.v[0]-q.u[0]*q.v[2],q.u[0]*q.v[1]-q.u[1]*q.v[0]],l=Math.hypot(...n),b=g.p.length/3,s=SC[q.m];n.forEach((v,k)=>n[k]=v/l);
-  for(const[x,y]of[[0,0],[1,0],[1,1],[0,1]]){const p=q.o.map((v,k)=>v+q.u[k]*x+q.v[k]*y);g.p.push(...p);g.n.push(...n);g.uv.push(...(Math.abs(n[1])>.5?[p[0]/s[0],p[2]/s[1]]:Math.abs(n[0])>.5?[p[2]/s[0],p[1]/s[1]]:[p[0]/s[0],p[1]/s[1]]));g.uv1.push(...lmuv(R[i],x,y))}
+  const fy=Math.abs(n[1])>.5?0:Math.floor((Math.min(q.o[1],q.o[1]+q.v[1])+.06)/FH)*FH;for(const[x,y]of[[0,0],[1,0],[1,1],[0,1]]){const p=q.o.map((v,k)=>v+q.u[k]*x+q.v[k]*y);g.p.push(...p);g.n.push(...n);g.uv.push(...(Math.abs(n[1])>.5?[p[0]/s[0],p[2]/s[1]]:Math.abs(n[0])>.5?[p[2]/s[0],(p[1]-fy)/s[1]]:[p[0]/s[0],(p[1]-fy)/s[1]]));g.uv1.push(...lmuv(R[i],x,y))}
   g.i.push(b,b+1,b+2,b,b+2,b+3)});
- const hook=m=>{m.onBeforeCompile=s=>{VW(s);s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.uniforms.uNt=night;s.fragmentShader=NT+'uniform vec3 uAmb;uniform float uGain;uniform vec4 uDk;varying vec3 vWp;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse=nt(reflectedLight.indirectDiffuse)*uGain*'+DK+';reflectedLight.indirectDiffuse+=uAmb*(.3+.7*uNt)*diffuseColor.rgb;')};return m};
+ const gr=await tex1('./img/grime.webp',false);gr.wrapS=gr.wrapT=T.RepeatWrapping;
+ const hook=(m,dirt=1)=>{m.onBeforeCompile=s=>{VW(s);if(dirt){s.uniforms.uGr={value:gr};s.uniforms.uRot=rot;s.vertexShader=GR_V+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vWn=normal;');s.fragmentShader=GR_F+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=grime(diffuseColor.rgb,vWp,vWn);').replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(min(.95,roughnessFactor*1.7),.07,gWet);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,gWet*.92));')}s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.uniforms.uNt=night;s.fragmentShader=NT+'uniform vec3 uAmb;uniform float uGain;uniform vec4 uDk;varying vec3 vWp;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n '+KNEE+(dirt?'reflectedLight.indirectDiffuse*=clamp(1.+1.9*dot(normal-nonPerturbedNormal,(viewMatrix*vec4(.42,.80,.43,0.)).xyz),.30,1.9);':'')+'reflectedLight.indirectDiffuse=nt(reflectedLight.indirectDiffuse)*uGain*'+DK+';reflectedLight.indirectDiffuse+=uAmb*(.3+.7*uNt)*diffuseColor.rgb;')};return m};
  const mats=keep.mats;
- await Promise.all(Object.keys(by).map(async k=>{if(mats[k]){mats[k].lightMap=lm;return}const t=await tex1(`./img/${k}.jpg`);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=o.aniso||4;
-  const d={map:t,lightMap:lm,lightMapIntensity:RANGE*Math.PI};mats[k]=hook(ROUGH[k]&&!o.low?new T.MeshStandardMaterial({...d,roughness:ROUGH[k],metalness:0}):new T.MeshLambertMaterial(d))}));
+ await Promise.all(Object.keys(by).map(async k=>{if(mats[k]){mats[k].lightMap=lm;return}const[t,nm]=await Promise.all([tex1(`./img/${k}.webp`),tex1(`./img/n_${k}.webp`,false)]);t.wrapS=t.wrapT=nm.wrapS=nm.wrapT=T.RepeatWrapping;t.anisotropy=o.aniso||4;nm.anisotropy=2;
+  const d={map:t,normalMap:nm,normalScale:new T.Vector2(REL[k],REL[k]),lightMap:lm,lightMapIntensity:RANGE*Math.PI};mats[k]=hook(ROUGH[k]&&!o.low?new T.MeshStandardMaterial({...d,roughness:ROUGH[k],metalness:0}):new T.MeshLambertMaterial(d))}));
  for(const k in by){const g=by[k],G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(g.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(g.uv,2));G.setAttribute('uv1',new T.Float32BufferAttribute(g.uv1,2));G.setIndex(g.i);const m=new T.Mesh(G,mats[k]);m.receiveShadow=true;m.castShadow=k!=='ceil'&&k!=='slat';m.name=k;scene.add(m)}
+ // marks on them
+ {const t=await tex1('./img/decal.webp');t.anisotropy=o.aniso||4;let m=keep.dm;if(!m)m=keep.dm=hook(new T.MeshLambertMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,lightMapIntensity:RANGE*Math.PI,lightMap:lm}),0);m.lightMap=lm;const d=new T.Mesh(decals(Q,R),m);d.receiveShadow=true;d.name='marks';d.renderOrder=1;scene.add(d)}
  // furniture: one mesh, light baked per vertex
  const P=buildProps(),bl=B.subarray(0,P.p.length);loadProbes(B.subarray(P.p.length));
  const at=await tex1('./img/atlas.jpg');at.flipY=false;at.needsUpdate=true;const lin=P.c.map(v=>v**2.2);
  const mk=(e,b)=>{const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(e.p,3));G.setAttribute('normal',new T.Float32BufferAttribute(e.n,3));G.setAttribute('uv',new T.Float32BufferAttribute(e.uv,2));G.setAttribute('color',new T.Float32BufferAttribute(e.c.map(v=>v**2.2),3));if(b)G.setAttribute('bl',new T.BufferAttribute(b,3,true));G.setIndex(e.i);return G};
- let pm=keep.pm;if(!pm){pm=keep.pm=new T.MeshLambertMaterial({map:at,vertexColors:true});pm.onBeforeCompile=s=>{VW(s);s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.uniforms.uNt=night;s.vertexShader='attribute vec3 bl;varying vec3 vBl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBl=bl*bl*'+RANGE.toFixed(3)+';');s.fragmentShader=NT+'uniform vec3 uAmb;uniform float uGain;uniform vec4 uDk;varying vec3 vBl,vWp;\n'+s.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n reflectedLight.indirectDiffuse+=(nt(vBl)*uGain*'+DK+'+uAmb*(.3+.7*uNt))*diffuseColor.rgb;')};}
+ let pm=keep.pm;if(!pm){pm=keep.pm=new T.MeshLambertMaterial({map:at,vertexColors:true});pm.onBeforeCompile=s=>{VW(s);s.uniforms.uAmb=amb;s.uniforms.uGain=gain;s.uniforms.uNt=night;s.uniforms.uGr={value:gr};s.uniforms.uRot=rot;s.vertexShader='attribute vec3 bl;varying vec3 vBl;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vBl=bl*bl*'+RANGE.toFixed(3)+';');s.fragmentShader=NT+'uniform vec3 uAmb;uniform float uGain;uniform vec4 uDk;uniform sampler2D uGr;uniform float uRot;varying vec3 vBl,vWp;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n {vec3 g=texture2D(uGr,vWp.xz*.31+vWp.yy*.27).rgb;float h=mod(vWp.y+.02,3.9);diffuseColor.rgb*=mix(vec3(1.),mix(vec3(1.),vec3(.58,.53,.44),smoothstep(.45,.95,g.r+.3*(g.b-.5))*.62)*(1.+.26*(g.b-.5))*mix(.62,1.,smoothstep(0.,.34,h)),uRot);}').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n '+KNEE+'reflectedLight.indirectDiffuse+=(nt(vBl)*uGain*'+DK+'+uAmb*(.3+.7*uNt))*diffuseColor.rgb;')};}
  // one vertex buffer, one mesh per room so that rooms out of view are skipped
  const base=mk(P,bl),zs=[...P.zs,['end',P.i.length]],zi={},props={};for(let k=0;k<zs.length-1;k++){const z=zs[k][0],a=zi[z]=zi[z]||[];for(let t=zs[k][1];t<zs[k+1][1];t++)a.push(P.i[t])}
  for(const z in zi){const G=new T.BufferGeometry();for(const n in base.attributes)G.setAttribute(n,base.attributes[n]);G.setIndex(zi[z]);const b=new T.Box3(),v=new T.Vector3();for(const t of zi[z])b.expandByPoint(v.fromArray(P.p,t*3));G.boundingBox=b;G.boundingSphere=b.getBoundingSphere(new T.Sphere());const m=props[z]=new T.Mesh(G,pm);m.castShadow=z!=='shaft';m.receiveShadow=true;m.name=z;scene.add(m)}
@@ -55,7 +70,7 @@ export async function buildWorld(into,B,o={}){
  const glow=(cell,w,h,x,y,z,r,col)=>{const g=new T.PlaneGeometry(w,h),u=g.attributes.uv,c=CELL[cell];for(let k=0;k<4;k++)u.setXY(k,(c[0]+.01+u.getX(k)*(c[2]-.02))/8,(c[1]+.01+(1-u.getY(k))*(c[3]-.02))/8);return put(g,new T.MeshBasicMaterial({map:at,color:col}),x,y,z,r)};
  for(const g of L.GLOWS)glow(...g);
  sky(into);
- return{doors,mats,props,lm,sign,atlas:at,mk,root:scene,bulbs,dispose(){into.remove(scene);lm.dispose();const seen=new Set();scene.traverse(q=>{if(q.geometry&&!seen.has(q.geometry)){seen.add(q.geometry);q.geometry.dispose()}const m=q.material;if(m&&!seen.has(m)&&m!==pm&&!Object.values(mats).includes(m)){seen.add(m);m.dispose()}})}}}
+ return{doors,mats,props,lm,sign,atlas:at,mk,root:scene,bulbs,dispose(){into.remove(scene);lm.dispose();const seen=new Set();scene.traverse(q=>{if(q.geometry&&!seen.has(q.geometry)){seen.add(q.geometry);q.geometry.dispose()}const m=q.material;if(m&&!seen.has(m)&&m!==pm&&m!==keep.dm&&!Object.values(mats).includes(m)){seen.add(m);m.dispose()}})}}}
 // moonlit town beyond the windows (invented skyline)
 let out=null;function sky(into){if(!out){out=new T.Group();outside(out)}into.add(out);out.position.y=-L.BASE;out.visible=!L.SKY}
 function outside(scene){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),HZ=886,G=g.createLinearGradient(0,0,0,HZ);G.addColorStop(0,'#0e1830');G.addColorStop(.55,'#1d2e4b');G.addColorStop(.9,'#3c5068');G.addColorStop(1,'#56656f');g.fillStyle=G;g.fillRect(0,0,2048,1024);let s=77;const r=()=>(s=s*16807%2147483647)/2147483647;

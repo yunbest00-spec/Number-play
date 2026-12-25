@@ -1,0 +1,21 @@
+// Marks on walls and floors: hands, cracks, damp, torn paper, things that lie about (img/decal.webp, 8 x 4 cells, tools/decal.py).
+// Each lies a hair above its surface and uses the baked light of that surface, so nothing has to be computed again when one is added.
+import*as T from'three';import*as L from'./level.js';import{lmuv}from'./lightmap.js';
+// cell: weight, size from, size to, height of the middle from, to; t = hangs from the ceiling, f = may be mirrored
+const WALL={0:[1,.40,.52,1.0,1.75],1:[.7,.50,.66,1.2,1.7],2:[.9,.50,.75,.9,1.7],3:[.45,.45,.60,.6,1.3],4:[1.5,.8,1.6,.7,2.5,'f'],5:[.75,.55,.95,.5,2.2,'f'],6:[1.6,1.0,2.0,.5,2.8,'f'],7:[1.3,.8,1.6,0,0,'t'],8:[1.1,.30,.38,1.35,1.75],9:[.6,.34,.42,1.0,1.5],10:[.45,.34,.42,1.0,1.5],11:[.22,1.1,1.6,1.4,1.9],12:[.22,.9,1.3,1.4,1.9],13:[.22,1.1,1.6,1.4,1.9],14:[.55,.9,1.6,.6,2.4,'f'],24:[.40,.7,1.1,1.1,1.9],25:[.65,.8,1.1,.7,1.3]};
+const FLOOR={16:[1,.7,.9],17:[1.5,.38,.46],18:[.8,.75,.95],19:[.35,.40,.60],20:[.55,.6,.9],21:[1.7,.7,1.2],22:[1.1,.8,1.7],23:[1,1.2,2.2],28:[1.7,1.0,2.2],29:[.5,.8,1.2],30:[.12,1.5,1.7],31:[.5,.40,.55]};
+export function decals(Q,R){let s=L.ZID*7919+13;const r=()=>(s=s*16807%2147483647)/2147483647,mx=(a,b)=>a+r()*(b-a),pick=o=>{let t=0;for(const k in o)t+=o[k][0];t*=r();for(const k in o)if((t-=o[k][0])<=0)return+k;return+Object.keys(o)[0]},len=v=>Math.hypot(...v);
+ const p=[],n=[],uv=[],u1=[],ix=[],used=new Map();
+ /** a piece of w x h metres with its middle at (a,b) metres on the quad, turned by q */
+ const add=(i,c,a,b,w,h,q=0,mir=0)=>{const Z=Q[i],U=len(Z.u),V=len(Z.v),x=Z.u.map(v=>v/U),y=Z.v.map(v=>v/V),N=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],k=p.length/3,co=Math.cos(q),si=Math.sin(q),e=.006+r()*.003;
+  for(const[g,f]of[[-1,-1],[1,-1],[1,1],[-1,1]]){const X=g*w/2,Y=f*h/2,A=a+X*co-Y*si,B=b+X*si+Y*co;p.push(...Z.o.map((v,j)=>v+x[j]*A+y[j]*B+N[j]*e));n.push(...N);const fx=.004+.992*((mir?-g:g)+1)/2,fy=.004+.992*(1-(f+1)/2);uv.push((c%8+fx)/8,1-((c>>3)+fy)/4);u1.push(...lmuv(R[i],A/U,B/V))}
+  ix.push(k,k+1,k+2,k,k+2,k+3)};
+ const free=(i,a,b,m)=>{const l=used.get(i)||[];if(l.some(q=>Math.hypot(q[0]-a,q[1]-b)<(q[2]+m)*.46))return false;l.push([a,b,m]);used.set(i,l);return true};
+ const wa=[],fl=[];let aw=0,af=0;Q.forEach((q,i)=>{const U=len(q.u),V=len(q.v),up=Math.abs(q.v[1])>V*.99;if(up&&V>1.55&&U>.7&&q.m!=='trim'&&q.o[1]<7.5){aw+=U*V;wa.push([aw,i,U,V])}else if(!up&&Math.abs(q.u[1])+Math.abs(q.v[1])<.001&&U>.8&&V>.8&&['terrazzo','wood','vinyl','tile'].includes(q.m)&&q.u[0]*q.v[2]-q.u[2]*q.v[0]<0){af+=U*V;fl.push([af,i,U,V])}});
+ const at=(l,t)=>{let a=0,b=l.length-1;while(a<b){const m=(a+b)>>1;l[m][0]<t?a=m+1:b=m}return l[a]};
+ for(let k=0,K=Math.min(230,Math.round(aw*.082));k<K;k++){const[,i,U,V]=at(wa,r()*aw),m=Q[i].m;let c=pick(WALL);if(m==='wtile'&&r()<.5)c=[0,1,7,6,4,25][r()*6|0];if(m==='brick'&&[5,8,9,10,3].includes(c))c=[4,6,7,14][r()*4|0];const d=WALL[c],w=Math.min(mx(d[1],d[2]),U-.06,V-.1);if(w<d[1]*.8)continue;const a=mx(w/2+.02,U-w/2-.02),b=d[5]==='t'?V-w/2-.005:Math.max(w/2+.05,Math.min(V-w/2-.03,mx(d[3],d[4])));if(!free(i,a,b,w))continue;const words=c>10&&c<14;add(i,c,a,b,w,w,d[5]==='t'||words?0:mx(-.10,.10),d[5]==='f'&&r()<.5)}
+ // webs in the upper corners, only where two walls meet
+ const ends=new Set(),key=(q,t)=>q.o.map((v,j)=>(v+q.u[j]*t+q.v[j]).toFixed(1)).join()+(Math.abs(q.u[0])>Math.abs(q.u[2])?'x':'z');for(const q of Q)if(Math.abs(q.v[1])>1){for(const t of[0,1]){const k=key(q,t);ends.add(ends.has(k)?k+'!':k)}}
+ for(const[,i,U,V]of wa)for(const t of[0,1]){if(ends.has(key(Q[i],t)+'!')||U<1||V<3||r()>.40)continue;const w=mx(.45,.95);add(i,15,t?U-w/2:w/2,V-w/2,w,w,0,t)}
+ for(let k=0,K=Math.min(230,Math.round(af*.115));k<K;k++){const[,i,U,V]=at(fl,r()*af),c=pick(FLOOR),d=FLOOR[c],w=mx(d[1],d[2]),g=w*.71;if(U<g*2+.05||V<g*2+.05)continue;const a=mx(g,U-g),b=mx(g,V-g);if(!free(i,a,b,w))continue;add(i,c,a,b,w,w,r()*6.283,r()<.5)}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(p,3));G.setAttribute('normal',new T.Float32BufferAttribute(n,3));G.setAttribute('uv',new T.Float32BufferAttribute(uv,2));G.setAttribute('uv1',new T.Float32BufferAttribute(u1,2));G.setIndex(ix);return G}

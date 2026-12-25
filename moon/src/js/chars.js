@@ -25,10 +25,10 @@ export function decode(meta,data){
   });
 }
 /** pictures that several figures use are fetched once */
-const pics={};const picOf=f=>pics[f]=pics[f]||loadTex('./img/'+f,!/_n\./.test(f)).then(t=>{t.flipY=false;t.needsUpdate=true;return t},e=>{delete pics[f];throw e});
+const pics={};export const picOf=f=>pics[f]=pics[f]||loadTex('./img/'+f,!/_n\./.test(f)).then(t=>{t.flipY=false;if(f==='cl_n.webp'){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3)}t.needsUpdate=true;return t},e=>{delete pics[f];throw e});
 /** the figures of the second making say themselves what they are made of */
 const FOUR=new Set(['g_mask','g_pool','g_lib','g_cook','g_curtain','g_plaster','g_face','g_lock','g_leg','g_blink','g_runner','g_tag','g_lifta','g_liftb','g_quilt','stalker']);
-async function load4(name){const[{meta,data}]=await Promise.all([mod(`./ch/${name}.js`),loadMotion()]),tx={};await Promise.all([...new Set(Object.values(meta.mats).flatMap(m=>[m.map,m.nm].filter(Boolean)))].map(async f=>{const t=tx[f]=await picOf(f);if(f==='cl_n.webp'&&t.wrapS!==T.RepeatWrapping){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(3,3);t.needsUpdate=true}}));const mats={};
+async function load4(name){const[{meta,data}]=await Promise.all([mod(`./ch/${name}.js`),loadMotion()]),tx={};await Promise.all([...new Set(Object.values(meta.mats).flatMap(m=>[m.map,m.nm].filter(Boolean)))].map(async f=>{tx[f]=await picOf(f)}));const mats={};
   for(const k in meta.mats){const m=meta.mats[k];if(m.flat){mats[k]=new T.MeshBasicMaterial({color:0x010101});continue}const o={vertexColors:true,roughness:m.r??.8,metalness:m.me||0,map:tx[m.map]};if(m.nm){o.normalMap=tx[m.nm];o.normalScale=new T.Vector2(m.ns||1,m.ns||1)}if(m.cut)Object.assign(o,{alphaTest:.38,alphaToCoverage:true,side:T.DoubleSide});mats[k]=new T.MeshStandardMaterial(o)}
   return cache[name]={meta,geos:decode(meta,data),mats,four:1}}
 export async function loadChar(name){

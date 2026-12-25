@@ -7,7 +7,7 @@ window.shot=async(o)=>{r.setSize(o.w,o.h);const s=new T.Scene();if(o.bg){s.backg
  L(o.key||0xfff1e0,o.ki??2.6,2.2,3.6,4,1);L(o.rim||0x9cc4ff,o.ri??2.4,-3,2.6,-3.5);L(o.rim2||0xffc79a,o.r2??1.1,3.4,1.4,-2.8);
  if(o.floor!==0){const f=new T.Mesh(new T.CircleGeometry(9,64).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:o.fc||0x20262a,roughness:.9}));f.receiveShadow=true;s.add(f)}
  for(const c of o.list){const a=c.av?await avatar(c.av):new Actor(await loadChar(c.n));a.root.position.set(c.x||0,c.y||0,c.z||0);a.root.rotation.y=c.r||0;if((c.n||'')=='stalker'){const w=attachSaw(a);if(c.sawr)w.rotation.x=c.sawr;attachLamp(a)}if(c.torch)attachTorch(a);if(c.phone)attachPhone(a);
-  for(let i=0;i<(c.k||40);i++){if(c.av)human(a,.03,c.st||'idle',c.sp||0,c.o||{});else if(c.n=='stalker')stalkerAnim(a,.03,c.st||'patrol',c.sp||0);else if(c.n[1]=='_')ghostAnim(a,.03,c.n,c.st||'idle');else human(a,.03,c.st||'idle',c.sp||0,c.o||{})}
+  for(let i=0;i<(c.k||40);i++){if(c.av)human(a,.03,c.st||"idle",c.sp||0,c.o?{...c.o,at:c.o.at?new T.Vector3(...c.o.at):null}:{});else if(c.n=='stalker')stalkerAnim(a,.03,c.st||'patrol',c.sp||0);else if(c.n[1]=='_')ghostAnim(a,.03,c.n,c.st||'idle');else human(a,.03,c.st||'idle',c.sp||0,c.o||{})}
   if(c.head)a.b[B.head].rotation.set(...c.head);if(c.pose)for(const n in c.pose)a.b[B[n]].rotation.set(...c.pose[n]);
   if(c.mood&&a.face){a.face.mood(c.mood,c.fo||{});if(c.gaze)a.face.look(...c.gaze);a.face.k=99;a.face.b=9;a.face.nb=9;a.face.update(.2);a.face.b=9;a.face.update(.2)}
   if(c.up){a.root.rotation.z=Math.PI;a.root.position.y=c.up}

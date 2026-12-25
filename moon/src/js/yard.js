@@ -1,8 +1,9 @@
 // The school from outside on a winter night: the first screen and the first picture of the story. The building is invented.
-import*as T from'three';import{V}from'./ver.js';
+import*as T from'three';import{V}from'./ver.js';import{rot}from'./world.js';import{weather,WU,ruin,yardMarks}from'./weather.js';
 const PI=Math.PI,cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]},tx=(c,a=8)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=a;return t};
 let sd=5;const rn=()=>(sd=sd*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*rn();
 const FONT='"Pretendard","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';
+const BAYS=[];for(let i=0;i<7;i++)BAYS.push(-28.4+i*3.35);for(let i=0;i<5;i++)BAYS.push(5.6+i*3.35);
 /** front of the main building, 60 x 19.4 metres; e = the lights of the building */
 function front(){const K=34,W=60*K,H=Math.round(19.4*K),[c,g]=cv(W,H),[e,q]=cv(W/2,H/2),X=x=>(x+30)*K,Y=y=>H-y*K,box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(X(x),Y(y+h),w*K,h*K)},lit=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(X(x)/2,Y(y+h)/2,w*K/2,h*K/2)};
  q.fillStyle='#000';q.fillRect(0,0,W,H);
@@ -15,8 +16,7 @@ function front(){const K=34,W=60*K,H=Math.round(19.4*K),[c,g]=cv(W,H),[e,q]=cv(W
   if(rn()<.34){g.fillStyle='rgba(196,206,214,.20)';const u=rn()*.5;g.fillRect(X(x+w*u),Y(y+h),w*K*rr(.25,.5),h*K)}if(rn()<.22){g.fillStyle='rgba(214,219,222,.16)';g.fillRect(X(x),Y(y+h),w*K,h*K*rr(.25,.8))}
   g.fillStyle='rgba(168,196,232,.10)';g.beginPath();g.moveTo(X(x+w*.15),Y(y+h));g.lineTo(X(x+w*.42),Y(y+h));g.lineTo(X(x+w*.2),Y(y));g.lineTo(X(x-.0),Y(y));g.fill();
   box(x+w/2-.035,y,.07,h,'#a9adb0');g.fillStyle='rgba(0,0,0,.42)';g.fillRect(X(x),Y(y+h),w*K,5);g.fillRect(X(x),Y(y+h),4,h*K);box(x-.14,y-.17,w+.28,.09,'#d0d2d2')};
- const bays=[];for(let i=0;i<7;i++)bays.push(-28.4+i*3.35);for(let i=0;i<5;i++)bays.push(5.6+i*3.35);
- bays.forEach((x,i)=>{const w=i%3===1?1.55:2.3,o=(2.3-w)/2;for(const[a,b]of[[5.0,8.6],[12.2,15.8]]){const y0=a+1.45,h=b-a-1.45;box(x+o-.09,y0,w+.18,h,'#2f3134');for(let k=0;k<w*4;k++)box(x+o+k*.25,y0,.02,h,'#1f2123');box(x+o-.09,y0+h-.05,w+.18,.05,'#17181a')}
+ BAYS.forEach((x,i)=>{const w=i%3===1?1.55:2.3,o=(2.3-w)/2;for(const[a,b]of[[5.0,8.6],[12.2,15.8]]){const y0=a+1.45,h=b-a-1.45;box(x+o-.09,y0,w+.18,h,'#2f3134');for(let k=0;k<w*4;k++)box(x+o+k*.25,y0,.02,h,'#1f2123');box(x+o-.09,y0+h-.05,w+.18,.05,'#17181a')}
   for(const y of[5.0,8.6,12.2,15.8])pane(x+o,y,w,1.45,i);if(i!==1&&i!==2)pane(x+.05,1.15,2.2,1.55,i)});
  // two wide library windows on the ground floor; their light is a mesh of its own
  box(-25.3,.95,6.1,1.95,'#b9bcbe');box(-25.2,1.05,5.9,1.75,'#0c121b');
@@ -52,11 +52,11 @@ function sky(){const W=2048,H=1024,[c,g]=cv(W,H),HZ=846,G=g.createLinearGradient
 function trees(list){const p=[],n=[],ix=[];const limb=(a,b,r0,r1)=>{const d=b.clone().sub(a),u=new T.Vector3(Math.abs(d.y)>.9*d.length()?1:0,Math.abs(d.y)>.9*d.length()?0:1,0).cross(d).normalize(),w=d.clone().cross(u).normalize(),k=p.length/3,N=4;for(const[q,r]of[[a,r0],[b,r1]])for(let i=0;i<N;i++){const t=i/N*6.2832,v=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w,Math.sin(t));n.push(v.x,v.y,v.z);p.push(q.x+v.x*r,q.y+v.y*r,q.z+v.z*r)}for(let i=0;i<N;i++){const j=(i+1)%N;ix.push(k+i,k+j,k+N+j,k+i,k+N+j,k+N+i)}};
  const grow=(a,d,l,r,lv)=>{const b=a.clone().addScaledVector(d,l);limb(a,b,r,r*.68);if(lv<=0)return;const m=lv>3?2:lv>1?3:2;for(let i=0;i<m;i++){const s=lv>3?.42:.62,e=d.clone().add(new T.Vector3(rr(-s,s),rr(-.12,.34),rr(-s,s))).normalize();grow(b,e,l*rr(.66,.86),r*.66,lv-1)}};
  for(const[x,z,h]of list)grow(new T.Vector3(x,0,z),new T.Vector3(rr(-.05,.05),1,rr(-.05,.05)).normalize(),h*.27,h*.017,5);
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(p.length/3>65535?new T.Uint32BufferAttribute(ix,1):ix);return new T.Mesh(g,new T.MeshLambertMaterial({color:0x4a3f38}))}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setIndex(p.length/3>65535?new T.Uint32BufferAttribute(ix,1):ix);return new T.Mesh(g,weather(new T.MeshLambertMaterial({color:0x4a3f38})))}
 export function buildYard(){const gates=[],s=new T.Scene();s.fog=new T.FogExp2(0x131d2f,.0088);const L=(c,o={})=>new T.MeshLambertMaterial({color:c,...o}),put=(g,m,x,y,z,ry=0,sh=1)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=!!sh;o.receiveShadow=true;s.add(o);return o},B=(w,h,d)=>new T.BoxGeometry(w,h,d);
- const[fm,fe]=front(),br=L(0x5f3a2a),gy=L(0x55565a),dk=L(0x1c1f23),st=L(0x8b8c8a);
- put(B(60,19.4,16),br,0,9.7,-8.02,0,0);const f=put(new T.PlaneGeometry(60,19.4),L(0xffffff,{map:fm,emissiveMap:fe,emissive:0xffffff}),0,9.7,0,0,0);
- put(B(15,16,20),L(0xaab0b6),37.6,8,-6,0,0);put(new T.PlaneGeometry(15,16),L(0xffffff,{map:wing()}),37.6,8,4.02,0,0);
+ const[fm,fe]=front(),br=weather(L(0x5f3a2a),'brick'),gy=weather(L(0x55565a)),dk=weather(L(0x1c1f23)),st=weather(L(0x8b8c8a));WU.uFa.value=fm;
+ put(B(60,19.4,16),br,0,9.7,-8.02,0,0);put(new T.PlaneGeometry(60,19.4),weather(L(0xffffff,{map:fm,emissiveMap:fe,emissive:0xffffff}),'front'),0,9.7,0,0,0);const old=put(new T.PlaneGeometry(60,19.4),weather(L(0xffffff,{map:ruin(BAYS),transparent:true,depthWrite:false})),0,9.7,.016,0,0),mk=yardMarks(s);
+ put(B(15,16,20),weather(L(0xaab0b6),'stone'),37.6,8,-6,0,0);put(new T.PlaneGeometry(15,16),weather(L(0xffffff,{map:wing()}),'stone'),37.6,8,4.02,0,0);
  // glazed tower stands a little forward, with canopy, steps and door
  put(B(9.6,.34,3.6),dk,0,3.62,1.8);for(const x of[-4.4,4.4])put(B(.42,3.5,.42),st,x,1.75,3.2);for(let i=0;i<3;i++)put(B(9.4-i*.5,.16,3.7-i*.55),st,0,.08+i*.16,1.9-i*.27,0,0);
  {const[c,g]=cv(512,256);g.fillStyle='#0b1016';g.fillRect(0,0,512,256);for(let i=0;i<4;i++){const G=g.createLinearGradient(i*128,0,i*128+128,256);G.addColorStop(0,'#26364c');G.addColorStop(1,'#0a1017');g.fillStyle=G;g.fillRect(i*128+6,6,116,244)}g.fillStyle='#9ea3a6';for(let i=0;i<=4;i++)g.fillRect(i*128-3,0,6,256);g.fillRect(0,0,512,7);for(const x of[240,262])g.fillRect(x,120,9,56);g.fillStyle='#1d8a58';g.fillRect(222,16,68,26);g.fillStyle='#dff6ea';g.font=`900 19px ${FONT}`;g.textAlign='center';g.fillText('비상구',256,36);put(new T.PlaneGeometry(6.4,3.0),new T.MeshBasicMaterial({map:tx(c),color:0xc3cdd6}),0,1.98,.06,0,0)}
@@ -66,7 +66,7 @@ export function buildYard(){const gates=[],s=new T.Scene();s.fog=new T.FogExp2(0
  const glow=(w,h,x,y,col)=>{const[c,g]=cv(256,96),G=g.createRadialGradient(150,80,4,140,70,190);G.addColorStop(0,'rgba(255,255,255,1)');G.addColorStop(.35,'rgba(255,255,255,.5)');G.addColorStop(1,'rgba(255,255,255,.05)');g.fillStyle=G;g.fillRect(0,0,256,96);g.globalCompositeOperation='destination-out';for(let i=1;i<5;i++)g.fillRect(i*51-2,0,4,96);g.fillRect(0,30,256,3);const m=put(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tx(c),color:col,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),x,y,.05,0,0);return m},lib=glow(5.9,1.75,-22.25,1.93,0xffb35c),odd=glow(2.3,1.45,-17.2,16.52,0x8fd6c0);
  const who=(()=>{const[c,g]=cv(192,160),G=g.createRadialGradient(110,60,6,96,80,130);G.addColorStop(0,'rgba(255,255,255,.95)');G.addColorStop(1,'rgba(255,255,255,.12)');g.fillStyle=G;g.fillRect(0,0,192,160);g.globalCompositeOperation='destination-out';g.fillRect(93,0,7,160);g.fillStyle='#000';g.beginPath();g.ellipse(62,70,15,19,0,0,7);g.fill();g.beginPath();g.moveTo(46,66);g.lineTo(42,118);g.lineTo(82,118);g.lineTo(78,66);g.fill();g.beginPath();g.moveTo(34,160);g.quadraticCurveTo(36,104,62,102);g.quadraticCurveTo(88,104,90,160);g.fill();const m=put(new T.PlaneGeometry(1.55,1.45),new T.MeshBasicMaterial({map:tx(c),color:0,transparent:true,blending:T.AdditiveBlending,depthWrite:false}),-13.85,9.33,.05,0,0);m.visible=false;return m})();
  // grounds
- const gr=put(new T.PlaneGeometry(110,110).rotateX(-PI/2),L(0xffffff,{map:ground()}),0,0,43,0,0);
+ const gr=put(new T.PlaneGeometry(110,110).rotateX(-PI/2),weather(L(0xffffff,{map:ground()}),'ground'),0,0,43,0,0);
  // wall, fence and gate
  for(const q of[-1,1]){put(B(1.05,2.7,1.05),st,q*4.1,1.35,34);put(B(1.25,.18,1.25),gy,q*4.1,2.79,34);put(B(28,.7,.42),gy,q*18.6,.35,34)}
  {const n=2*92,b=new T.InstancedMesh(B(.045,1.5,.045),dk,n),m=new T.Matrix4();let k=0;for(const q of[-1,1])for(let i=0;i<92;i++)b.setMatrixAt(k++,m.makeTranslation(q*(4.8+i*.30),1.45,34));b.castShadow=true;s.add(b);for(const q of[-1,1])for(const y of[.95,2.12])put(B(27.6,.06,.07),dk,q*18.5,y,34)}
@@ -84,7 +84,7 @@ export function buildYard(){const gates=[],s=new T.Scene();s.fog=new T.FogExp2(0
  const N=520,sp=new Float32Array(N*3),sv=[];for(let i=0;i<N;i++){sp[i*3]=rr(-17,17);sp[i*3+1]=rr(0,13);sp[i*3+2]=rr(-14,14);sv.push([rr(.35,.8),rr(0,6.28),rr(.5,1.4)])}const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));const[dc,dg]=cv(32,32),q=dg.createRadialGradient(16,16,1,16,16,15);q.addColorStop(0,'#fff');q.addColorStop(1,'rgba(255,255,255,0)');dg.fillStyle=q;dg.fillRect(0,0,32,32);const snow=new T.Points(sg,new T.PointsMaterial({map:tx(dc,1),size:.085,transparent:true,depthWrite:false,color:0xcfdcf0,opacity:.8}));snow.frustumCulled=false;s.add(snow);
  const Y={scene:s,t:0,fl:1,gates,moon,lamps,sz:-13};
  /** k = how bright the library window is */
- Y.update=(dt,cam,k=1)=>{const t=Y.t+=dt;dome.rotation.y=t*.0016;for(let i=0;i<N;i++){const v=sv[i],j=i*3;sp[j+1]-=v[0]*dt;sp[j]+=(.22+Math.sin(t*v[2]+v[1])*.25)*dt;if(sp[j+1]<0)sp[j+1]=13;if(sp[j]>17)sp[j]=-17}sg.attributes.position.needsUpdate=true;snow.position.set(cam.position.x,0,cam.position.z+Y.sz);
+ Y.update=(dt,cam,k=1)=>{const t=Y.t+=dt;WU.uT.value=t;WU.uMd.value.copy(moon.position).sub(moon.target.position).normalize();old.visible=rot.value>.5;mk.visible=old.visible&&!!mk.userData.ok;dome.rotation.y=t*.0016;for(let i=0;i<N;i++){const v=sv[i],j=i*3;sp[j+1]-=v[0]*dt;sp[j]+=(.22+Math.sin(t*v[2]+v[1])*.25)*dt;if(sp[j+1]<0)sp[j+1]=13;if(sp[j]>17)sp[j]=-17}sg.attributes.position.needsUpdate=true;snow.position.set(cam.position.x,0,cam.position.z+Y.sz);
   const a=Math.sin(t*1.7)+Math.sin(t*5.3)*.6+Math.sin(t*23)*.35;Y.fl+=((a>1.35?.12:1)-Y.fl)*Math.min(1,dt*22);lamps[0].l.intensity=34*Y.fl;lamps[0].b.material.color.setRGB(1*Y.fl+.05,.78*Y.fl+.05,.5*Y.fl+.05);lamps[1].l.intensity=9;
   lib.material.color.setRGB(1,.66,.32).multiplyScalar(k*(.40+.10*Math.sin(t*2.1)+.05*Math.sin(t*9.7)));const o=Math.max(0,Math.sin(t*.37-1.1)-.55)*1.4;odd.material.color.setRGB(.46,.82,.70).multiplyScalar(o*(Math.sin(t*31)>-.6?1:.2))};
  /** somebody stands at a window that ought to be empty. v = light behind them */
