@@ -2,7 +2,7 @@
 import sys;sys.path[:0]=['p3','.']
 from kit import *
 from art import *
-from helms import helm
+from faces import helm,raven
 import art
 WHAT=sys.argv[1:] or ['fork','gkong','nspike']
 FK=cv2.imread('cut/fork_full.png',-1);_f=FK[:,:,:3].astype(np.float32)/255;FK[:,:,:3]=(255*np.clip(_f**.78*1.04,0,1)).astype(np.uint8)
@@ -69,7 +69,7 @@ def huem(a,sa=1.,lu=1.):
 if 'gkong' in WHAT:
     # bulldozer body, excavator legs and right arm, dozer blade on the left fist, both pairs of tracks as shoulder towers
     K=Kit('gkong',660,W=1024);T=1.
-    add(K,'dozer','chest',k=1.30,tk=T);add(K,'fork','spine',k=1.35,tk=T);add(K,'fork','pel',k=1.30,tk=T);helm(K,'gkong',44,45)
+    add(K,'dozer','chest',k=1.30,tk=T);add(K,'fork','spine',k=1.35,tk=T);add(K,'fork','pel',k=1.30,tk=T);helm(K,'gkong',50,52)
     add(K,'fork','sho',name='shoR',k=1.75,tk=1.2);add(K,'dozer','sho',name='shoL',k=1.22,tk=1.2);turn(K,'shoL','y',0,sc=(-1,1,1))
     for n in('ua','fa','hand'):add(K,'dozer',n,k=1.18,tk=T);turn(K,n,'y',0,sc=(-1,1,1))
     for n in('th','shn','foot'):add(K,'fork',n,k=1.28,tk=T)
@@ -99,14 +99,22 @@ if 'gkong' in WHAT:
 if 'nspike' in WHAT:
     # black general in police armour: car hood on the chest, doors as wings, wheels on the shins, blade in the right hand, drill on the left
     K=Kit('nspike',640,W=1024);T=1.;pt=lambda I:recol(I,116,179,107,sat=1.12,val=1.10,smin=36);kp=.435
-    add(K,'spike','chest',k=1.08,tk=T,paint=pt);add(K,'spike','spine',k=1.05,tk=T,paint=pt);add(K,'spike','pel',k=1.12,tk=T,paint=pt);helm(K,'nspike',31,50);add(K,'spike','cape',k=1.12,tk=.8,paint=pt)
-    add(K,'spike','uaR',k=1.10,tk=T,paint=pt);add(K,'spike','uaL',k=1.10,tk=T,paint=pt);add(K,'spike','drill',k=1.24,tk=T,paint=pt);add(K,'spike','th',k=1.14,tk=T,paint=pt)
-    add(K,'police','chest',name='hood',k=kp*1.02,tk=.52,z=26,d=96,b=40);add(K,'police','wgR',k=kp*1.18,tk=.5);add(K,'police','wgL',k=kp*1.18,tk=.5);add(K,'police','fa',k=kp*1.12,tk=.5);add(K,'police','hand',k=kp*1.12,tk=.5);add(K,'police','shn',k=kp*1.08,tk=.5);add(K,'police','foot',k=kp*1.08,tk=.5)
+    # white paint becomes black steel, the blue stays; the cape goes to midnight blue
+    def pw(I):
+        h=cv2.cvtColor(I,cv2.COLOR_BGR2HSV).astype(np.float32);w=np.clip((72-h[...,1])/30,0,1)*np.clip((h[...,2]-70)/50,0,1);h[...,2]=h[...,2]*(1-w)+w*(16+h[...,2]*.30);h[...,0]=np.where(w>.5,113,h[...,0]);h[...,1]=np.where(w>.5,70,h[...,1]);return cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
+    def pc(I):
+        h=cv2.cvtColor(pt(I),cv2.COLOR_BGR2HSV).astype(np.float32);t=(h[...,0]>85)&(h[...,0]<130)&(h[...,1]>60);h[...,2]=np.where(t,h[...,2]*.46,h[...,2]);h[...,0]=np.where(t,112,h[...,0]);return cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
+    # flat teal turns navy, the bright blue light lines stay
+    def pn(I):
+        h=cv2.cvtColor(pt(I),cv2.COLOR_BGR2HSV).astype(np.float32);t=np.clip((175-h[...,1])/30,0,1)*((h[...,0]>85)&(h[...,0]<130)&(h[...,1]>50));h[...,2]*=1-.42*t;h[...,1]=np.clip(h[...,1]*(1+.35*t),0,255);h[...,0]=np.where(t>.3,114,h[...,0]);return cv2.cvtColor(np.clip(h,0,255).astype(np.uint8),cv2.COLOR_HSV2BGR)
+    add(K,'spike','chest',k=1.08,tk=T,paint=pt);add(K,'spike','spine',k=1.05,tk=T,paint=pt);add(K,'spike','pel',k=1.12,tk=T,paint=pn);helm(K,'nspike',31,50);add(K,'spike','cape',k=1.12,tk=.8,paint=pc);raven(K)
+    add(K,'spike','uaR',k=1.10,tk=T,paint=pn);add(K,'spike','uaL',k=1.10,tk=T,paint=pn);add(K,'spike','drill',k=1.24,tk=T,paint=pn);add(K,'spike','th',k=1.14,tk=T,paint=pn)
+    add(K,'police','chest',name='hood',k=kp*1.02,tk=.52,z=26,d=96,b=40,paint=pw);add(K,'police','wgR',k=kp*1.18,tk=.5,paint=pw);add(K,'police','wgL',k=kp*1.18,tk=.5,paint=pw);add(K,'police','fa',k=kp*1.12,tk=.5,paint=pw);add(K,'police','hand',k=kp*1.12,tk=.5,paint=pw);add(K,'police','shn',k=kp*1.08,tk=.5,paint=pw);add(K,'police','foot',k=kp*1.08,tk=.5,paint=pw)
     B=human(dict(hipY=386,hipX=60,hipO=4,spine=18,chest=32,neck=126,neckZ=8,shX=112,shY=96,ua=98,fa=104,th=128,sh=168,wgX=80,wgY=108,wgZ=-34))
     for b in B:
         if b[0]=='wrL':b[3]=-150
     B+=[['sw','wrR',0,-28,0],['cape','chest',4,104,-58]];K.bones=B
-    for n,b,m in(('cape','cape',0),('chest','chest',0),('hood','chest',0),('spine','spine',0),('pel','pel',0),('head','head',0),('uaR','shR',0),('uaL','shL',0),('drill','elL',0),('fa','elR',0),('hand','wrR',0),('wgR','wgR',0),('wgL','wgL',0),('th','hipR',1),('shn','knR',1),('foot','anR',1)):K.put(n,n,b,m)
+    for n,b,m in(('cape','cape',0),('chest','chest',0),('hood','chest',0),('spine','spine',0),('pel','pel',0),('head','head',0),('uaR','shR',0),('uaL','shL',0),('drill','elL',0),('fa','elR',0),('hand','wrR',0),('wgR','wgR',0),('wgL','wgL',0),('th','hipR',1),('shn','knR',1),('foot','anR',1),('talon','anR',1),('collar','chest',0),('plume','shL',0)):K.put(n,n,b,m)
     K.save(hd=[47,47],ch=[122,86,60],J=[['sh',26],['elR',22],['elL',24],['hip',27],['kn',25],['an',24]],R=640,foot=[-95*kp*1.08,-92*kp*1.08,150*kp*1.08,-200*kp*1.08])
 if 'spike' in WHAT or len(sys.argv)<2:
     # the general after he changes sides: violet light turns blue, gold trim stays gold. The boss keeps the old picture
