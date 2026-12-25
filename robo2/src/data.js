@@ -12,7 +12,7 @@ export const elStay=(a,b)=>a===b?RESIST:1;
 // a skill has an element of its own, whoever carries it
 export const armEl=(id,k)=>SIG[k]&&SIG[k].id===id?SIG[k].el:ARM[id]?ARM[id].el:id==='claw'||id==='boom'?null:'fire';
 export const strongVs=e=>Object.keys(EL).find(k=>EL[k].beats===e);
-export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'적이 적고 느려요. 합체는 버튼 하나로'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,quiz:4,pen:10,desc:'합체할 때 4초 안에 문제를 풀어요. 틀리면 10초 기다려요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,quiz:3,pen:15,desc:'적이 많고 빨라요. 합체 문제는 3초, 틀리면 15초 기다려요'}};
+export const DIFF={easy:{n:'쉬움',age:'5세부터',tele:1.45,spd:.80,ehp:.75,dmg:.6,num:.75,desc:'한 판이 3~4분이에요. 적이 적고 느려요. 합체는 버튼 하나로'},normal:{n:'중간',age:'8세부터',tele:1,spd:1,ehp:1,dmg:1.1,num:1,quiz:4,pen:10,desc:'합체할 때 4초 안에 문제를 풀어요. 틀리면 10초 기다려요'},hard:{n:'어려움',age:'12세부터',tele:.72,spd:1.16,ehp:1.35,dmg:1.65,num:1.2,quiz:3,pen:15,desc:'적이 많고 빨라요. 합체 문제는 3초, 틀리면 15초 기다려요'}};
 export const HERO={
  police:{n:'폴리스',el:'bolt',tag:'경찰차 로봇',col:'#4aa8ff',rgb:'90,180,255',at:'pol',s:.30,h:142,r:24,hp:150,spd:232,dmg:11,cd:'c_police',face:[288,94,66],start:'siren',need:0,tr:['치명타가 잘 터진다','대시를 자주 쓴다'],cr:.08,dsh:.5,feat:'빠른 칼솜씨',st:[3,3,5],
   combo:[{st:'atk1',d:.42,hit:.40,r:142,a:2.1,m:1,kb:80,lg:80},{st:'atk2',d:.42,hit:.40,r:150,a:2.5,m:1.1,kb:90,lg:80},{st:'atk3',d:.62,hit:.46,r:158,a:7,m:1.7,kb:210,lg:60,spin:1},{st:'atk4',d:.92,hit:.53,r:176,a:7,m:2.9,kb:330,lg:130,big:1}],
@@ -288,6 +288,9 @@ export const oldSpent=up=>{let r=0;for(const k in up)if(P0[k])for(let l=0;l<up[k
 export const itCost=l=>35+l*35;export const ITMAX=5;
 export const SUP={medi:{n:'메디',v:'medi'},racer:{n:'레이서',v:'racer'},jet:{n:'제트',v:'jet'},copter:{n:'콥터',v:'copter'}};
 export const CARS=[['police','폴리스','경찰차','빠르고 날렵한 첫 번째 로봇',0],['fire','파이어','소방차','폴리스와 합체하면 듀얼 킹',1],['dozer','도저 콩','불도저','기가 포크와 합체하면 기가 콩',3],['fork','기가 포크','굴착기','도저 콩과 합체하면 기가 콩',6],['jet','제트 윙','전투기','메가 탱크와 합체하면 스카이 캐논',12],['tank','메가 탱크','탱크','제트 윙과 합체하면 스카이 캐논',15],['medi','메디','구급차','신호탄을 주우면 달려와 치료',0],['racer','레이서','레이싱카','신호탄을 주우면 적을 들이받음',0],['copter','콥터','구조 헬기','물을 뿌려 적을 멈추고, 호위대로도 활약',0]];
+// easy is for small children: 2:30 to 3:10 until the boss, so that a stage with its boss ends in 3 to 4 minutes
+export const durOf=(S,dk)=>dk==='easy'?Math.round((150+(S.dur-300)*.22)/5)*5:S.dur;
+export const durTx=(S,dk)=>{const d=durOf(S,dk),s=d%60;return(d/60|0)+'분'+(s?' '+s+'초':'')};
 export const needXp=l=>Math.round(4+l*2.4+l*l*.2);
 export const robNeed=l=>150+l*90;
 
