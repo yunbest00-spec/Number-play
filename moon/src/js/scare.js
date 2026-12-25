@@ -1,5 +1,5 @@
 // The night itself: the moon that runs out for every picture, things that are seen for a blink, and trouble that comes more and more often
-import*as T from'three';import*as L from'./level.js';import{outside,chOf}from'./chapters.js';import*as N from'./nav.js';import*as A from'./audio.js';import{UI}from'./ui.js';import{gain,dark}from'./world.js';import{LN}from'./lines.js';
+import*as T from'three';import*as L from'./level.js';import{outside,chOf}from'./chapters.js';import*as N from'./nav.js';import*as A from'./audio.js';import{UI}from'./ui.js';import{gain,dark}from'./world.js';import{LN}from'./lines.js';import{E}from'./ease.js';
 const S=A.S,PI=Math.PI,rnd=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),pick=a=>a[Math.random()*a.length|0],mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 /** seconds to find each ghost: plenty for the first, less for every one after it. (The fifth waits in the lift and has its own count.) */
 export const LIMIT=[300,270,240,210,0,185,165,150];
@@ -24,14 +24,14 @@ export class Night{
   for(const j of[...this.jobs])if(j(dt)===true)this.jobs=this.jobs.filter(q=>q!==j);
   // her steps have an echo that does not stop when she stops
   if(P.sp>1.1&&!P.hide)this.wk=(this.wk||0)+dt;else{if((this.wk||0)>1.6&&!(this.ec>0)&&!L.SKY&&sk.st!=='chase'&&Math.random()<.22){this.ec=45;const b=d=>({x:P.p.x-Math.sin(P.yaw)*d,y:P.p.y,z:P.p.z-Math.cos(P.yaw)*d});let t=0,k=0;this.jobs.push(dt=>{t+=dt;if(!k&&t>.24){k=1;S.step(b(2.3),1.5)}if(k===1&&t>.70){k=2;S.step(b(1.6),1.4)}return t>1})}this.wk=0}if(this.ec>0)this.ec-=dt;
-  this.light(dt);if((this.mu=(this.mu||0)-dt)<0){this.mu=2;A.push(Math.max(G.heat,sk.st==='chase'?.9:0,this.over>0?1:0))}this.gap-=dt;const awake=G.ghosts.some(g=>!g.done&&!['idle','gone'].includes(g.st)),busy=P.busy||G.booking||awake||G.grace>0||sk.st==='chase'||sk.st==='peek'||this.over>0||this.gap>0||this.jobs.length;
+  this.light(dt);if((this.mu=(this.mu||0)-dt)<0){this.mu=2;A.push(Math.max(G.heat,sk.st==='chase'?.9:0,this.over>0?1:0))}this.gap-=dt;const awake=G.ghosts.some(g=>!g.done&&!['idle','gone'].includes(g.st)),busy=P.busy||G.booking||awake||G.duel>0||G.grace>0||sk.st==='chase'||sk.st==='peek'||this.over>0||this.gap>0||this.jobs.length;
   const run=dt*(1+1.25*G.heat);if(!busy||this.sc>1)this.sc-=run;if(!busy||this.ur>1)this.ur-=run;if(busy)return;
   if(this.ur<=0&&this.n>0&&(!G.lift||G.lift==='on'||G.lift==='gate')){if(this.urgent()){this.ur=rnd(50,74);this.gap=7;this.sc=Math.max(this.sc,9)}else this.ur=2.5}
   else if(this.sc<=0){if(this.scare()){this.sc=rnd(34,56);this.gap=6}else this.sc=2}}
  // ---- the moon
  /** time goes on while she searches, hides and runs from him, and stands still while a ghost is awake or a lock is being solved */
  clock(dt){const{G,P}=this,left=this.c.restZ(),n=this.n,k=L.ZID+'-'+n;if(!left||G.lift){if(this.tl||this.tm){this.tl=this.tm=0;UI.clock(-1)}this.key=G.lift?this.key:'';if(this.over>0)this.end();return}
-  if(k!==this.key){this.key=k;this.tm=this.tl=LIMIT[Math.min(7,n)]||180;this.told=0;if(this.over>0)this.end();if(G.mode==='play')this.jobs.push((w=>t=>{const sk=this.c.stalker();if((w-=t)<0&&!P.hide&&sk.st!=='chase'&&!G.ghosts.some(g=>!g.done&&['aware','attack','rage'].includes(g.st))){UI.sub(`귀신을 찾을 시간 <b>${mmss(Math.max(1,this.tl))}</b>. 달이 다 가려지기 전에 찍자`,3800);return true}})(n?5.2:12.2))}
+  if(k!==this.key){this.key=k;this.tm=this.tl=Math.round((LIMIT[Math.min(7,n)]||180)*E.clock/5)*5;this.told=0;if(this.over>0)this.end();if(G.mode==='play')this.jobs.push((w=>t=>{const sk=this.c.stalker();if((w-=t)<0&&!P.hide&&sk.st!=='chase'&&!G.ghosts.some(g=>!g.done&&['aware','attack','rage'].includes(g.st))){UI.sub(`귀신을 찾을 시간 <b>${mmss(Math.max(1,this.tl))}</b>. 달이 다 가려지기 전에 찍자`,3800);return true}})(n?5.2:12.2))}
   if(this.over>0){this.over-=dt;UI.clock(0,0,2);if(this.over<=0)this.end(1);return}
   const awake=G.ghosts.some(g=>!g.done&&['aware','attack','rage'].includes(g.st));if(!awake&&!P.busy&&!G.booking&&!(G.grace>6))this.tl-=dt;
   const s=Math.max(0,this.tl);UI.clock(Math.ceil(s),s/this.tm,s<=30?1:0);
