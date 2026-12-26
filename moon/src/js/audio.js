@@ -4,7 +4,7 @@ export const vol={music:.8,fx:1};
 export function unlock(){if(!C){C=new(window.AudioContext||window.webkitAudioContext)();const cp=C.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;master=C.createGain();master.gain.value=muted?0:1;// loud moments are rounded off instead of being cut
   const pg=C.createGain(),ws=C.createWaveShaper(),cu=new Float32Array(1025);pg.gain.value=1/1.6;for(let i=0;i<1025;i++){const u=(i/512-1)*1.6,a=Math.abs(u),k=.66;cu[i]=Math.sign(u)*(a<k?a:k+(.985-k)*(1-Math.exp(-(a-k)/(.985-k))))}ws.curve=cu;master.connect(cp).connect(pg).connect(ws).connect(C.destination);mus=C.createGain();mus.gain.value=vol.music;mus.connect(master);fx=C.createGain();fx.gain.value=vol.fx;fx.connect(master);
   const n=C.sampleRate*2,b=noiseB=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);let s=9;for(let i=0;i<n;i++){s=s*16807%2147483647;d[i]=s/1073741823.5-1}
-  for(const k of['creak','night','voice','ritual','explore','scream','laugh','saw','stop','keys','hunt','voice2'])get(k);if(chn)chapter(chn)}
+  for(const k of['creak','night','voice','ritual','explore','scream','laugh','saw','stop','keys','hunt','voice2','wail'])get(k);if(chn)chapter(chn)}
  if(C.state==='suspended')C.resume();try{window.speechSynthesis&&window.speechSynthesis.getVoices()}catch(e){}return C}
 const get=k=>wait[k]=fetch(V(`./snd/${k}.mp3`)).then(r=>r.arrayBuffer()).then(a=>C.decodeAudioData(a)).then(b=>{if(wait[k])buf[k]=b;return b}).catch(()=>{delete wait[k];return null});
 /** the voices of a later chapter come with it, those of the others are let go */
@@ -45,6 +45,7 @@ export const S={
  bagdown(p){const o=out(p,5,26,.6);if(!o)return;tone(o,105,.004,.14,1,'sine',52);hiss(o,520,.8,.006,.16,.8);hiss(o,2400,1,.01,.10,.22,'bandpass',900,T(.03))},
  zip(p){const o=out(p,5,24,.30);if(!o)return;for(let i=0;i<22;i++)hiss(o,2600+i*110,4,.002,.012,.8,'bandpass',null,T(i*.018))},
  paper(p){const o=out(p,5,24,.28);if(!o)return;for(let i=0;i<9;i++)hiss(o,2800+Math.random()*3600,1.3,.004,.03+Math.random()*.05,.5+Math.random()*.4,'bandpass',null,T(i*.05+Math.random()*.03))},
+ pencil(p){const o=out(p,5,24,.42);if(!o)return;let q=0;for(let i=0;i<7;i++){const v=.8*Math.pow(.66,i);tone(o,1750+Math.random()*350,.001,.035,v*.5,'triangle',1200,T(q));hiss(o,3400,2,.001,.018,v,'bandpass',null,T(q));q+=.115*Math.pow(.78,i)}},
  scratch(p,t=1){const o=out(p,5,24,.30);if(!o)return;for(let q=0;q<t;q+=.085+Math.random()*.04)hiss(o,3100+Math.random()*1500,1.6,.012,.05+Math.random()*.03,.42+Math.random()*.3,'bandpass',null,T(q))},
  buzz(p,t=.5,v=.2){const o=out(p,6,30,v);if(!o)return;tone(o,120,.01,t,.5,'sawtooth');tone(o,241,.01,t,.25,'square');hiss(o,5200,2,.005,t*.8,.14)},
  flick(p){const o=out(p,7,34,.4);if(!o)return;hiss(o,3300,2,.001,.014,.9);tone(o,1900,.001,.012,.4,'square');tone(o,118,.002,.09,.4,'sawtooth')},

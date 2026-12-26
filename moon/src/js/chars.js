@@ -145,12 +145,20 @@ const HUNT={
  // only ever seen in a new pose
  g_plaster(a,dt,v){a.pt=(a.pt||0)-dt;if(a.pt<=0||a.free!==1){a.pt=.10+Math.random()*.22;a.pf=Math.random()*39;a.pn=Math.random()<.6?'flail':'lurch'}const m=whole(a,dt,a.pn,{rate:0,k:60});m.t=a.pf%MO[a.pn].f}};
 /** right in front of the eyes: both hands past the face of the one who looks, the mouth far open. k = 0..1 how far it has come */
-const FEEL={idle:{sm:-.25},aware:{op:.40,wi:1,br:.5,sm:-.4},bow:{sm:-.2},turn:{},attack:{op:1.25,wi:1,br:.9,ti:-.5,sm:-.2},grab:{op:1.65,wi:1,br:1,ti:-.7,sm:-.1}};
-const feel=(a,st,dt)=>{const f=a.face;if(!f||!f.mood)return;if(a.fe!==st){a.fe=st;f.mood(FEEL[st]||{});f.k=st==='grab'?30:9}f.update(dt);f.nb=9};
+const FEEL={idle:{sm:-.25},aware:{op:.40,wi:1,br:.5,sm:-.4},bow:{sm:-.2},turn:{},attack:{op:1.25,wi:1,br:.9,ti:-.5,sm:-.2},grab:{op:1.65,wi:1,br:1,ti:-.7,sm:-.1},pain:{op:1.75,wi:.85,br:1,ti:1,sm:-.7,tr:1}};
+const feel=(a,st,dt)=>{const f=a.face;if(!f||!f.mood)return;if(a.fe!==st){a.fe=st;f.mood(FEEL[st]||{});f.k=st==='grab'||st==='pain'?30:9}f.update(dt);f.nb=9};
 export function grabAnim(a,dt,kind,k){a.t+=dt;feel(a,'grab',dt);const t=a.t,b=a.b;if(a.anim){a.anim(dt,'attack');return}if(kind==='g_lock'){jaw(a,.95,dt,30);return}
  whole(a,dt,'lurch',{rate:.15,k:40});const s=Math.sin(t*47)*.05,q=Math.min(1,k*1.4);if(kind==='g_face'){blend(b[6],-1.30,0,.06,1);blend(b[7],-.62,0,-.34,1);blend(b[9],-1.24,0,-.06,1);blend(b[10],-.64,0,.34,1)}
  else{blend(b[6],-1.10-.55*q+s,0,.30-.12*q,1);blend(b[7],-.55+.25*q,0,-.18,1);blend(b[8],-.55+s,0,0,1);blend(b[9],-1.18-.50*q-s,0,-.26+.10*q,1);blend(b[10],-.50+.22*q,0,.18,1);blend(b[11],-.60-s,0,0,1)}
  jaw(a,kind==='g_plaster'?.10:.95,dt,26);hang(a,dt)}
+/** held back in pain: the hands still reach for her (u = 0), then everything bends backwards and they go up to the head (u = 1) */
+const STAND={g_crow:1,g_doll:1,g_surg:1,g_dark:1,g_last:1};
+export function painAnim(a,dt,kind,u){a.t+=dt;feel(a,'pain',dt);const t=a.t,b=a.b,S=Math.sin;if(a.anim){a.anim(dt,'attack');return}if(kind==='g_lock'){a.clear();a.set('neck',0,0,S(t*7)*.22);a.set('head',-.10-.40*u+S(t*31)*.08,S(t*12)*(.12+.40*u),S(t*9)*.34+S(t*47)*.06);a.set('jaw',.75);a.apply(dt,26);return}
+ if(STAND[kind]&&HUNT[kind])HUNT[kind](a,dt,1.4);else if(u<.35)whole(a,dt,'lurch',{rate:.30,k:26});else whole(a,dt,'flail',{rate:.9+.6*u,k:11});const m=(x,y)=>x+(y-x)*u,s=S(t*43)*.06,z=S(t*37+1)*.06,p=.5+.5*S(t*10);
+ if(kind==='g_face'){blend(b[6],-1.30+s,0,.06,1);blend(b[7],-.62,0,-.34,1);blend(b[9],-1.24-s,0,-.06,1);blend(b[10],-.64,0,.34,1)}
+ else{blend(b[6],m(-1.36+s-.14*p,-2.12+s),0,m(.10,-.12),1);blend(b[7],m(-.34-.22*(1-p),-1.92+z),0,m(-.05,.34),1);blend(b[8],m(.42,-.20)+z,0,0,1);blend(b[9],m(-1.30+z-.16*(1-p),-1.74+z),0,m(-.12,-.02),1);blend(b[10],m(-.32-.22*p,-.42+.3*S(t*7)),0,m(.05,0),1);blend(b[11],m(.46,.62)+s,0,0,1)}
+ if(a.neck)a.neck(1.18);twist(b[1],-.10-.22*u,S(t*8)*.16*u,S(t*6.1)*.12*u);twist(b[2],-.08-.24*u,S(t*9.3)*.20*u,S(t*7.7)*.14*u);twist(b[3],-.10*u,0,S(t*13)*.14);twist(b[4],-.05-.50*u+S(t*31)*.07,S(t*11.3)*(.10+.36*u),(.16+.12*u)*S(t*8.9)+S(t*47)*.05);
+ jaw(a,kind==='g_plaster'?.10:1,dt,26);hang(a,dt)}
 /** ghosts: st idle|aware|attack */
 /** the ghosts of the later chapters bring their own way of standing and coming (more.js) */
 export const POSES={},KIT={whole:(...q)=>whole(...q),twist:(...q)=>twist(...q),blend:(...q)=>blend(...q),rt,jaw,HUNT,LEG};

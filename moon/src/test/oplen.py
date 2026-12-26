@@ -1,0 +1,5 @@
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+await g.evaluate("()=>{const G=__G;G.UI.first(0);G.save.named=1;G.manual=1;G.nodraw=1;window.err=[];addEventListener('unhandledrejection',e=>err.push(String(e.reason&&e.reason.stack||e.reason)));G.begin()}")
+await g.wait_for_function("__G.mode==='cine'",timeout=60000)
+r=await g.evaluate("""async()=>{let n=0,o=[],l='';for(;;){let k=0;while(!__G.pump){await new Promise(r=>setTimeout(r,4));if(++k>2500||err.length||__G.mode!=='cine')return[n*.05,o,err]}const p=__G.pump;p(.05);n++;await new Promise(r=>setTimeout(r,0));const e=document.querySelector('#sub p'),s=e.classList.contains('s')?e.textContent:'';if(s!==l){l=s;if(s)o.push([+(n*.05).toFixed(1),s.slice(0,26)])}}}""")
+print('LENGTH',round(r[0],1),r[2]);print(*r[1],sep='\n')
