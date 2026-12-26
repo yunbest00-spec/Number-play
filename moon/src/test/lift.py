@@ -16,8 +16,9 @@ await g.evaluate("adv(24)");await asyncio.sleep(.3);await snap('lf0')
 await g.evaluate("async()=>{const G=__G;G.api.phone(true,1);G.setTab('cam');await adv(20)}");await asyncio.sleep(.2);await snap('lf1')
 await g.evaluate("""async()=>{const G=__G,P=G.P,g=G.ghosts.find(q=>q.id==='g_lift');window.g_=g;let n=0;while(n++<26){const o=G.cam.position.clone();g.target(o);P.cy=P.yaw=Math.atan2(o.x-P.p.x,o.z-P.p.z);P.cp=Math.atan2(o.y-P.p.y-1.32,Math.hypot(o.x-P.p.x,o.z-P.p.z));await adv(1)}await adv(6)}""");await asyncio.sleep(.2);await snap('lf2')
 print(await g.evaluate("[g_.st,g_.focus,g_.rv,g_.blind,document.getElementById('ftip').textContent,!!g_.halo&&g_.halo.visible,document.getElementById('goal')&&document.getElementById('goal').textContent]"))
-await g.evaluate("""async()=>{const G=__G,P=G.P,g=g_;let n=0;while(n++<200&&g.focus<1&&!g.done){const o=G.cam.position.clone();g.target(o);P.cy=P.yaw=Math.atan2(o.x-P.p.x,o.z-P.p.z);P.cp=Math.atan2(o.y-P.p.y-1.32,Math.hypot(o.x-P.p.x,o.z-P.p.z));await adv(1)}window.nn=n}""");await asyncio.sleep(.2);await snap('lf3');print(await g.evaluate("[nn,g_.focus,g_.st,document.getElementById('ftip').textContent]"))
-await g.evaluate("async()=>{const d=e=>document.getElementById(e).dispatchEvent(new PointerEvent('pointerdown',{pointerId:1})),u=e=>document.getElementById(e).dispatchEvent(new PointerEvent('pointerup',{pointerId:1}));d('shot');u('shot');await adv(10)}");await asyncio.sleep(.2);await snap('lf4')
+await g.add_script_tag(path='/home/claude/work/hum.js')
+await g.evaluate("async()=>{let n=0;while(n++<200&&!(__G.trial&&!__G.trial.off))await adv(1);await adv(12)}");await snap('lf3')
+print(await g.evaluate("""async()=>{const G=__G,h=hum(Math.random);let n=0;while(n++<900&&!g_.done){h(G.trial,1/30);await adv(1)}return[n,g_.done,G.ch.cur&&G.ch.cur.t]}"""));await snap('lf4')
 for i in range(40):
     if await g.evaluate("__G.L.ZID===3&&__G.mode==='play'"): break
     await g.evaluate("adv(20)")

@@ -9,7 +9,7 @@ window.one=async dt=>{if(G.pump){const p=G.pump;p(dt)}else G.frame(dt);await 0;a
 const T=[];let now=0,id=1e6;const st=window.setTimeout;window.vt=0;window.setTimeout=(f,ms,...a)=>{if(!window.vt)return st(f,ms,...a);T.push({t:now+(ms||0),f:()=>f(...a),i:++id});return id};const ct=window.clearTimeout;window.clearTimeout=i=>{const k=T.findIndex(q=>q.i===i);k>=0?T.splice(k,1):ct(i)};
 window.adv=async(n,dt=1/30,draw=1)=>{G.nodraw=1;for(let i=0;i<n;i++){if(i===n-1&&draw)G.nodraw=0;now+=dt*1000;for(const q of T.filter(q=>q.t<=now)){T.splice(T.indexOf(q),1);q.f()}await one(dt);await new Promise(r=>st(r,0))}G.nodraw=1}}""")
 await g.wait_for_function("__G.mode==='play'",timeout=90000)
-await g.add_script_tag(path='/home/claude/work/'+os.environ.get('BOT','bot2')+'.js');await g.add_script_tag(path='/home/claude/work/ways.js')
+await g.add_script_tag(path='/home/claude/work/hum.js');await g.add_script_tag(path='/home/claude/work/'+os.environ.get('BOT','bot2')+'.js');await g.add_script_tag(path='/home/claude/work/ways.js')
 if os.environ.get('SEX')=='boy': await g.evaluate("async()=>{const G=__G,m=await import('./js/ui.js').catch(()=>null);G.save.look=JSON.parse(JSON.stringify(m.DEF.boy));await G.remake()}")
 if Z!=await g.evaluate('__G.L.ZID'): await g.evaluate("async z=>{__G.mode='load';await __G.ch.c.go(z);__G.mode='play';const s=__G.N.randomSpot(Math.random,a=>Math.hypot(a.x-__G.P.p.x,a.z-__G.P.p.z)>20);__G.stalker.wake(s)}",Z)
 await g.evaluate("()=>{window.vt=1;const f=document.querySelector('#fade');__G.UI.fade(0,1)}")

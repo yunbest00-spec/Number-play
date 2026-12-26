@@ -1,0 +1,5 @@
+// what a person does in the games of skill: err = how exact the thumb is (seconds), now and then a wrong answer, and a start when something screams
+window.hum=(rnd,o={})=>{const n=()=>{let a=0;for(let i=0;i<6;i++)a+=rnd();return(a-3)/.7071};let g=null,e=0,w=0,b=0,nb=-1;return(t,dt)=>{if(!t||t.dead)return;const q=t.now();if(!q){g=null;return}if(t.g!==g){g=t.g;w=.35+rnd()*.35;e=n()*(o.err||.06)+(o.bias||0)}if(t.boos.length!==nb){if(nb>t.boos.length){b=.55;if(rnd()<.45&&q.eta!=null)t.press()}nb=t.boos.length}if(b>0){b-=dt;return}w-=dt;
+ if(q.eta!=null){if(w<=0&&q.eta<=e+dt*.5&&q.eta<1){t.press();w=.30;e=n()*(o.err||.06)+(o.bias||0)}}
+ else if('hold'in q){if(w<=0){q.hold?t.press():t.free();w=.09+rnd()*.10}}
+ else if(q.tap&&w<=0){const k=t.kind;if(rnd()<(k==='math'?.10:.03)){const a=[...document.querySelectorAll('#trial button')].filter(x=>x!==q.tap&&!x.classList.contains('ok')&&!x.dataset.d);const x=a[a.length*rnd()|0];x&&x.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true}))}else q.tap.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true}));w=k==='math'?1.6+rnd()*1.8:(k==='order'?.42:.45)+rnd()*.38}}};

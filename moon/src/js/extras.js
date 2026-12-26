@@ -1,7 +1,7 @@
 // What the school shop sells: things for the night, hair ornaments, light colours and phone cases
 import*as T from'three';
 export const GOODS={
- item:[{id:'batt',n:'보조 배터리',p:30,t:'배터리 45% 충전'},{id:'clock',n:'자명종',p:40,t:'던지면 한참 울린다'},{id:'ball',n:'탱탱볼',p:25,t:'튀면서 소리를 낸다'},{id:'can',n:'빈 깡통',p:10,t:'던지면 큰 소리'}],
+ item:[{id:'batt',n:'보조 배터리',p:30,t:'배터리 50% 충전'},{id:'clock',n:'자명종',p:40,t:'9초 동안 울려 붙잡는다'},{id:'ball',n:'탱탱볼',p:25,t:'멀리 튀며 끌고 간다'},{id:'can',n:'빈 깡통',p:10,t:'큰 소리, 밟으면 휘청'},{id:'chalk',n:'분필 상자',p:20,t:'가루로 눈을 가린다'}],
  deco:[{id:'cat',n:'고양이 귀',p:120},{id:'bunny',n:'토끼 귀',p:150},{id:'bow',n:'큰 리본',p:90},{id:'glass',n:'동그란 안경',p:100}],
  light:[{id:'',n:'하얀 빛',p:0,c:'#e6f0ff'},{id:'warm',n:'노란 빛',p:60,c:'#ffcf87'},{id:'blue',n:'푸른 빛',p:60,c:'#8fc0ff'},{id:'pink',n:'분홍 빛',p:60,c:'#ffa9cf'}],
  case:[{id:'',n:'검은 케이스',p:0,c:'#15171a'},{id:'moon',n:'달빛 케이스',p:60,c:'#d8c77f'},{id:'mint',n:'민트 케이스',p:60,c:'#7fc9b0'},{id:'red',n:'빨간 케이스',p:60,c:'#b8362f'}]};

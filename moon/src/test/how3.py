@@ -1,0 +1,5 @@
+await g.wait_for_function("window.__G&&__G.mode==='tap'",timeout=120000)
+await g.evaluate("""()=>{const G=__G;G.UI.first(0);G.manual=1;G.nodraw=1;G.save.named=1;G.save.all=1;G.save.intro=1;G.save.tut=1;G.save.seen=new Proxy({},{get:()=>9,set:()=>true});G.pick=['g_cook','g_mask','g_curtain','g_leg','g_lift','g_plaster','g_blink','g_runner'];G.begin(true,null,1)}""")
+await g.wait_for_function("__G.mode==='play'",timeout=90000)
+print(await g.evaluate("""async()=>{const G=__G,P=G.P,g=G.ghosts.find(q=>q.id==='g_cook');G.UI.fade(0,1);G.night.tick=()=>{};G.ch.tick=()=>{};G.stalker.sleep();G.stalker.wk=0;for(const q of G.ghosts){q.shown=1;q.cool=q===g?0:1e9}G.tightF=0;G.kinds=['ring','ring'];g.put(g.s);const s=G.N.snap({x:g.p.x+.4,y:g.s.f*3.9,z:g.p.z+3.0});Object.assign(P.p,s);P.cy=P.yaw=Math.atan2(g.p.x-s.x,g.p.z-s.z);G.api.phone(true,1);G.setTab('cam');let n=0;while(n++<400&&!(G.trial&&!G.trial.off)){G.frame(1/30);await 0}let q=null;while(n++<600){G.frame(1/30);await 0;q=G.trial.now();if(q&&q.eta<.30&&q.eta>0)break}G.nodraw=0;G.frame(1/60);G.nodraw=1;return[n,q&&q.eta]}"""))
+await asyncio.sleep(.4);await snap('how_3')
