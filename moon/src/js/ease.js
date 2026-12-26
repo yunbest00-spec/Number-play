@@ -17,7 +17,7 @@ export const steps=p=>E.k===1?2:E.k===3||p>=.30?3:2;
 /** seconds until the circle lies on the other one */
 export const ringT=(p,i=0)=>mix(1.70,1.02,p)*(1-.07*Math.min(2,i))*E.beat;
 /** what a person needs for each game, how long it stays at most, and the patience a ghost has for all of them together */
-export const need=(k,p)=>k==='ring'?ringT(p,1)+.55:({cross:mix(4.2,3.2,p),order:mix(4.4,3.4,p),pairs:mix(4.8,4.2,p),math:mix(5.2,4.2,p),air:mix(3.4,4.4,p)})[k]*Math.sqrt(E.beat);
+export const need=(k,p)=>k==='ring'?ringT(p,1)+.55:({cross:mix(4.2,3.2,p),order:mix(5.6,5.4,p),pairs:mix(4.8,4.2,p),math:mix(5.2,4.2,p),air:mix(3.4,4.4,p)})[k]*Math.sqrt(E.beat);
 export const limit=(k,p)=>k==='ring'?99:need(k,p)*mix(2.0,1.55,p);
 export const cost=(a,p)=>(.9+a.reduce((s,k)=>s+need(k,p),0)*mix(2.35,1.70,p))*E.calm;
 /** seconds a person needs: to see it, to bring it into the ring, to hold it there and to press. Plenty at first, just enough at the end */

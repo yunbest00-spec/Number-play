@@ -165,7 +165,7 @@
 
 ## 맞추기 (`js/trial.js`)
 
-- `ring` 원, `cross` 막대 두 개, `order` 1~5, `pairs` 짝, `math` 세 수 더하기와 구구단, `air` 숨 조절(숨은 곳에서만)
+- `ring` 원, `cross` 막대 두 개, `order` 무작위 숫자 5~6개를 작은 수부터, `pairs` 짝, `math` 세 수 더하기와 구구단, `air` 숨 조절(숨은 곳에서만)
 - 빠르기와 너비는 `js/ease.js`: `ringT`, `need`, `limit`, `cost`(귀신이 기다리는 시간), 난이도별 `beat`, `win`, `calm`, `boo`
 - 숨은 곳에서는 `game.js`의 `breath()`가 같은 맞추기를 쓴다. 쉬움 세 번, 보통 한두 번, 어려움 한 번까지 틀려도 된다
 - 시험할 때 `__G.kinds=['order','ring']`처럼 종류를 정할 수 있다. 사람 흉내는 `test/hum.js`
